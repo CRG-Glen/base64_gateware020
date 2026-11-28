@@ -188,3 +188,9 @@ below a few seeds in 32.
   refinement skips clusters with a fixed member. Test designs c2 (one
   LUT -> 3 FFs, as the real design), c6, c7, v4: place and route, all 48
   / 64 pinned FFs at their BELs; c2 pin paths 1.76-2.83 ns.
+- **Full build, patched native nextpnr, static placer, router1, seeds
+  1-4: 4 of 4 PASS** (before: 0 of 32). Worst 1T +0.76 / +1.27 / +1.17 /
+  +1.31; 22x 1.696x / 1.617x / 1.632x / **1.610x** (seed 4; v2.1 1.662x);
+  pins setup 3.00-3.26, hold 1.97-2.19. Test bitstream: seed 4,
+  `bitstreams/step26c_pairs/`. `scripts/build_nextpnr.sh` rebuilds the
+  tool (prjtrellis 2d12005, nextpnr 87109b99 + the patch).
