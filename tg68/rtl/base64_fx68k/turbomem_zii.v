@@ -61,7 +61,9 @@
 // using the registered decode there would put it two clocks behind.
 //
 `ifndef KOPT_DEFAULT
-`ifdef YOSYS
+`ifdef KOPT_ON
+`define KOPT_DEFAULT 1'b1   // build.py --kopt-on: a test build with change 6 on from power-on
+`elsif YOSYS
 `define KOPT_DEFAULT 1'b0   // the board: change 6 off until the speed command turns it on
 `else
 `define KOPT_DEFAULT 1'b1   // the sims: on, so every bench exercises it

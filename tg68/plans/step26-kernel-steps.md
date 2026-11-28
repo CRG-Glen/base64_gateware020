@@ -263,3 +263,17 @@ off by 2, the not-taken path taking `data_in`.
   behaviour is, and when it fails says where.
 - Switchable build, 32 seeds: **11 pass**; best seed 4, +1.65 ns, 1.13x /
   1.42x / 1.56x, pins 4.27 / 1.60. `bitstreams/step26b_switch/`.
+- **Glen, switchable build (seed 4): boots with the switch off; with
+  `speed BRANCH ON` it runs at 12x and 22x, through warm resets (branch
+  on for all of them), several power cycles (switched on again after),
+  and the first two levels of Gloom.** Frontier CPU timedemo 34.5 fps at
+  12x (v2.1 33.8, **+2.1%**), 62.7 at 22x (61.4, **+2.1%**); SysInfo
+  11527 / 21168 Dhrystones (v2.1 11526 / 21165: unchanged). A warm reset
+  with the switch on re-runs the whole Kickstart boot from the
+  motherboard ROM (MapROM clears on a reset), so the boot itself works
+  with change 6. Left: a cold boot with it on (the seed 10 failure), or
+  seed 10 itself (its shortest SDRAM pin path 1.59 ns, at the edge of
+  the 1.55 ns hold limit, which binds at 12x, where the board starts).
+- Cold-boot test: `build.py --kopt-on` (new: `-DKOPT_ON`, the switch on
+  from power-on, build/full_kon), 32 seeds; two to Glen (the lowest 22x
+  ratio, the largest hold margin).
