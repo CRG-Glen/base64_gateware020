@@ -162,3 +162,13 @@ below a few seeds in 32.
   FF1 beside each pinned FF0 (same CE) does not help. The heap placer
   places and routes the same designs. yowasp-nextpnr-ecp5 0.11.1 is the
   latest. Next: the full design with `PLACER=heap`.
+- **Heap placer, seeds 1-4 (rdata without reset):** pins PASS on all four
+  (setup 3.47-4.44, hold 1.76-2.14), but logic -> logic 1T fails by
+  0.29-1.73 ns (old-route bus: ASn -> autoconfig dtack -> tmr), 22x ratio
+  1.86-2.09x (static builds ~1.66x). Static placer on the same netlist:
+  still crashes. nextpnr 0.10 (venv): places the test designs, but the
+  full design's static placer did not converge in 3 hours (62,000
+  iterations, MUL overlap stuck at 15%); stopped. **Stopped and reported
+  to Glen** with options: 32 heap seeds; nextpnr from source (crash fix
+  and/or Python placement); rdata_live straight into the registers (no
+  placement, shorter paths, a 12x hold test); one clock on SDRAM reads.
