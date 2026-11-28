@@ -122,3 +122,7 @@ below a few seeds in 32.
   wrfast unchanged.
 - Mutants: the even bank without the +1 (bench c and, with $6200 cached
   first, fastmem: stale data); the halves not swapped (bench c).
+- Full regression PASS (bus, top, fastmem, PERF=0, CAL_TEST, isa 0
+  differ, every bench, bench sd); bench c at 20x 36,816 -> 35,184, at 22x
+  33,564 -> 32,028; bench op 18,480. Build: `build.py full --kopt-on`
+  (fast branches on from power-on, as 26b), 32 seeds.
