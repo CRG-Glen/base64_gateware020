@@ -109,3 +109,16 @@ below a few seeds in 32.
   pair), code under a pair's second word dropped. Mutants: the SDRAM
   second column the old odd one (fails), `pw2_a` the old index (stale
   data, fails).
+- **Phase 2, reads** (data-cache pair hits at 2 mod 4): the data cache's
+  even bank reads row + 1 for an address at 2 mod 4 (`dc_ra_e`, from the
+  kernel's address only; the predictor's step-clock read unchanged);
+  the pair accept in DECIDE's lookup at 2 mod 4 by the same 1 KB rule;
+  data_in_hi takes the odd bank at 2 mod 4, data_in `a_r[1] ^ long_ack`
+  (was OR). A miss at 2 mod 4 goes on narrow (no SDRAM pair read: 315 of
+  327 such reads hit the cache). `RPAIR2_DEFAULT` (1).
+- isa 0 of 1,830 differ; bus, top, fastmem PASS. **bench c 59,376 ->
+  57,972** (read pairs 411 -> 725): **60,792 -> 57,972 for the step
+  (-4.6%), 63,900 -> 57,972 from v2.1 (-9.3%)**. coff, copy, read,
+  wrfast unchanged.
+- Mutants: the even bank without the +1 (bench c and, with $6200 cached
+  first, fastmem: stale data); the halves not swapped (bench c).

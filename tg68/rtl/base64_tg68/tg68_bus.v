@@ -61,6 +61,9 @@
 `define FPAIR_DEFAULT 1
 `endif
 
+`ifndef RPAIR2_DEFAULT
+`define RPAIR2_DEFAULT 1
+`endif
 `ifndef WPAIR2_DEFAULT
 `define WPAIR2_DEFAULT 1
 `endif
@@ -88,6 +91,7 @@ module tg68_bus #(
                                        // one pair on a cache miss (step 9)
     // step 26c: 32-bit pair writes at 2 mod 4 as well (kernel change 7)
     parameter integer WPAIR2     = `WPAIR2_DEFAULT,
+    parameter integer RPAIR2     = `RPAIR2_DEFAULT,   // step 26c: data-cache pair hits at 2 mod 4
     parameter integer IC_AW      = 12, // log2(cache words): 12 = 4096 = 8 KB
     // Step 11 switches (1 = on; 0 = as step 10), for bisecting on hardware:
     parameter integer CHIP_IC    = 1,  // instruction cache holds chip RAM code
@@ -310,9 +314,12 @@ module tg68_bus #(
     reg [2:0]  fc_r = 3'b110;
     reg        uds_want = 1'b1, lds_want = 1'b1;
     assign eab = a_r;
+    // (step 26c: a pair's second word is the odd bank's at 0 mod 4 and the
+    // even bank's, one row on, at 2 mod 4: a_r[1] XOR long_ack; was OR)
     assign k_dat = !k_din_sel ? (k_din_hsel ? k_din_lo : (k_din_dsel ? k_din_dw : (k_din_psel ? k_din_fp : k_din)))
-                              : ((a_r[1] | k_long_ack) ? k_din_co : k_din_ce);
-    assign k_din_hmux = k_din_hsel ? k_din : k_din_ce;
+                              : ((a_r[1] ^ k_long_ack) ? k_din_co : k_din_ce);
+    // step 26c: a pair hit at 2 mod 4 has its first word in the odd bank
+    assign k_din_hmux = k_din_hsel ? k_din : (a_r[1] ? k_din_co : k_din_ce);
     assign {FC2, FC1, FC0} = fc_r;
 
     // ------------------------------------------------------------------
@@ -403,6 +410,11 @@ module tg68_bus #(
     (* keep *) reg   fp_rsel_n = 1'b1;
     wire [IC_AW-2:0] ic_ra = ((FPRED != 0) && !fp_rsel_n) ? fp_a[IC_AW:2]
                                                           : k_addr[IC_AW:2];   // row: both banks
+    // step 26c: the data cache's even bank reads the next row for an address
+    // at 2 mod 4, so that a longword there (odd word of row r, even word of
+    // row r+1) is one lookup. (A single word at 2 mod 4 uses the odd bank.)
+    wire [IC_AW-2:0] dc_ra_e = ((FPRED != 0) && !fp_rsel_n) ? fp_a[IC_AW:2]
+                             : k_addr[IC_AW:2] + {{(IC_AW-2){1'b0}}, (RPAIR2 != 0) && k_addr[1]};
     reg  [15:0]      ic_dq_e, ic_dq_o;
     reg  [TAGW-1:0]  ic_tq_e, ic_tq_o;
     reg              ic_we = 1'b0;
@@ -520,8 +532,10 @@ module tg68_bus #(
             dc_tag_e[i]  = {TAGW{1'b0}}; dc_tag_o[i] = {TAGW{1'b0}};
         end
         always @(posedge clk) begin
-            dq_e <= dc_data_e[ic_ra]; dq_o <= dc_data_o[ic_ra];
-            tq_e <= dc_tag_e[ic_ra];  tq_o <= dc_tag_o[ic_ra];
+            // step 26c: the even bank one row on for an address at 2 mod 4
+            // (a pair's second word), from the kernel's address only
+            dq_e <= dc_data_e[dc_ra_e]; dq_o <= dc_data_o[ic_ra];
+            tq_e <= dc_tag_e[dc_ra_e];  tq_o <= dc_tag_o[ic_ra];
             if (dc_we && !dc_wa[0]) begin
                 dc_data_e[dc_wa[IC_AW-1:1]] <= dc_wd;
                 dc_tag_e[dc_wa[IC_AW-1:1]]  <= dc_wt;
@@ -1178,7 +1192,10 @@ module tg68_bus #(
                         if (k_look) begin
                             q <= Q_CCMP;             // look in the cache first
                             k_din_sel <= 1'b1;       // (EARLY LOOKUP, as above)
-                            k_long_ack <= (DP32_ACK != 0) && k_long_cand && !k_addr[1];
+                            // step 26c: a data read's pair at 2 mod 4 too (not a
+                            // 1 KB block's last longword: the same rule as writes)
+                            k_long_ack <= (DP32_ACK != 0) && k_long_cand
+                                          && (!k_addr[1] || ((RPAIR2 != 0) && k_addr[9:2] != 8'hFF));
                             if (k_bs == 2'b10 && k_fast && !dp_busy) begin
                                 dp_req_i <= 1'b1;    // speculative read
                                 dp_busy  <= 1'b1; dp_kind <= 2'd1;

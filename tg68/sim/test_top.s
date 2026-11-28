@@ -317,6 +317,7 @@ c17e:   move.l  (%a0)+,(%a1)+
         jsr     0x08005502
         move.l  %d4,0x8254          | 8254 00000002
         | -- step 26c: longword writes at 2 mod 4 to fast RAM go as pairs --
+        move.w  #0xAAAA,0x08006200  | (the even word of the same row, cached too)
         move.l  #0x11223344,0x08006202  | a pair at 2 mod 4
         move.l  0x08006202,%d0
         move.l  %d0,0x82C0          | 82C0 11223344
