@@ -501,8 +501,12 @@ ALU: TG68K_ALU
 	-- wb_plain records the ordinary-longword mask for both data and writeback.
 	-- The former active qualifier differed only in idle state; state(1)
 	-- already excludes idle/fetch cycles. Bitfield masks must not qualify.
+	-- Base64 change 7 (step 26c): offered at any even address, not only at
+	-- 0 mod 4 (was addr(1 downto 0)="00"); the bus side takes a pair at
+	-- 2 mod 4 where it can (two words in consecutive cache rows / SDRAM
+	-- columns) and otherwise leaves long_ack low, as for Chip RAM
 	cand <= '1' WHEN DataPath32(0)='1' AND CPU="11" AND wb_plain='1' AND
-	                 memmask="100001" AND addr(1 downto 0)="00" AND state(1)='1' ELSE '0';
+	                 memmask="100001" AND addr(0)='0' AND state(1)='1' ELSE '0';
 
 	-- These instructions fetch their high immediate word during decode.
 	-- Long immediates only; byte/word sizes, SR/CCR forms and other
@@ -583,7 +587,9 @@ ALU: TG68K_ALU
 	l1 <= long_ack;
 
 	-- Used only with aligned data/extension pairs.
-	addr_p2 <= addr(31 downto 2) & "10";
+	-- Base64 change 7: the second word of a pair is addr + 2 at 2 mod 4 too
+	-- (was addr(31 downto 2) & "10", right only at 0 mod 4)
+	addr_p2 <= addr + 2;
 	data_write_lo <= data_write_mux(15 downto 0) WHEN DataPath32(0)='1' ELSE (others=>'0');
 	-- Base64 (tg68/README.md, "Timing"): with ClkenaLW_Ext=1 the bus side
 	-- supplies clkena_lw from a register it sets on the same edge as

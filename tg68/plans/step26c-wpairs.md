@@ -88,3 +88,24 @@ below a few seeds in 32.
 ## Log
 
 (the builder writes here)
+- Measured first: of bench c's 663 long accesses at 2 mod 4, 327 are
+  reads (315 hit the data cache on their first word) and 336 writes.
+- **Phase 1, writes** (kernel change 7 + adapter + SDRAM controller):
+  `cand` at any even address; `k_wpair` also at 2 mod 4 except a 1 KB
+  block's last longword (`k_addr[9:2]` all ones: the next word is in
+  another SDRAM row, and every 8 KB another cache tag); `pw_upd2`
+  updates `pw2_a` = a_r + 1 (the next row's even word; its instruction-
+  cache entry always dropped, DECIDE did not look it up); the prefetch
+  word is dropped on any 2 mod 4 pair write; sdram_ctrl's second column
+  `cur_col + 1` (the same for aligned pairs). `WPAIR2_DEFAULT` (1).
+- First try failed everything (isa, bus bench exception frames): the
+  kernel's `addr_p2` was `addr(31 downto 2) & "10"`, the second word only
+  at 0 mod 4, and every cand path uses it even when long_ack is low.
+  Now `addr + 2`. Then: isa 0 of 1,830 differ; bus, fastmem PASS.
+- bench c 60,792 -> **59,376 (-2.3%)**, write pairs 420 -> 755; coff
+  117,048 -> 115,884 (-1.0%); copy, read, wrfast, wrmix unchanged.
+- test_top.s: a pair at 2 mod 4 read back (cache and, after evicting by
+  the 8 KB alias, SDRAM; both words), a 1 KB block's last longword (no
+  pair), code under a pair's second word dropped. Mutants: the SDRAM
+  second column the old odd one (fails), `pw2_a` the old index (stale
+  data, fails).

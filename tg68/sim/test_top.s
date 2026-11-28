@@ -316,6 +316,33 @@ c17e:   move.l  (%a0)+,(%a1)+
         move.l  %d4,0x8250          | 8250 00000002
         jsr     0x08005502
         move.l  %d4,0x8254          | 8254 00000002
+        | -- step 26c: longword writes at 2 mod 4 to fast RAM go as pairs --
+        move.l  #0x11223344,0x08006202  | a pair at 2 mod 4
+        move.l  0x08006202,%d0
+        move.l  %d0,0x82C0          | 82C0 11223344
+        moveq   #0,%d1
+        move.w  0x08006204,%d1      | its second word alone (next cache row)
+        move.l  %d1,0x82C4          | 82C4 00003344
+        move.l  #0x55667788,0x080063FE  | a 1 KB block's last longword: no pair
+        move.l  0x080063FE,%d2
+        move.l  %d2,0x82CC          | 82CC 55667788
+        moveq   #0,%d3
+        move.w  0x08006400,%d3      | its second word, in the next SDRAM row
+        move.l  %d3,0x82D0          | 82D0 00007788
+        clr.l   0x08008200          | the same cache rows 8 KB up: evicts
+        clr.l   0x08008204          | $6202-$6205, so the reads go to the SDRAM
+        move.l  0x08006202,%d0
+        move.l  %d0,0x82D4          | 82D4 11223344 (from the SDRAM)
+        moveq   #0,%d1
+        move.w  0x08006204,%d1
+        move.l  %d1,0x82D8          | 82D8 00003344 (the pair's second column)
+        | code where a 2 mod 4 pair's second word lands: dropped from the
+        | instruction cache
+        move.l  #0x78034E75,0x08006100  | moveq #3,d4 ; rts
+        jsr     0x08006100          | cached; d4 = 3
+        move.l  #0xABCD7805,0x080060FE  | its second word: moveq #5,d4
+        jsr     0x08006100
+        move.l  %d4,0x82C8          | 82C8 00000005
         .ifdef PERF
         | -- step 18: the performance counters (perf_cnt.v) through the ROM
         | board's status window: +$F00E control, +$F010-$F014 the selected

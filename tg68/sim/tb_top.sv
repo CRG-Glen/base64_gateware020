@@ -523,6 +523,9 @@ module tb;
     always @(negedge as_n) if (!rw && !chipram && ba[23:16] != 8'hBF) begin
         $display("unmapped write %h", ba); unmapped = unmapped + 1; end
 
+    // step 26c: pair writes at 2 mod 4 (fast RAM)
+    integer wp2 = 0;
+    always @(posedge dut.clk) if (dut.cpu.k_clkena && dut.cpu.k_long_ack && dut.cpu.k_bs == 2'b11 && dut.cpu.k_addr[1]) wp2 = wp2 + 1;
 `ifndef ISA_V21
     // step 26b: in bra1 of a speculative branch, br_tgt must equal the
     // original path's target (tmp_TG68_PC + displacement), whatever came
@@ -951,6 +954,18 @@ module tb;
         // v2.0: 12x -> 16x loads CL3, 16x -> 20x keeps it, 20x -> 12x loads
         // CL2: still 3 (step 13: 16x -> 14x loaded CL2, 14x -> 12x none)
         if (u_sdram.n_mrs != 3) begin $display("FAIL: expected 3 SDRAM mode loads (init, CL3, CL2)"); errors = errors + 1; end
+`endif
+`ifdef FASTMEM
+        // step 26c (test_top.s): longword writes at 2 mod 4
+        check(24'h82C0, 32'h11223344, "2mod4 pair write");
+        check(24'h82C4, 32'h00003344, "2mod4 second word");
+        check(24'h82CC, 32'h55667788, "1 KB end long");
+        check(24'h82D0, 32'h00007788, "1 KB end second word");
+        check(24'h82C8, 32'h00000005, "2mod4 pair drops code");
+        check(24'h82D4, 32'h11223344, "2mod4 pair from SDRAM");
+        check(24'h82D8, 32'h00003344, "2mod4 2nd col SDRAM");
+        if (wp2 == 0) begin $display("FAIL: no pair write at 2 mod 4"); errors = errors + 1; end
+        else $display("ok   pair writes at 2 mod 4: %0d", wp2);
 `endif
 `ifdef TG68_PERF
         // step 18 (test_top.s): the counters through the registers

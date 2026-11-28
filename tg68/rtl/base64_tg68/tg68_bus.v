@@ -61,6 +61,9 @@
 `define FPAIR_DEFAULT 1
 `endif
 
+`ifndef WPAIR2_DEFAULT
+`define WPAIR2_DEFAULT 1
+`endif
 module tg68_bus #(
     parameter integer STEP       = 4,  // min clocks between clkena pulses
     parameter integer SETTLE     = 3,  // clocks after clkena before sampling
@@ -83,6 +86,8 @@ module tg68_bus #(
                                        // as one pair (32-BIT SDRAM, step 8)
     parameter integer DP32_RD    = 1,  // read aligned longwords from fast RAM as
                                        // one pair on a cache miss (step 9)
+    // step 26c: 32-bit pair writes at 2 mod 4 as well (kernel change 7)
+    parameter integer WPAIR2     = `WPAIR2_DEFAULT,
     parameter integer IC_AW      = 12, // log2(cache words): 12 = 4096 = 8 KB
     // Step 11 switches (1 = on; 0 = as step 10), for bisecting on hardware:
     parameter integer CHIP_IC    = 1,  // instruction cache holds chip RAM code
@@ -559,6 +564,9 @@ module tg68_bus #(
     // one clock after the first (pw_upd2, from dp_wdata_lo); still >= 1
     // clock before the next lookup's early read.
     reg  pw_upd2 = 1'b0;
+    // step 26c: the pair's second word's cache index (a_r + 1), loaded with
+    // pw_upd2 (a_r is stable from DECIDE on)
+    reg  [IC_AW-1:0] pw2_a = {IC_AW{1'b0}};
     //
     // IC KEEP (step 17). Up to v2.0 every CPU write dropped the instruction-
     // cache entry at its index whatever that entry held, so a write to X
@@ -837,7 +845,12 @@ module tg68_bus #(
     wire k_pf_ok  = k_pf_hit && !dp_busy;
     // 32-BIT SDRAM (step 8): a longword write the kernel offers as an aligned
     // pair, both bytes of the word strobed (a pair is always a whole longword)
-    wire k_wpair  = (DP32_WR != 0) && k_long_cand && !k_addr[1] && !k_nuds && !k_nlds;
+    // step 26c: also at 2 mod 4 (the kernel offers it at any even address,
+    // change 7): the second word is in the next SDRAM column and the next
+    // cache row; not in a 1 KB block's last longword, where the next word
+    // is in another SDRAM row (and, every 8 KB, another cache tag)
+    wire k_wpair  = (DP32_WR != 0) && k_long_cand && (!k_addr[1] || (WPAIR2 != 0 && k_addr[9:2] != 8'hFF))
+                    && !k_nuds && !k_nlds;
     // 32-BIT SDRAM READS (step 9): the same for a read. dp_pair carries
     // either to the controller (it latches pair with the request).
     wire k_rpair  = (DP32_RD != 0) && k_long_cand && !k_addr[1] && !k_nuds && !k_nlds;
@@ -1042,6 +1055,7 @@ module tg68_bus #(
                 // dp_pair still holds this write's flag: the port is busy
                 // with it, so DECIDE has not reloaded it
                 pw_upd2 <= dp_pair;
+                pw2_a   <= a_r[IC_AW:1] + {{(IC_AW-1){1'b0}}, 1'b1};   // step 26c
                 // (step 17: no drop if the entry holds another address;
                 // the second word's keep is worked out now, iw_k2)
                 iw_k2   <= iw_ok && iw_other_o;
@@ -1059,18 +1073,21 @@ module tg68_bus #(
                 end
             end
             if (pw_upd2) begin
-                // the pair's second word (a_r is the first, an even word; the
-                // same tag; a pair is always a whole longword)
+                // the pair's second word: a_r + 1 (the odd word of a_r's row
+                // for an aligned pair; step 26c: the even word of the next
+                // row at 2 mod 4, whose entry DECIDE did not look up, so it
+                // is always dropped from the instruction cache); the same
+                // tag (no 2 mod 4 pair at an 8 KB wrap: k_wpair)
                 pw_upd2 <= 1'b0;
                 if (ICACHE != 0 && !ic_flush) begin
-                    ic_wa <= {a_r[IC_AW:2], 1'b1}; ic_wt <= {TAGW{1'b0}};
-                    if (!iw_keep2) ic_we <= 1'b1;
+                    ic_wa <= pw2_a; ic_wt <= {TAGW{1'b0}};
+                    if (!(iw_keep2 && !a_r[1])) ic_we <= 1'b1;
 `ifdef TG68_PERF
-                    pv_dv <= !iw_keep2 && iw_t_o[TAGW-1];
+                    pv_dv <= !(iw_keep2 && !a_r[1]) && !a_r[1] && iw_t_o[TAGW-1];   // (2 mod 4: not known, not counted)
 `endif
                 end
                 if (DCACHE != 0) begin
-                    dc_we <= 1'b1; dc_wa <= {a_r[IC_AW:2], 1'b1};
+                    dc_we <= 1'b1; dc_wa <= pw2_a;
                     dc_wt <= ic_want; dc_wt[TAGW-1] <= pw_dc;
                     dc_wd <= dp_wdata_lo;
                 end
@@ -1181,8 +1198,8 @@ module tg68_bus #(
                             // drop the prefetched word if this writes it:
                             // compared by longword, which covers a pair's
                             // second word too
-                            if (pf_valid && k_addr[31:2] == pf_a[31:2])
-                                pf_valid <= 1'b0;
+                            if (pf_valid && (k_addr[31:2] == pf_a[31:2] || (k_wpair && k_addr[1])))
+                                pf_valid <= 1'b0;   // (step 26c: a pair at 2 mod 4 reaches the next longword: drop it)
                             // the caches are updated on the next clock (pw_upd)
                             pw_upd <= 1'b1;
                             pw_dc  <= dc_on && !k_nuds && !k_nlds && (k_z2 || k_cpuw);
@@ -1599,7 +1616,7 @@ module tg68_bus #(
     wire             iw_dec_l = (q == Q_LATCH) && (tmr >= DATA_DELAY - 1) && ic_okf && !ic_flush && !eRWn;
     wire             iw_dec_1 = pw_upd && (ICACHE != 0) && !ic_flush;
     wire             iw_dec_2 = pw_upd2 && (ICACHE != 0) && !ic_flush;
-    wire             iw_sk    = !extReset && ((iw_dec_l || iw_dec_1) ? iw_keep : (iw_dec_2 && iw_keep2));
+    wire             iw_sk    = !extReset && ((iw_dec_l || iw_dec_1) ? iw_keep : (iw_dec_2 && iw_keep2 && !a_r[1]));   // step 26c: never kept at 2 mod 4
     wire [IC_AW-1:0] iw_ska   = iw_dec_2 ? {a_r[IC_AW:2], 1'b1} : a_r[IC_AW:1];
     wire [TAGW-1:0]  iw_now   = iw_sa1[0] ? ic_tag_o[iw_sa1[IC_AW-1:1]] : ic_tag_e[iw_sa1[IC_AW-1:1]];
     always @(posedge clk) begin

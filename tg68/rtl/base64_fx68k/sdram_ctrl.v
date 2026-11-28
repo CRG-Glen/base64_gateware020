@@ -487,7 +487,7 @@ module sdram_ctrl #(
                 if (rd2_pend) begin
                     rd2_pend  <= 1'b0;
                     sdram_ba  <= cur_bank;
-                    sdram_a   <= {4'b0000, cur_col[8:1], 1'b1};   // A10=0
+                    sdram_a   <= {4'b0000, cur_col + 9'd1};   // A10=0 (TG68 step 26c: the next column; = the odd one for an aligned pair)
                     set_cmd(CMD_READ);
                     sdram_dqm <= 2'b00;
                 end
@@ -514,7 +514,7 @@ module sdram_ctrl #(
             // here, and S_WR_DONE/S_ACK_WAIT/S_IDLE still follow.
             S_WR2: begin
                 sdram_ba  <= cur_bank;
-                sdram_a   <= {4'b0000, cur_col[8:1], 1'b1};   // A10=0
+                sdram_a   <= {4'b0000, cur_col + 9'd1};   // A10=0 (TG68 step 26c: the next column; = the odd one for an aligned pair)
                 set_cmd(CMD_WRITE);
                 sdram_dqm <= 2'b00;
                 dq_out    <= wdata_lo;
