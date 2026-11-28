@@ -172,3 +172,19 @@ below a few seeds in 32.
   to Glen** with options: 32 heap seeds; nextpnr from source (crash fix
   and/or Python placement); rdata_live straight into the registers (no
   placement, shorter paths, a 12x hold test); one clock on SDRAM reads.
+- **Glen: option 2, nextpnr from source.** prjtrellis master (2d12005)
+  and nextpnr master (87109b99, 0.11.1 + 133) built natively under
+  /home/user (ECP5 only, private prefix; the yowasp tools untouched).
+  Master crashes the same way, now with a message: `slot == nullptr`
+  (ecp5/arch.h:586) from placer1's chain swap in the refinement.
+  CHAIN_DEBUG showed the cause: the static placer binds a `BEL`
+  attribute on the one cell only; for a FF that is the child of its
+  LUT's cluster, the legaliser then places the cluster from the free
+  root and moves the "fixed" FF with it, and the refinement later swaps
+  it onto a really fixed FF's slot.
+- Patch (`scripts/nextpnr-fixed-cluster.patch`, 2 files): placer_static
+  `prepare_cells` binds the rest of a cluster around a BEL-fixed child
+  (STRENGTH_USER, the root's z found by trying the tile's slots); placer1
+  refinement skips clusters with a fixed member. Test designs c2 (one
+  LUT -> 3 FFs, as the real design), c6, c7, v4: place and route, all 48
+  / 64 pinned FFs at their BELs; c2 pin paths 1.76-2.83 ns.

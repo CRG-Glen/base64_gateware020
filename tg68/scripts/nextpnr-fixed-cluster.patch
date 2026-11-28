@@ -1,0 +1,74 @@
+diff --git a/common/place/placer1.cc b/common/place/placer1.cc
+index ea19f9c8..775c5c3c 100644
+--- a/common/place/placer1.cc
++++ b/common/place/placer1.cc
+@@ -217,11 +217,20 @@ class SAPlacer
+                      std::chrono::duration<float>(iplace_end - iplace_start).count());
+             log_info("Running simulated annealing placer.\n");
+         } else {
++            // A cluster with a user-fixed member (a BEL attribute on a FF whose
++            // LUT is its cluster root) must not be moved as a whole: the chain
++            // swap would unbind and rebind the fixed cell.
++            pool<ClusterId> fixed_clusters;
++            for (auto &cell : ctx->cells)
++                if (cell.second->cluster != ClusterId() && cell.second->belStrength > STRENGTH_STRONG)
++                    fixed_clusters.insert(cell.second->cluster);
+             for (auto &cell : ctx->cells) {
+                 CellInfo *ci = cell.second.get();
+                 if (ci->isPseudo() || ci->belStrength > STRENGTH_STRONG) {
+                     continue;
+                 } else if (ci->cluster != ClusterId()) {
++                    if (fixed_clusters.count(ci->cluster))
++                        continue;
+                     if (ctx->getClusterRootCell(ci->cluster) == ci)
+                         chain_basis.push_back(ci);
+                     else
+diff --git a/common/place/placer_static.cc b/common/place/placer_static.cc
+index f801d1c0..57b969c8 100644
+--- a/common/place/placer_static.cc
++++ b/common/place/placer_static.cc
+@@ -284,6 +284,44 @@ class StaticPlacer
+                 ctx->bindBel(bel, ci, STRENGTH_USER);
+             }
+         }
++        // A BEL attribute on a cluster's child (a FF under its LUT): bind the
++        // rest of the cluster around it, or the cluster is placed from its
++        // unfixed root and the fixed child is moved with it.
++        for (auto &cell : ctx->cells) {
++            CellInfo *ci = cell.second.get();
++            if (ci->cluster == ClusterId() || ci->bel == BelId() || ci->belStrength != STRENGTH_USER)
++                continue;
++            CellInfo *root = ctx->getClusterRootCell(ci->cluster);
++            if (root == ci || root->bel != BelId())
++                continue;
++            Loc cl = ctx->getBelLocation(ci->bel);
++            Loc off = ctx->getClusterOffset(ci);
++            bool done = false;
++            for (int z = 0; z < 64 && !done; z++) {
++                BelId rb = ctx->getBelByLocation(Loc(cl.x - off.x, cl.y - off.y, z));
++                if (rb == BelId() || !ctx->isValidBelForCellType(root->type, rb))
++                    continue;
++                std::vector<std::pair<CellInfo *, BelId>> pl;
++                if (!ctx->getClusterPlacement(ci->cluster, rb, pl))
++                    continue;
++                bool ok = false;
++                for (auto &e : pl) {
++                    if (e.first == ci)
++                        ok = (e.second == ci->bel);
++                    else if (e.first->bel != BelId() || !ctx->checkBelAvail(e.second))
++                        ok = false, e.first = nullptr;
++                }
++                if (!ok || std::any_of(pl.begin(), pl.end(), [](const std::pair<CellInfo *, BelId> &e) { return e.first == nullptr; }))
++                    continue;
++                for (auto &e : pl)
++                    if (e.first != ci)
++                        ctx->bindBel(e.second, e.first, STRENGTH_USER);
++                done = true;
++            }
++            if (!done)
++                log_error("cell '%s' has a BEL attribute but its cluster (root '%s') cannot be placed around it\n",
++                          ci->name.c_str(ctx), root->name.c_str(ctx));
++        }
+ 
+         // Determine bounding boxes of region constraints in both bel and placer coordinates
+         for (auto &region : ctx->region) {
