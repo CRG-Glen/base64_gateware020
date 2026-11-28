@@ -285,3 +285,9 @@ off by 2, the not-taken path taking `data_in`.
   and seed 17 (pins 4.11 / **1.94**, logic 1.70x at 22x: past 1.66x) as
   `bitstreams/step26b_kon_s4/` and `step26b_kon_s17/`. To do on Glen's
   board: several cold power-ons each.
+- **Glen: both cold-boot builds (seeds 4 and 17) boot from cold every
+  time.** The first failure was the board's connection. Step 26b done:
+  change 6 on from power-on, `speed BRANCH OFF` kept as an escape hatch.
+  Keep: `bitstreams/step26b_kon_s4/` (seed 4, 1.56x at 22x). Results on
+  hardware: Frontier CPU timedemo +2.1% at 12x and 22x (34.5 / 62.7
+  fps), SysInfo unchanged (11527 / 21168).
