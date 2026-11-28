@@ -1,0 +1,90 @@
+# Step 26c: 32-bit pairs at word-aligned addresses
+
+Status: **planned** (28 November 2026). Branch `step26c-calls` (to be
+renamed in the log: the work is word-aligned pairs, not calls), from
+`step26b-branch`. Planned and built by the same model.
+
+## Why (measured)
+
+bench c, step 26b core, `-DOPHIST` (tb_top: every long data access at
+its step, by k_addr[1]): **831 long accesses at addresses 0 mod 4, all
+done as one-step pairs; 663 at 2 mod 4, each done as two word steps.**
+gcc for m68k aligns long / pointers to 2 bytes, and so do many AmigaOS
+structures, so this is not bench-specific. One step saved per access:
+~663 x 4.5 clocks = ~3,000 of 60,792, **~5% of bench c**. The top
+instructions affected: move.l (a1),d1 (144, 3 steps), move.l d1,(a1)+
+(144, 3), move.l (a1)+,(a0)+ (84, 5), move.l d3,(a2,d0.w) (36, 5).
+
+Calls were the first candidate and were looked at: `rts` is at its
+minimum (decode, read the return address, fetch it: 3 steps); `jsr`
+wastes 1-2 steps because the target EA and the push go through the same
+address adder (a second adder in the kernel: later, if at all).
+
+## Background
+
+- Kernel: `cand` (TG68KdotC_Kernel.vhd) offers a pair (`long_cand`) for
+  a long data access with `memmask "100001"` (`longaktion`, set for
+  every long read / write) only when `addr(1 downto 0)="00"`. The pair
+  path (`long_ack`, `data_in_hi` = the first word, `data_in` the second,
+  `addr_p2`, `read_pair`, `l1`) does not otherwise look at alignment.
+- Adapter (tg68_bus.v): the caches have an even and an odd bank of 16-bit
+  words; an aligned pair is row r of both. A word-aligned pair is the
+  odd bank's row r and the even bank's row r+1. Both banks read the same
+  row today (`ic_ra`, the data cache at `ic_ra` too). Hit test
+  `cc_long = k_long_ack && cc_on && cc_hit_e && cc_hit_o` with one wanted
+  tag. Data: `k_din_hmux` (data_in_hi) and `k_dat` pick `k_din_ce` /
+  `k_din_co`.
+- SDRAM (sdram_ctrl.v, TG68: pair read / write): the second READ /
+  WRITE goes to `{cur_col[8:1], 1'b1}`, the odd column of an aligned
+  pair. `rp_al` / `dp_pair` / `k_rpair` / `k_wpair` say "aligned pair".
+- Chip RAM and the old route: 16-bit bus, never paired (no change).
+
+## The change, in order
+
+1. Kernel (change 7, `-- Base64 change 7`): `cand` with `addr(0)='0'`
+   (word-aligned) instead of `addr(1 downto 0)="00"`; behind a generic
+   so the old rule can be built (`DP32` bit 3, say).
+2. Adapter, caches: the even bank's read row = `ic_ra + k_addr[1]` for a
+   data access (a second read address for the even bank; the fetch path
+   unchanged). No pair when the row wraps (r = all ones): `k_long_ack`
+   stays 0 then. The wanted tag for the even word is the same except at
+   that wrap, which is excluded. `k_din_hmux` / `k_dat`: for a pair at
+   k_addr[1]=1, data_in_hi = the odd bank, data_in = the even bank.
+3. Adapter, writes: a posted pair write to fast RAM updates both cache
+   words (already two single-word updates, `pw_upd` / `pw_upd2`: check
+   they use a and a+1, not the aligned pair's rows).
+4. SDRAM: the pair's second column = `cur_col + 1` (the same for aligned
+   pairs); no pair when `cur_col` = 511 (the row's last column: the next
+   word is in another row): `rp_al` and the write's pair flag become
+   "word-aligned and not the row's last column".
+5. Prefetch buffer and the speculative read beside a data-cache lookup:
+   check every place that assumes a pair starts at an even word.
+
+## Tests
+
+- `sh sim/run.sh isa` (0 differ from v2.1; gen_isa: long accesses at 2
+  mod 4 in every addressing mode, at a cache row's last word, at an
+  SDRAM row's last column, read-modify-write .l, movem.l at 2 mod 4).
+- The three regression sims, the benches; bench c must fall by about 5%.
+  tb: every pair hit's two words against the shadow (`chk_word` on both,
+  as today, at the right addresses).
+- Mutants: the even bank's row without the +1 (stale word: isa and the
+  shadow check fail); the data halves not swapped; the SDRAM second
+  column the old odd one.
+
+## Numbers
+
+bench c ~-5%; copy / read (aligned, so unchanged), wrfast, etc.
+unchanged or better.
+
+## Timing (the risk)
+
+The +1 on the even bank's read row is in the kernel -> cache RAM path
+(2T; 1.15x at 22x in step 26b, against the design's worst 1.56x). The
+data-half swap is in the adapter -> kernel path (2T). 32 seeds; stop and
+report if the 22x ratio rises more than ~0.03x or the pass rate falls
+below a few seeds in 32.
+
+## Log
+
+(the builder writes here)
