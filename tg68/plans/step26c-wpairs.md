@@ -152,3 +152,13 @@ below a few seeds in 32.
   (unchanged). Mutants: dp_q without the DDATA load (fastmem: stale
   cache data), pf_d without the prefetch load (fastmem: chip code
   tests fail).
+- **Build trial (seeds 1-4, static placer): nextpnr crashes on every
+  seed** in the simulated-annealing refinement after the static placer
+  ("thrown Wasm exception", no message, iteration 1, temperature 0).
+  Reproduced on test designs: one pinned FF, or one LUT feeding one or
+  two pinned FFs, places; one LUT feeding three pinned FFs (one tile or
+  three), or eight bits of one-LUT-per-FF, crashes, and which bit sets
+  crash is not monotonic (bits 0-3 + 5 crash, + 5 and 6 do not). A dummy
+  FF1 beside each pinned FF0 (same CE) does not help. The heap placer
+  places and routes the same designs. yowasp-nextpnr-ecp5 0.11.1 is the
+  latest. Next: the full design with `PLACER=heap`.

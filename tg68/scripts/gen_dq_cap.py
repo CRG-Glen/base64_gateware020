@@ -39,7 +39,10 @@ FF = ('(* BEL="X%d/Y%d/SLICE%s.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE
 BUS = [('k_din_dw', 'A', 'SET',   "1'b0", 'kdw_ce', 'dp_rdata'),
        ('dp_q',     'B', 'RESET', "1'b0", 'dpq_ce', 'dp_rdata'),
        ('pf_d',     'C', 'RESET', "1'b0", 'pfd_ce', 'dp_rdata')]
-SDR = [('rdata',    'D', 'RESET', 'reset', 'rdata_ce', 'sdram_dq')]
+# rdata: no reset. The flip-flops of one tile share their LSR net (nextpnr:
+# "Bel ... is not valid" with reset here and none in slices A-C); rdata is
+# data, powers up 0 and needs no clearing.
+SDR = [('rdata',    'D', 'RESET', "1'b0", 'rdata_ce', 'sdram_dq')]
 
 
 def tiles(x0):
