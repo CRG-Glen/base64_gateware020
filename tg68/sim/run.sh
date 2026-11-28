@@ -35,7 +35,7 @@ cp $R/base64_fx68k/turbomem.mem $R/base64_fx68k/sfsd.mem .
 case "${1:-bus}" in
 bus)
   $AS -o t.o test020.s && $LD -o t.elf t.o 2>/dev/null && $OC t.elf t.bin && mem t.bin rom.mem
-  $VL tb_tg68_bus.sv $R/base64_tg68/tg68_bus.v $R/tg68/$CORE.v -o tb_bus > build_bus.log 2>&1
+  $VL tb_tg68_bus.sv $R/base64_tg68/tg68_bus.v trellis_ff.v $R/tg68/$CORE.v -o tb_bus > build_bus.log 2>&1
   ./obj_dir/tb_bus ;;
 isa)
   python3 -I gen_isa.py ${ISA_ARGS}
@@ -44,17 +44,17 @@ isa)
   python3 -I -c "
 d=open('isa.bin','rb').read(); d+=bytes(len(d)%2)
 open('isa.mem','w').write('\n'.join('%02x%02x'%(d[i],d[i+1]) for i in range(0,len(d),2))+'\n')"
-  $VL tb_isa.sv $R/base64_tg68/tg68_bus.v $R/tg68/$CORE.v -o tb_isa > build_isa.log 2>&1
+  $VL tb_isa.sv $R/base64_tg68/tg68_bus.v trellis_ff.v $R/tg68/$CORE.v -o tb_isa > build_isa.log 2>&1
   ./obj_dir/tb_isa
   if [ "${ISA_REF:-0}" = 1 ]; then cp isa_out.hex isa_ref.hex; cp isa_steps.txt isa_ref_steps.txt; echo "wrote isa_ref.hex (core $CORE)"
   else python3 -I isa_cmp.py; fi ;;
 top)
   $AS -o tt.o test_top.s && $LD -o tt.elf tt.o 2>/dev/null && $OC tt.elf tt.bin && mem tt.bin rom_top.mem
-  $VL tb_top.sv $R/base64_tg68/base64_tg68_top.sv $R/base64_tg68/clkgen.v $R/base64_tg68/tg68_bus.v $R/tg68/$CORE.v $SLAVES $PSRC -o tb_top > build_top.log 2>&1
+  $VL tb_top.sv $R/base64_tg68/base64_tg68_top.sv $R/base64_tg68/clkgen.v $R/base64_tg68/tg68_bus.v trellis_ff.v $R/tg68/$CORE.v $SLAVES $PSRC -o tb_top > build_top.log 2>&1
   ./obj_dir/tb_top ;;
 fastmem)
   $AS --defsym FASTMEM=1 $PASD -o tf.o test_top.s && $LD -o tf.elf tf.o 2>/dev/null && $OC tf.elf tf.bin && mem tf.bin rom_top_fm.mem
-  $VL -DFASTMEM tb_top.sv sdram_model_checked.v $R/base64_tg68/base64_tg68_top.sv $R/base64_tg68/clkgen.v $R/base64_tg68/tg68_bus.v $R/tg68/$CORE.v $SLAVES $PSRC -o tb_fm > build_fm.log 2>&1
+  $VL -DFASTMEM tb_top.sv sdram_model_checked.v $R/base64_tg68/base64_tg68_top.sv $R/base64_tg68/clkgen.v $R/base64_tg68/tg68_bus.v trellis_ff.v $R/tg68/$CORE.v $SLAVES $PSRC -o tb_fm > build_fm.log 2>&1
   ./obj_dir/tb_fm ;;
 bench)
   # run.sh bench [copy|read|scatter]: fast RAM throughput, timed 2nd pass
@@ -81,7 +81,7 @@ bench)
        m68k-linux-gnu-ld -T bench_c.ld -o bc.elf bc.o 2>/dev/null && m68k-linux-gnu-objcopy -O binary bc.elf cimg.bin ;;
   esac
   $AS $ASD $BENCH_ASD -o tm.o $SRC && $LD -o tm.elf tm.o 2>/dev/null && $OC tm.elf tm.bin && mem tm.bin rom_mem.mem
-  $VL -DFASTMEM -DMEMBENCH $D tb_top.sv sdram_model_checked.v $R/base64_tg68/base64_tg68_top.sv $R/base64_tg68/clkgen.v $R/base64_tg68/tg68_bus.v $R/tg68/$CORE.v $SLAVES $PSRC -o tb_bench > build_bench.log 2>&1
+  $VL -DFASTMEM -DMEMBENCH $D tb_top.sv sdram_model_checked.v $R/base64_tg68/base64_tg68_top.sv $R/base64_tg68/clkgen.v $R/base64_tg68/tg68_bus.v trellis_ff.v $R/tg68/$CORE.v $SLAVES $PSRC -o tb_bench > build_bench.log 2>&1
   if [ "$2" = op ]; then ./obj_dir/tb_bench > op.log; grep -v "^OPMARK\|^per cycle\|^AS->DTACK\|^1 KB" op.log; python3 -I gen_op.py report < op.log
   else ./obj_dir/tb_bench | grep -v "^per cycle\|^AS->DTACK"; fi ;;
 esac
