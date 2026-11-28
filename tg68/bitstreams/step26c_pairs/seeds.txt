@@ -1,0 +1,5 @@
+seed  result  worst 1T  worst multicycle  22x ratio  pins setup / hold  worst failing class
+   1  PASS       +0.76             +4.46     1.696x    3.26 / 1.97    
+   2  PASS       +1.27             +4.66     1.617x    3.08 / 2.19    
+   3  PASS       +1.17             +4.95     1.632x    3.23 / 2.19    
+   4  PASS       +1.31             +4.14     1.610x    3.00 / 1.99    
