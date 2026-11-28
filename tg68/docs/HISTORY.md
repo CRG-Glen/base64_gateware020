@@ -467,6 +467,7 @@ style. `README.md` is the user-facing version of the same material.
 | exp-22x 7 MHz-fed at 20x | 19238 / 8145 | 26.32 / 12.94 |
 | exp-22x 7 MHz-fed at 22x (experiment) | 21165 / 9032 | 28.90 / 13.86 |
 | **v2.1** (step 24, seed 26) at 12x / 16x / 20x / 22x | as exp-22x (Glen) | as exp-22x |
+| step 26b (fast branches, seed 4) at 12x / 22x | 11527 / 21168 (Frontier CPU timedemo 34.5 / 62.7 fps, +2.1%) | - |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
   cache hits; MemTest's reads miss and its writes are 16-bit). Step 8's
@@ -531,6 +532,27 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **Taken short branches in 2 steps (step 26b, branch step26b-branch;
+  kernel change 6):** at the decode of a Bcc.s the kernel computes the
+  target (`br_tgt`, from `TG68_PC` + the displacement) and puts it on the
+  address bus; in the condition step (`bra1`), which was an idle cycle,
+  `busstate` says fetch if the condition holds (`br_take`, from the
+  registered flags: off the ALU -> flags critical path), the data strobes
+  go low, and the fetched word becomes the next opcode, PC = target + 2.
+  Not taken: exactly as before. No adapter change. Run-time switch
+  `kopt_br` (turbomem +$F00E, key $5E; `speed` 1.6 `BRANCH ON|OFF`), on
+  from power-on. Tested with step 26a's suite (1,830 cases, 0 differ from
+  v2.1; it found a hang on uncached targets: the strobes) and a target
+  check against the original path in every bench. bench c -4.9%. On
+  hardware: Frontier CPU timedemo +2.1% at 12x and 22x, SysInfo
+  unchanged. Seed 4 of 32 (11 pass): 1.13x / 1.42x / **1.56x**, the most
+  margin yet. (A first build would not boot: a bad connection in the
+  board's socket, found after a diagnosis build with the switch.)
+- **The differential instruction test (step 26a):** `sh sim/run.sh isa`,
+  1,830 seeded cases over 182 instruction forms and every 68020
+  addressing mode, compared with the v2.1 core's results
+  (`sim/isa_ref.hex`); a per-instruction step histogram for the benches
+  (`-DOPHIST`, `sim/ophist.py`): bench c spends 20.6% in Bcc.
 - **v2.1 release** (27.11.2026): main gets steps 17 to 21, exp-router1
   (router1 the default), exp-22x and step 24: four speeds, 12x / 16x /
   20x / 22x, in one bitstream with the PLLs fed from the board's 12x

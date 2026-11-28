@@ -31,7 +31,9 @@ when to stop and report. Results go in the plan's own log section.
    counter build for how the writes arrive); one clock off every SDRAM
    request (buys back step 24's read clock; caches-off code like EON);
    a second posted fast RAM write (1.7% of Frontier).
-4. **Fewer kernel steps per instruction** (the 68030-style gain: the
+4. **Fewer kernel steps per instruction** (step 26: 26a, the instruction
+   test suite, done; 26b, taken short branches in 2 steps, done and run
+   on Glen's board, +2.1% Frontier CPU timedemo; next 26c) (the 68030-style gain: the
    core's own steps are 79% of Frontier's time): an instruction-level
    test suite in the sim first, then one change at a time (taken
    branches, the memory-destination fourth step, `clr`, `lea`, `movem`,
