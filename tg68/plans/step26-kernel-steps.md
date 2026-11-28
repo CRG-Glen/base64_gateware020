@@ -277,3 +277,11 @@ off by 2, the not-taken path taking `data_in`.
 - Cold-boot test: `build.py --kopt-on` (new: `-DKOPT_ON`, the switch on
   from power-on, build/full_kon), 32 seeds; two to Glen (the lowest 22x
   ratio, the largest hold margin).
+- **Glen: the seed 10 build (change 6 always on) now boots.** The first
+  failure was probably the board's socket (or a cold-board timing edge).
+- Cold-boot test (`--kopt-on`): the same placement as the switchable
+  build (only `kopt_br`'s REGSET changes, SET; 3 bytes of bitstream), so
+  the same 11 of 32 pass. Shipped seed 4 (1.56x at 22x, pins 4.27 / 1.60)
+  and seed 17 (pins 4.11 / **1.94**, logic 1.70x at 22x: past 1.66x) as
+  `bitstreams/step26b_kon_s4/` and `step26b_kon_s17/`. To do on Glen's
+  board: several cold power-ons each.
