@@ -126,3 +126,29 @@ below a few seeds in 32.
   differ, every bench, bench sd); bench c at 20x 36,816 -> 35,184, at 22x
   33,564 -> 32,028; bench op 18,480. Build: `build.py full --kopt-on`
   (fast branches on from power-on, as 26b), 32 seeds.
+- **Build: 0 of 32 seeds pass, all on the SDRAM pins** (setup: high byte,
+  pins 8-15 at rows Y26-Y35, 4.0-6.1 ns; seed 28 also hold 1.50 on pin 6).
+  The low byte lands at 2.0-3.7 ns; the placer put the high byte's
+  registers far from their pins. Glen chose option 2: place the capture.
+
+### Step 26d: the SDRAM read capture placed (part of 26c)
+
+- yosys drops a `BEL` attribute on an inferred register and keeps it on
+  a `TRELLIS_FF` instance; nextpnr 0.11 honours it. Column X71 has no
+  slices (the pins are at X72); X70 is the last logic column.
+- Test designs on the real pins (pad -> register D, with setup): FFs at
+  X70 without a LUT 0.5-1.0 ns, X62 0.8-1.3; with the dp_rdata mux LUT
+  (free) and three FFs per bit in one tile: X70 1.00-2.23, X60
+  1.69-3.23, **X50 2.02-3.36** (the middle of the 1.55-4.50 window).
+- `scripts/gen_dq_cap.py` writes 64 instances: per bit one tile in its
+  pin's row, slice A k_din_dw, B dp_q, C pf_d, D sdram_ctrl rdata (FF0;
+  each register its own enable, so its own slice), bits sharing a row at
+  X50, X49, X48. The enables are the loads the sequencer had: `kdw_ce`
+  (DWAIT on dp_ack), `dpq_ce` (that, every DDATA, a prefetch's ack),
+  `pfd_ce` (every DDATA, every prefetch clock), all `!extReset`;
+  `rdata_ce` (S_RD_DONE, LSR = reset). `sim/trellis_ff.v` models the
+  primitive, so the sims run the same instances.
+- bus, top, fastmem, isa (0 differ), bench sd PASS; bench c 57,972
+  (unchanged). Mutants: dp_q without the DDATA load (fastmem: stale
+  cache data), pf_d without the prefetch load (fastmem: chip code
+  tests fail).
