@@ -194,3 +194,15 @@ below a few seeds in 32.
   pins setup 3.00-3.26, hold 1.97-2.19. Test bitstream: seed 4,
   `bitstreams/step26c_pairs/`. `scripts/build_nextpnr.sh` rebuilds the
   tool (prjtrellis 2d12005, nextpnr 87109b99 + the patch).
+- **Glen, hardware (seed 4, step26c_pairs):** boots; Frontier CPU timedemo
+  10 runs in a row at 22x, all completed. Caches on, against v2.1:
+  Frontier CPU 36.0 / 47.6 / 59.6 / 65.3 fps (12/16/20/22x; +6.3 to
+  +6.5%; +4% on 26b's 34.5 / 62.7), Frontier timedemo 29.0 / 33.1 /
+  35.9 / 36.9 (+2.2 to +4.3%), xSysInfo 20072 / 26543 / 33386 / 36500
+  (+5.7 to +6.5%), fast RAM 23.80 / 29.55 / 36.76 / 40.44 MB/s;
+  SysInfo 11536 / 15394 / 19247 / 21179 and AIBB MemTest 16.69 / 21.13 /
+  26.32 / 28.90 unchanged; SD 2.0 / 2.2 / 2.7 / 3.0 MB/s. Caches off:
+  SysInfo 4514 / 5948 / 7471 / 7501, MemTest 8.29 / 10.39 / 13.20 / 13.86,
+  xSysInfo 9867 / 12636 / 14074 / 16635. Glen saw a caches-off drop; no
+  v2.1 caches-off numbers are recorded, so he is rerunning v2.1 (sim
+  coff: -1.0% clocks, i.e. faster).
