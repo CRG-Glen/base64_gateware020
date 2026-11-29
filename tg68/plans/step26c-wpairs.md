@@ -206,3 +206,15 @@ below a few seeds in 32.
   xSysInfo 9867 / 12636 / 14074 / 16635. Glen saw a caches-off drop; no
   v2.1 caches-off numbers are recorded, so he is rerunning v2.1 (sim
   coff: -1.0% clocks, i.e. faster).
+- **Glen, caches off, both builds at every speed:** the same within noise
+  (AIBB identical; xSysInfo +3.0 / -1.7 / +0.8 / +0.6%), except SysInfo
+  at 22x: 7494 and 7501 (two runs) against v2.1's 8106 (one run). SysInfo
+  at 20x on the test build gave 7471 and 6974 in two runs, so it swings
+  ~7% on one bitstream. Sim, bench coff, v2.1 -> 26c: 12x 120,024 ->
+  115,884 (-3.4%), 20x 78,516 -> 75,996 (-3.2%), 22x 71,664 -> 69,300
+  (-3.3%): the design is faster with the caches off at every speed.
+- bench coff at 20x / 22x failed tb_top's WR4 check (0 single writes in
+  4 clocks): the sk_ counters time steps on clk12 and only the FPAIR
+  check next to it was limited to 12x; v2.1 passed there by chance. The
+  WR4 check is now 12x only too (bench-only change); coff 12x / 20x /
+  22x and c PASS, clocks unchanged.

@@ -802,8 +802,10 @@ module tb;
             $display("FAIL FPAIR %0d: %0d instruction-stream pairs, %0d sequential fetches not predicted", dut.cpu.FPAIR, sk_fpair, sk_f5seq);
             errors = errors + 1;
         end
-        // step 20: with WR4 single posted writes step in 4 clocks
-        if ((dut.cpu.WR4 != 0) != (sk_w4 > 0)) begin
+        // step 20: with WR4 single posted writes step in 4 clocks (at 12x
+        // only, as above: at 20x / 22x the sk_ counters are not valid; from
+        // step 26c, with most single writes now pairs, it failed there)
+        if (dut.clk_cur == 2'd0 && ((dut.cpu.WR4 != 0) != (sk_w4 > 0))) begin
             $display("FAIL WR4 %0d but %0d single writes in 4 clocks", dut.cpu.WR4, sk_w4); errors = errors + 1;
         end
         check(24'h8100, 32'h05364511, "C workload checksum, pass 1");
