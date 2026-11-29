@@ -13,6 +13,11 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **29 November 2026:** steps 26b and 26c (+ 26d) run on Glen's A500+
+  at all four speeds (`step26c-calls`, seed 4, `step26c_pairs`):
+  Frontier CPU timedemo +6.4% on v2.1, ten runs in a row at 22x. Not on
+  `main` yet; builds from 26d need the patched nextpnr
+  (`scripts/build_nextpnr.sh`).
 - The old step and experiment branches are still on GitHub, with their
   test bitstreams (archiving them as tags is Glen's to do: this
   session's git access cannot push tags or delete branches).
@@ -33,7 +38,10 @@ when to stop and report. Results go in the plan's own log section.
    a second posted fast RAM write (1.7% of Frontier).
 4. **Fewer kernel steps per instruction** (step 26: 26a, the instruction
    test suite, done; 26b, taken short branches in 2 steps, done and run
-   on Glen's board, +2.1% Frontier CPU timedemo; next 26c) (the 68030-style gain: the
+   on Glen's board, +2.1% Frontier CPU timedemo; 26c, 32-bit pairs at
+   4n+2 with the SDRAM capture placed (26d, patched nextpnr), done and
+   run on Glen's board, +6.4% Frontier CPU timedemo on v2.1, branch
+   `step26c-calls`; next: another change from the list below) (the 68030-style gain: the
    core's own steps are 79% of Frontier's time): an instruction-level
    test suite in the sim first, then one change at a time (taken
    branches, the memory-destination fourth step, `clr`, `lea`, `movem`,

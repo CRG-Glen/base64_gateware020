@@ -35,6 +35,8 @@ step's branch (`step15-fetch-predictor` and so on), where they still are.
 
 | Folder | What changed | Status |
 | --- | --- | --- |
+| `bitstreams/step26c_pairs/` (branch `step26c-calls`) | step 26b + 32-bit reads and writes at any even address go as one pair (the kernel and a real 020 only pair at 4n; fast RAM's SDRAM has no 4n boundary), and the SDRAM read registers placed beside their pins (step 26d, needs the patched nextpnr: `scripts/build_nextpnr.sh`). Fast branches on from power-on | **Runs on hardware at all four speeds**, Frontier CPU timedemo ten times in a row at 22x: Frontier CPU 36.0 / 47.6 / 59.6 / 65.3 fps (**+6.4%** on v2.1), xSysInfo 20072 / 26543 / 33386 / 36500 (+6%), SysInfo and AIBB as v2.1. Seed 4: +1.31 ns; 1.17× / 1.46× / 1.61×; SDRAM pins 3.00 / 1.99 ns. 4 of 4 seeds pass |
+| `bitstreams/step26b_kon_s4/` (branch `step26b-branch`) | v2.1 + taken short branches (Bcc.s) in 2 CPU steps: the target is fetched in the condition step (`speed BRANCH ON|OFF`, `speed` 1.6; on from power-on) | **Runs on hardware** at 12x and 22x: Frontier CPU timedemo 34.5 / 62.7 fps (+2.1%), SysInfo unchanged. Seed 4: 1.13× / 1.42× / 1.56× |
 | **v2.1 release** (`bitstreams/step24_pins/` on branch `step24-sdram-io`) | exp-22x's design (pin-fed PLLs, no RTL change), with the seed chosen by the new SDRAM pin check: `check_timing.py` now times the SDRAM data pin -> register paths (longest at most 4.50 ns, shortest at least 1.55 ns, limits from the step 23 builds on hardware), and `build.py` picks the passing seed with the lowest 22x ratio | **Runs on hardware at 12x, 16x, 20x and 22x**: the Frontier CPU timedemo ten times in a row at 22x; benchmarks as exp-22x (SysInfo 11526 / 15379 / 19238 / 21165). Seed 26 of 32 (3 pass the pins): pins 4.42 / 2.23 ns, 12x +0.98 ns; 16x / 20x / 22x need 1.21× / 1.51× / 1.66× the worst-case model |
 | `bitstreams/step23_perf/` (branch `step23-burst`, never a release) | exp-22x + 24 performance counters (`perf` 1.1): counters 20-23 count the misses a 4- or 8-word cache line fill would have caught | Measured on hardware at 20x: line fills would gain 0.8-1.3% on the Frontier CPU timedemo, under 0.7% elsewhere: **burst fills parked**. Seed 7 froze at once at 22x and seed 4 (`step23_perf_seed4`) halfway through Frontier: their SDRAM data pin paths (5.01 and 4.79 ns) were too long, which led to step 24 |
 | `bitstreams/exp_22x/` (branch `exp-22x`, experiment) | step 21 + a fourth speed, **22x** (156.1 MHz): 16x and 20x now share one PLL, 22x has the other; `speed` 1.5 (12 / 16 / 20 / 22). SDRAM: one more clock after precharge and refresh at 22x | **The 7 MHz-fed build (`exp_22x_7m`, seed 12, 1.16× / 1.45× / 1.60×) runs on hardware at all four speeds**: 22x SysInfo 21165 Dhrystones (22.09 MIPS, +10% on 20x), xSysInfo fast RAM 40.36 MB/s, SD 3.0 MB/s, Frontier CPU timedemo 61.4 fps; 12x-20x as step 21. The pin-fed build (seed 15) runs at 22x the same (SysInfo 21163). Sim: 22x 8.9% faster than 20x. 12x seed 15: +1.08 ns; 16x / 20x / 22x need 1.20× / 1.50× / **1.65×** the worst-case model; 16 of seeds 1-16 pass |
@@ -829,7 +831,12 @@ Glen's board at x16.
    `bin` on your PATH, or with the `yowasp-yosys` and
    `yowasp-nextpnr-ecp5` pip packages installed (`build.py` falls back to
    them when plain `yosys` / `nextpnr-ecp5` are missing). A build takes a
-   few minutes per seed.
+   few minutes per seed. **From step 26d** the SDRAM read registers are
+   placed with BEL attributes, which crash nextpnr 0.11.1's static
+   placer: build the patched nextpnr with `sh scripts/build_nextpnr.sh`
+   (Linux, about 30 minutes) and run `NEXTPNR=<its nextpnr-ecp5>
+   python3 scripts/build.py full ...`. v2.1 and earlier still build with
+   the pip package.
 3. The bitstreams land in `build\full\`: `base64_tg68_full.bit` (plain)
    and `base64_tg68_full_fast.bit` (compressed, loads faster; both work),
    with the best seed's timing reports at 12x, 14x and 16x in its

@@ -88,7 +88,9 @@ python3 scripts/check_timing.py build/full/base64_tg68.sdf --paths 4 [--freq 113
 python3 scripts/build.py full --perf ...       # step 18 counter test build, build/full_perf/ (sims: PERF=0 for without)
 ```
 
-Toolchain: yowasp-yosys 0.70, yowasp-nextpnr-ecp5 0.11, ecppack
+Toolchain: yowasp-yosys 0.70, yowasp-nextpnr-ecp5 0.11 (v2.1 and earlier;
+from step 26d: nextpnr master + `scripts/nextpnr-fixed-cluster.patch`,
+built by `scripts/build_nextpnr.sh`, passed as `NEXTPNR=`), ecppack
 (fpga-trellis), Verilator 5.020, binutils and gcc for m68k-linux-gnu.
 Synthesis: `synth_ecp5 -abc9`, keep_hierarchy on the TG68 modules, then
 flatten. nextpnr: `--placer static --router router1` (from exp-router1:
@@ -223,9 +225,15 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
   release source rebuilds it byte for byte).
 - **The SDRAM data pins decide 22x** (step 23): their pad -> register
   paths are now rows in `check_timing.py` (longest <= 4.50 ns, shortest
-  >= 1.55 ns, calibrated on hardware; `scripts/sdram_pins.py`). About one
-  seed in ten passes: build 32 seeds. `build.py` picks the passing seed
-  with the lowest 22x ratio.
+  >= 1.55 ns, calibrated on hardware; `scripts/sdram_pins.py`). On v2.1
+  about one seed in ten passes them; with step 26d's placed registers
+  every seed does. `build.py` picks the passing seed with the lowest 22x
+  ratio.
+- **Steps 26b and 26c/26d run on Glen's board** (branch `step26c-calls`,
+  not on `main`): fast branches, 32-bit pairs at 4n+2, and the SDRAM
+  read registers pinned beside their pins (BEL attributes, X50): 4 of 4
+  seeds pass the pins, so the pin rows no longer decide the seed.
+  Frontier CPU timedemo +6.4% on v2.1.
 - Parked after measuring: burst cache fills (step 23, ~1%), the
   data-read predictor (step 22). `step23-burst` holds the 24-counter perf
   build (`--perf`).

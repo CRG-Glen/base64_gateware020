@@ -468,6 +468,11 @@ style. `README.md` is the user-facing version of the same material.
 | exp-22x 7 MHz-fed at 22x (experiment) | 21165 / 9032 | 28.90 / 13.86 |
 | **v2.1** (step 24, seed 26) at 12x / 16x / 20x / 22x | as exp-22x (Glen) | as exp-22x |
 | step 26b (fast branches, seed 4) at 12x / 22x | 11527 / 21168 (Frontier CPU timedemo 34.5 / 62.7 fps, +2.1%) | - |
+| step 26c (pairs at 4n+2, placed SDRAM capture, seed 4) at 12x | 11536 / 4513 (Frontier CPU 36.0 fps, xSysInfo 20072) | 16.69 / 8.31 |
+| step 26c at 16x | 15394 / 5986 (Frontier CPU 47.6) | 21.13 / 10.39 |
+| step 26c at 20x | 19247 / 6974-7471 (Frontier CPU 59.6) | 26.32 / 12.94 |
+| step 26c at 22x | 21179 / 7494 (Frontier CPU 65.3, xSysInfo 36500) | 28.90 / 13.86 |
+| v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
   cache hits; MemTest's reads miss and its writes are 16-bit). Step 8's
@@ -532,6 +537,32 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **32-bit pairs at any even address, and the SDRAM read capture placed
+  (steps 26c and 26d, branch step26c-calls; kernel change 7):** the
+  kernel offered a 32-bit pair only at 4n addresses, like a real 020's
+  bus; fast RAM is 16-bit SDRAM, where 4n+2 is no boundary, so pairs now
+  go at any even address except a 1 KB row's last longword (`cand` at
+  `addr(0)='0'`, `addr_p2 = addr + 2`; posted pair writes `WPAIR2`, data
+  cache pair hits `RPAIR2`: the even bank reads row + 1 at 2 mod 4;
+  sdram_ctrl's second column `cur_col + 1`). The Amiga's stack and
+  structures are mostly only word-aligned, so this is common in real
+  code. bench c -4.6% (-9.3% from v2.1), caches off -3.4%. The first
+  build failed timing on 32 of 32 seeds, all on the SDRAM pins (high
+  byte 4-6 ns, registers placed far away): so **step 26d** pins the 64
+  read registers (k_din_dw, dp_q, pf_d, rdata) as TRELLIS_FF instances
+  with BEL attributes at X50 beside their pins' rows
+  (`scripts/gen_dq_cap.py`; sims through `sim/trellis_ff.v`). nextpnr
+  0.11.1 crashed on it (static placer: a BEL on a FF under its LUT's
+  cluster only fixed the FF, the cluster was moved and the refinement
+  asserted); a 47-line patch (`scripts/nextpnr-fixed-cluster.patch`,
+  nextpnr master 87109b99, `scripts/build_nextpnr.sh`) fixes it. Then
+  **4 of 4 seeds pass**, pins 3.00-3.26 / 1.97-2.19 ns; seed 4 1.17x /
+  1.46x / **1.61x**. rdata lost its reset (one LSR net per tile). On
+  hardware: Frontier CPU timedemo +6.3 to +6.5% on v2.1 at every speed
+  (65.3 fps at 22x; +4% on 26b), xSysInfo +5.7 to +6.5%, Frontier
+  timedemo +2 to +4%, SysInfo and AIBB unchanged; Frontier CPU ten times
+  in a row at 22x. Caches off as v2.1 within run-to-run noise (SysInfo
+  caches off swung 7% between two runs of one bitstream).
 - **Taken short branches in 2 steps (step 26b, branch step26b-branch;
   kernel change 6):** at the decode of a Bcc.s the kernel computes the
   target (`br_tgt`, from `TG68_PC` + the displacement) and puts it on the
