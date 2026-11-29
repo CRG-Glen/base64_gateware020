@@ -187,3 +187,7 @@ Frontier CPU timedemo several times at 22x.
   dp_am through DECIDE's data branch to k_long_ack; on seeds 4 and 8 the
   older CCMP paths (cc_want_k -> dp_fast / k_berr), at the same delay.
   DECIDE is about 1 ns deeper on every seed. Seeds 9-24 building.
+- **Seeds 9-24: 16 of 16 PASS** (24 of 24 in all). 22x ratio 1.624x
+  (seed 11) to 1.801x; seed 11: worst 1T +1.22 ns, 1.182x / 1.477x /
+  1.624x, pins 3.11 / 1.99. Glen: test it. Test bitstream: seed 11,
+  `bitstreams/step27_dpred/`.
