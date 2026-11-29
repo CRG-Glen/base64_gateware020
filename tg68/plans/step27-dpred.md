@@ -132,3 +132,33 @@ Frontier CPU timedemo several times at 22x.
 ## Log
 
 (the builder writes here)
+- Built as planned, with one change: the predicted pair's ack is its own
+  register, `k_long_ack_p`, and the kernel gets `k_lack = k_long_ack |
+  k_long_ack_p` (tb assertions that mean the kernel's long_ack use
+  k_lack). In DECIDE a predicted pair needs registers only (k_long_ack_p
+  holds every kernel condition from T3); a predicted single word
+  compares the address there, as the fetch predictor does.
+- Kernel output arrival on seed 4 of 26c (for the T3 load): bus state
+  <= 12.8 ns, read/write 6.5, pair offer with the fast RAM decode ~15
+  (2T budget 23.26 ns at 12x).
+- Sims: bench c 57,972 -> **57,012 (-1.66%)**, 746 single and 861 pair
+  reads predicted (exactly the -DDPMEAS count); read 6,204 -> 5,952
+  (-4.1%); op 18,480 -> 18,240 (-1.3%); copy 9,372 (write-bound,
+  unchanged); coff, scatter, readoff, chip, wrchip, wrfast, wrmix, sd
+  unchanged. isa 0 of 1,830 differ (the isa bench has no fast RAM, so no
+  predictions there). bus, top, fastmem, PERF=0 fastmem PASS;
+  `DPRED_DEFAULT=0` gives 57,972 again. dp_chk_bad 0 everywhere.
+- test_top.s (82DC-82F4): predicted pairs (sum), a long and a word
+  written just before they are read, a byte loop, a pair at 2 mod 4, the
+  predicted entry evicted 8 KB up between prediction and read: all PASS.
+- Mutants: banks swapped (fastmem: stale data), no address compare
+  (stale data), k_long_ack_p loaded a clock early (the new tb assertion).
+  **No kill (dp_kill / dp_bad removed): not caught.** Traced: the kernel
+  always fetches between a write and its next data read (the next
+  instruction's words), and each fetch step re-reads the prediction
+  after the write's cache update has landed (T2 / T3 of the write's
+  step). So the window the kill covers is not reached by any program in
+  the benches; the kill stays as the fetch predictor's does, as defence.
+- check_timing.py: k_long_ack_p in the CRAM endpoint class (kernel ->
+  it SETTLE-1), with the tb assertion that it only rises on the fp_s2
+  edge.
