@@ -180,3 +180,10 @@ Frontier CPU timedemo several times at 22x.
   - check_timing CRAM class: k_long_ack_p, dp_am, dp_sgo; tb asserts all
     three move only on the fp_s2 edge. Mutant dp_am = 1: fastmem stale
     data. Sims unchanged (bench c 57,012, isa 0 differ, all PASS).
+- **Build 2 (seeds 1-8): 8 of 8 PASS** at 12x, pins included (worst 1T
+  +0.15 to +0.77 ns; pins 2.99-3.55 / 1.85-2.04). 22x ratio 1.695x (seed
+  2) to 1.791x: worse than 26c's 1.610x and v2.1's proven 1.662x. What
+  sets it: adapter ctrl -> logic 1T (~10.85 ns at 12x): on seed 2 from
+  dp_am through DECIDE's data branch to k_long_ack; on seeds 4 and 8 the
+  older CCMP paths (cc_want_k -> dp_fast / k_berr), at the same delay.
+  DECIDE is about 1 ns deeper on every seed. Seeds 9-24 building.
