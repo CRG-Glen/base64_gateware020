@@ -1,0 +1,134 @@
+# Step 27: data-cache hits in 4 clocks (a data-read predictor, pairs included)
+
+Status: **planned and building** (29 November 2026). Branch `step27-dpred`,
+from `step26c-calls` (26b-26d run on Glen's board, not on `main`). Glen:
+"lets try the predictor anyway", after the measurement below showed the
+direct way (compare the tag in DECIDE) cannot fit.
+
+## Goal
+
+A data read that hits the data cache steps the CPU in 4 clocks instead of
+5 when its address is the predicted one: the last data read's byte address
+plus its size (byte 1, word 2, pair 4). Single words and pairs. The same
+mechanism as the fetch predictor (step 15), on the data cache's own RAMs.
+
+## Measured first (29 November 2026, step 26c design)
+
+Why not the direct way: kernel -> cache RAM address is up to 14.52 ns
+(seed 4; one clock at 12x is 11.63), so the RAM cannot be read a clock
+earlier; RAM -> tag register is 8.74 ns and tag register -> step decision
+10.3 ns, ~18.5 ns if merged into one clock. Neither fits at any speed.
+
+Predictable hits (sim, `-DDPMEAS`, whole runs):
+
+| bench | single hits | predicted: + size | predicted: + 1 word (step 22) | pair hits | pairs predicted |
+| --- | --- | --- | --- | --- | --- |
+| c | 1,808 | 746 | 434 | 1,451 | 861 |
+| op | 32 | 0 | 0 | 861 | 448 |
+| copy | 0 | | | 506 | 503 |
+| read | 0 | | | 504 | 503 |
+| scatter | 0 | | | 511 | 0 |
+
+"+ size" catches byte loops (a byte at an even address predicts the same
+word). Pairs are more than half of it, so pairs are predicted too (step 22
+left them out). Expected: bench c about -1.4%, copy -5%, read -8%;
+Frontier perhaps 1%.
+
+## Background (tg68_bus.v)
+
+Clock numbering from a step decision at edge T0 (k_clkena set; the kernel
+samples at T1 and its registers move): k_step high T0-T1; the RAMs read at
+T1 what their address mux gives in T0-T1 (fp_rsel_n low: the predictor's
+address); fp_s1 at T2, fp_s2 at T3 = the edge into DECIDE (the RAMs read
+k_addr there, 2T from the kernel); DECIDE T3-T4; a step at T4 makes 4
+clocks. data_in must be stable 2 clocks before the kernel samples (T5 for
+a step at T4): from T3.
+
+- Fetch predictor: fp_a (+ fp_ac) loaded every DECIDE clock of a fetch;
+  T2 k_din_fp/fp_tq, k_din_psel; T3 fp_v; DECIDE fp_hit0 -> step().
+  fp_bad / fp_kill drop it for any instruction-cache write from T0 to T3.
+- Data cache RAMs: even bank at dc_ra_e (step 26c: own mux), odd bank at
+  ic_ra (the instruction cache's mux). In the step clock both read fp_a,
+  which is useless to the data cache.
+- k_long_ack is cleared at k_step (T1) and set by DECIDE's paths;
+  step() reads it for k_clkena_lw; it must be stable 2 clocks before the
+  kernel samples. So a predicted pair needs its ack set at T3, before
+  DECIDE.
+- Data-cache writes after a write step at T0: pw_upd lands at T2, pw_upd2
+  (pair's second word) at T3: inside the kill window. Prefetch fills can
+  land any time but write memory's current word (fast RAM's only writer
+  is the CPU), so a predicted copy taken before stays right.
+
+## The change, in order
+
+1. `DPRED` parameter, `` `DPRED_DEFAULT `` (1).
+2. Prediction registers, loaded every DECIDE clock of a data read
+   (`dec_r && k_bs == 2'b10 && k_nwr`), from nxt = k_addr + size (size 4
+   if the cache would take the pair: DP32_ACK, k_long_cand, the 26c rule;
+   2 for a word; 1 for a byte): dp_a = nxt[31:1], dp_a1 = dp_a + 1, the
+   RAM rows dp_ro = nxt row, dp_re = nxt row + nxt[1], tags dp_t1 =
+   tag_of(dp_a), dp_t2 = tag_of(dp_a1), dp_pok = the pair rule for dp_a;
+   dp_v1 = dp_v2 = 0.
+3. RAM address: the data cache gets its own odd-bank mux (dc_ra_o); in
+   the step clock (dp_rsel, its own register, another polarity from
+   fp_rsel_n so yosys keeps both) both banks read dp_ro / dp_re.
+4. T2 (fp_s1): k_din_q1 = the word at dp_a (dp_a[1] ? odd : even),
+   k_din_q2 = the word at dp_a + 1 (the other bank), their tags
+   dp_tq1 / dp_tq2; k_din_psel as for the fetch predictor.
+5. T3 (fp_s2): dp_v1 = dp_tq1 == dp_t1 && !dp_kill; dp_v2 = dp_v1 &&
+   dp_tq2 == dp_t2 && dp_pok. dp_bad = dc_we && dc_wa is dp_a's or
+   dp_a1's entry; dp_kill as fp_kill. And **k_lap** (a predicted pair's
+   ack, its own register, cleared at k_step): set at T3 when the kernel
+   offers the pair at dp_a (k_long_cand, k_bs 10, read, the address
+   compare, the pair rule) and both words are valid: a kernel -> k_lap
+   path of 2T (check_timing class, as kernel -> cache RAM).
+6. The kernel's long_ack = k_long_ack | k_lap (step() too). data_in: in
+   k_dat, where k_din_psel picks k_din_fp, pick by the kernel's bus
+   state: k_bs[1] ? (ack ? k_din_q2 : k_din_q1) : k_din_fp (k_bs -> mux
+   -> kernel: 4T). data_in_hi: k_din_q1 when neither k_din_sel nor
+   k_din_hsel.
+7. DECIDE, data branch, before k_pf_ok: dp_hit0 = DPRED && dc_on &&
+   k_bs == 10 && read && (k_fast || k_rom) && k_addr[31:1] == dp_a &&
+   (k_lap ? dp_v2 : dp_v1) && the kernel did not offer an acceptable
+   pair without k_lap (a pair whose second word is not valid goes the
+   normal way); then bus_free && cnt_ok -> step(). Every DECIDE clock
+   that does not step this way clears k_lap (>= 2 clocks before any
+   other step).
+
+## Tests
+
+- Sim check `dp_chk_bad` (as fp_chk_bad): on every predicted read, the
+  RAMs' own read of k_addr on the edge into DECIDE shows the same tags
+  and words; the benches fail if not 0. The shadow-memory check in
+  tb_top covers every word the kernel gets.
+- isa (1,830 cases, 0 differ), bus, top, fastmem, bench sd, every bench.
+- test_top.s: sequential long, word and byte reads from cached fast RAM
+  (predicted), a write to the predicted word just before its read (must
+  see the new value), a pair at 2 mod 4, a predicted address that alias-
+  evicts.
+- Mutants: no dp_kill (stale data after a write); q1/q2 swapped; k_lap
+  without the address compare.
+- Counter: predicted data reads in tb_top's step report; > 0 with DPRED,
+  0 with DPRED=0.
+
+## Numbers that must not move
+
+bench c only down; coff, chip, wrchip, wrfast, wrmix, sd unchanged (no
+data-cache hits there); isa 0 differ.
+
+## Acceptance
+
+Sims pass; a 12x seed passes timing with pins (patched nextpnr, 8 seeds,
+more if none); 22x ratio no worse than ~1.66x; Glen's usual set plus the
+Frontier CPU timedemo several times at 22x.
+
+## Fallbacks and stop conditions
+
+- If k_lap's 2T path or the second odd-bank mux fails timing on every
+  seed: drop pairs from the prediction (singles only, no k_lap: about
+  half the gain), report.
+- Stop on any stale-data report or dp_chk_bad.
+
+## Log
+
+(the builder writes here)

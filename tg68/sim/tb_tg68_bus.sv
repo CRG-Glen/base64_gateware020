@@ -60,7 +60,7 @@ module tb;
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
     always @(posedge clk) begin
         ks_cyc = ks_cyc + 1;
-        if (dut.k_long_ack !== ks_la || dut.k_din_sel !== ks_ds || dut.k_din_hsel !== ks_hs || dut.k_din_dsel !== ks_dd || dut.k_din_psel !== ks_ps) ks_chg = ks_cyc;
+        if (dut.k_lack !== ks_la || dut.k_din_sel !== ks_ds || dut.k_din_hsel !== ks_hs || dut.k_din_dsel !== ks_dd || dut.k_din_psel !== ks_ps) ks_chg = ks_cyc;
         // step 15: the predicted word must be 2 clocks old when the kernel
         // samples it, and equal to what the CPU last wrote there
         if (dut.k_din_fp !== ks_fp) ks_fchg = ks_cyc;
@@ -86,10 +86,10 @@ module tb;
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         fpp = (dut.q == 4'd1) && !dut.internal_step && dut.fp_hit && !dut.extReset;
-        ks_la = dut.k_long_ack; ks_ds = dut.k_din_sel; ks_hs = dut.k_din_hsel; ks_dd = dut.k_din_dsel;
+        ks_la = dut.k_lack; ks_ds = dut.k_din_sel; ks_hs = dut.k_din_hsel; ks_dd = dut.k_din_dsel;
         // The kernel's l1 <= long_ack (Base64 change, was long_ack AND cand)
         // relies on this: long_ack only ever answers an offered pair.
-        if (dut.k_long_ack && !dut.k_long_cand) begin
+        if (dut.k_lack && !dut.k_long_cand) begin
             $display("FAIL long_ack high without long_cand");
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
@@ -117,9 +117,9 @@ module tb;
         // Kernel change 2: the registered clkena_lw must equal what the
         // kernel computed itself, clkena AND (NOT longword OR long_ack), on
         // every clock (kernel outputs read live).
-        if (dut.k_clkena_lw !== (dut.k_clkena && (!dut.k_longword || dut.k_long_ack))) begin
+        if (dut.k_clkena_lw !== (dut.k_clkena && (!dut.k_longword || dut.k_lack))) begin
             $display("FAIL k_clkena_lw %b, kernel formula %b", dut.k_clkena_lw,
-                     dut.k_clkena && (!dut.k_longword || dut.k_long_ack));
+                     dut.k_clkena && (!dut.k_longword || dut.k_lack));
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         if (dut.k_clkena) n_clw = n_clw + dut.k_clkena_lw;
@@ -332,6 +332,8 @@ module tb;
         if (hit_bad) errors = errors + hit_bad;
         if (hit_chk == 0) begin $display("FAIL cache-hit oracle never used"); errors = errors + 1; end
         if (stalled) begin $display("FAIL stall flag set"); errors = errors + 1; end
+        if (dut.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.dp_chk_bad); errors = errors + 1; end
+        $display("predicted data reads %0d single, %0d pairs", dut.dp_hits1, dut.dp_hits2);
         if (dut.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.fp_hits, fp_chk);
         if (dut.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cc_bad); errors = errors + 1; end

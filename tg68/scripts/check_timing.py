@@ -207,7 +207,14 @@ WINREG = re.compile(r'^g_fastmem\.u_fastmem\.(owns_r|cpu_win_r|mr_win_r|fm_win)(
 # SETTLE. Every kernel-started path into these cells gets that shorter budget
 # (address, and conservatively every other pin); paths from anything else are
 # ordinary 1T logic, as before.
-CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag)(\.|_|\[|$)')
+CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag'
+                  # step 27: a predicted pair's long_ack is loaded from the
+                  # kernel's outputs (bus state, pair offer, address) on the
+                  # same edge, two clocks after the kernel's registers moved
+                  # (fp_s2; tb_top asserts it never rises on any other edge),
+                  # so its kernel-started paths get the same SETTLE-1. As a
+                  # start it is adapter -> kernel ('M', KIN: k_long_ack).
+                  r'|k_long_ack_p)(\.|_|\[|$)')
 # k_din_dw / k_din_dsel (step 11) are loaded at the SDRAM controller's ack
 # from its read data, in the clock the data arrives: single-cycle endpoints,
 # not read-data latches (whose 2T budget is for slaves that hold their data

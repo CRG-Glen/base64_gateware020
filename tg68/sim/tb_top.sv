@@ -127,8 +127,10 @@ module tb;
     end
     // data-cache hits (CCMP on a data read that hits)
     integer dc_hits = 0;
-    always @(posedge dut.clk)
+    always @(posedge dut.clk) begin
         if (dut.cpu.q == 4'd8 && !dut.cpu.cyc_fetch && dut.cpu.cc_hit) dc_hits = dc_hits + 1;
+        if (dut.cpu.dp_step) dc_hits = dc_hits + 1;   // step 27: a predicted read is a data-cache hit too
+    end
     // ---- cache-hit oracle (tg68_bus EARLY LOOKUP) ---------------------------
     // A cache hit hands the CPU the word the RAMs read on the edge into
     // DECIDE, before the tag compare. Every hit, in every test (benches
@@ -168,11 +170,12 @@ module tb;
     reg clw3_armed = 1'b0;   // kernel change 5 check (below)
     integer ks_cyc = 0, ks_chg = -10, ks_bad = 0; reg ks_la = 0, ks_ds = 0, ks_hs = 0, ks_dd = 0;
     reg [31:1] ks_fac = 0; reg ks_ps = 0; reg [15:0] ks_fp = 0; integer ks_fchg = -10; reg fpp = 0; integer fp_chk = 0;   // step 15: fetch predictor
+    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, s2_q = 0; reg [31:1] dpp_a = 0;   // step 27
     integer rd_pairs = 0;                // pair reads from the SDRAM (step 9)
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
     always @(posedge dut.clk) begin
         ks_cyc = ks_cyc + 1;
-        if (dut.cpu.k_long_ack !== ks_la || dut.cpu.k_din_sel !== ks_ds || dut.cpu.k_din_hsel !== ks_hs || dut.cpu.k_din_dsel !== ks_dd || dut.cpu.k_din_psel !== ks_ps) ks_chg = ks_cyc;
+        if (dut.cpu.k_lack !== ks_la || dut.cpu.k_din_sel !== ks_ds || dut.cpu.k_din_hsel !== ks_hs || dut.cpu.k_din_dsel !== ks_dd || dut.cpu.k_din_psel !== ks_ps) ks_chg = ks_cyc;
         // step 15: the predicted word must be 2 clocks old when the kernel
         // samples it, and equal to what the CPU last wrote there
         if (dut.cpu.k_din_fp !== ks_fp) ks_fchg = ks_cyc;
@@ -203,10 +206,36 @@ module tb;
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         fpp = (dut.cpu.q == 4'd1) && !dut.cpu.internal_step && dut.cpu.fp_hit && !dut.cpu.extReset;
-        ks_la = dut.cpu.k_long_ack; ks_ds = dut.cpu.k_din_sel; ks_hs = dut.cpu.k_din_hsel; ks_dd = dut.cpu.k_din_dsel;
+        // step 27: a predicted data read steps the kernel on the next clock,
+        // its words (and a pair's long_ack) at least 2 clocks old, both
+        // words equal to what the CPU last wrote there
+        if (dut.cpu.k_din_q1 !== ks_q1 || dut.cpu.k_din_q2 !== ks_q2) ks_qchg = ks_cyc;
+        ks_q1 = dut.cpu.k_din_q1; ks_q2 = dut.cpu.k_din_q2;
+        if (dpp && !dut.cpu.k_clkena) begin
+            $display("FAIL predicted data read in DECIDE not followed by a kernel step");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        if (dut.cpu.k_clkena && dpp) begin
+            dp_chk = dp_chk + 1;
+            if (ks_cyc - ks_qchg < 2 || dut.cpu.k_lack !== dpp_pair) begin
+                $display("FAIL predicted data read at %h: words changed %0d clocks before the kernel sampled them (long_ack %b)", {dpp_a, 1'b0}, ks_cyc - ks_qchg, dut.cpu.k_lack);
+                ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+            end
+            if (dpp_pair) begin chk_word(dpp_a, dut.cpu.k_din_hmux); chk_word(dpp_a + 31'd1, dut.cpu.k_dat); end
+            else chk_word(dpp_a, dut.cpu.k_dat);
+        end
+        dpp = dut.cpu.dp_step; dpp_pair = dut.cpu.k_long_ack_p; dpp_a = dut.cpu.k_addr[31:1];
+        // check_timing.py gives kernel -> k_long_ack_p two clocks: it may only
+        // rise on the fp_s2 edge (2 clocks after the kernel's registers moved)
+        if (dut.cpu.k_long_ack_p && !lap_q && !s2_q) begin
+            $display("FAIL k_long_ack_p rose on an edge other than fp_s2");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        lap_q = dut.cpu.k_long_ack_p; s2_q = dut.cpu.fp_s2;
+        ks_la = dut.cpu.k_lack; ks_ds = dut.cpu.k_din_sel; ks_hs = dut.cpu.k_din_hsel; ks_dd = dut.cpu.k_din_dsel;
         // The kernel's l1 <= long_ack (Base64 change, was long_ack AND cand)
         // relies on this: long_ack only ever answers an offered pair.
-        if (dut.cpu.k_long_ack && !dut.cpu.k_long_cand) begin
+        if (dut.cpu.k_lack && !dut.cpu.k_long_cand) begin
             $display("FAIL long_ack high without long_cand");
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
@@ -239,9 +268,9 @@ module tb;
         // Kernel change 2: the registered clkena_lw must equal what the
         // kernel computed itself, clkena AND (NOT longword OR long_ack), on
         // every clock (kernel outputs read live).
-        if (dut.cpu.k_clkena_lw !== (dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_long_ack))) begin
+        if (dut.cpu.k_clkena_lw !== (dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_lack))) begin
             $display("FAIL k_clkena_lw %b, kernel formula %b", dut.cpu.k_clkena_lw,
-                     dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_long_ack));
+                     dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_lack));
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         if (dut.cpu.k_clkena) n_clw = n_clw + dut.cpu.k_clkena_lw;
@@ -826,6 +855,8 @@ module tb;
         check(24'h8FF0, 32'h600DC0DE, "done marker");
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
+        if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
+        $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
         if (dut.cpu.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.cpu.iw_ra_bad); errors = errors + 1; end
         if (dut.cpu.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.cpu.iw_skip_bad); errors = errors + 1; end
@@ -966,6 +997,15 @@ module tb;
         check(24'h82C8, 32'h00000005, "2mod4 pair drops code");
         check(24'h82D4, 32'h11223344, "2mod4 pair from SDRAM");
         check(24'h82D8, 32'h00003344, "2mod4 2nd col SDRAM");
+        // step 27 (test_top.s): predicted data reads
+        check(24'h82DC, 32'h1C202428, "predicted pairs, sum");
+        check(24'h82E0, 32'hCAFEF00D, "predicted long after a write to it");
+        check(24'h82E4, 32'h00001234, "predicted word after a write to it");
+        check(24'h82E8, 32'h000002CF, "predicted bytes, sum");
+        check(24'h82EC, 32'h33334444, "predicted pair at 2 mod 4");
+        check(24'h82F0, 32'h11112222, "pair at 2 mod 4 before it");
+        check(24'h82F4, 32'hCAFEF00D, "predicted entry evicted");
+        if (dut.cpu.dp_hits2 == 0 || dut.cpu.dp_hits1 == 0) begin $display("FAIL: no predicted data reads (single %0d, pairs %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2); errors = errors + 1; end
         if (wp2 == 0) begin $display("FAIL: no pair write at 2 mod 4"); errors = errors + 1; end
         else $display("ok   pair writes at 2 mod 4: %0d", wp2);
 `endif
@@ -1056,6 +1096,8 @@ module tb;
         if (led_r)      begin $display("FAIL red LED (stall)"); errors = errors + 1; end
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
+        if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
+        $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
         if (dut.cpu.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.cpu.iw_ra_bad); errors = errors + 1; end
         if (dut.cpu.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.cpu.iw_skip_bad); errors = errors + 1; end
