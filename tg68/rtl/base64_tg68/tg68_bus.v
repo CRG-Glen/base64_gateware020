@@ -854,12 +854,23 @@ module tg68_bus #(
     //   T2 (fp_s1)      k_din_q1 = word at dp_a, k_din_q2 = word at dp_a1
     //                   (dp_a[1] picks the banks), tags dp_tq1 / dp_tq2;
     //                   k_din_psel (shared with the fetch predictor)
-    //   T3 (fp_s2)      dp_v1 = dp_a's word is valid; k_long_ack_p = the
-    //                   kernel offers the pair at dp_a and both words are
-    //                   valid (kernel outputs 2 clocks after they moved, as
-    //                   the RAMs' read address: check_timing class 'R')
-    //   T3..T4 DECIDE   a predicted pair (k_long_ack_p: registers only) or
-    //                   a predicted single word (dp_hit1) steps the kernel
+    //   T3 (fp_s2)      from the kernel's outputs 2 clocks after they moved
+    //                   (as the RAMs' read address: check_timing class 'R'):
+    //                   dp_am = the kernel's address is dp_a; k_long_ack_p =
+    //                   a data read offering the pair the lookup would take,
+    //                   both words valid; dp_sgo = a data read of one word
+    //                   (no such pair), dp_a's word valid
+    //   T3..T4 DECIDE   dp_am and k_long_ack_p or dp_sgo (registers only)
+    //                   step the kernel
+    // k_long_ack_p does not wait for the address compare: it reaches the
+    // kernel only through a step, and DECIDE steps here only with dp_am;
+    // otherwise it is cleared there, >= 2 clocks before any other step.
+    // (Step 27's first build compared the address in front of k_long_ack_p
+    // and in DECIDE: 23.4-25 ns against 2T, and the DECIDE compare in
+    // front of the whole data branch missed 1T by up to 2.2 ns.) The fast
+    // RAM / ROM decode stays, as in the lookup's k_look: the data cache
+    // fills on ic_ok (icache_win), which is not the same window
+    // (tb_tg68_bus predicted 638 reads without it).
     // A write to either entry from the step on (dc_we: a posted write's
     // update lands at T2 and its pair's second word at T3, a fill any
     // time) drops it (dp_kill / dp_bad, as fp_kill). A fill after T3 is
@@ -867,18 +878,17 @@ module tg68_bus #(
     // only writer. Sim-only check: dp_chk_bad.
     reg  [31:1]      dp_a = 31'd0, dp_a1 = 31'd1;
     reg  [TAGW-1:0]  dp_t1 = {TAGW{1'b0}}, dp_t2 = {TAGW{1'b0}}, dp_tq1, dp_tq2;
-    reg              dp_v1 = 1'b0, dp_kill = 1'b0;
+    reg              dp_kill = 1'b0, dp_am = 1'b0, dp_sgo = 1'b0;
     wire             dp_bad   = dc_we && (dc_wa == dp_a[IC_AW:1] || dc_wa == dp_a1[IC_AW:1]);
     // the pair the cache lookup would take (DECIDE's k_long_ack guess)
     wire             k_dpair_ok = (DP32_ACK != 0) && k_long_cand
                                   && (!k_addr[1] || ((RPAIR2 != 0) && k_addr[9:2] != 8'hFF));
-    wire             k_dread  = (k_bs == 2'b10) && k_nwr && dc_on && (k_fast || k_rom)
-                                  && (k_addr[31:1] == dp_a);
-    wire             dp_ok1   = (dp_tq1 == dp_t1) && !dp_kill && !dp_bad;
-    wire             dp_lap   = (DPRED != 0) && dp_ok1 && (dp_tq2 == dp_t2) && k_dread && k_dpair_ok;
-    // DECIDE: a predicted single word (not when the lookup would take a pair)
-    wire             dp_hit1  = (DPRED != 0) && dp_v1 && !k_long_ack_p && k_dread && !k_dpair_ok;
-    wire             dp_go    = k_long_ack_p || dp_hit1;
+    wire             k_dread  = (k_bs == 2'b10) && k_nwr && dc_on && (k_fast || k_rom);
+    wire             dp_ok1   = (DPRED != 0) && (dp_tq1 == dp_t1) && !dp_kill && !dp_bad;
+    wire             dp_lap   = dp_ok1 && (dp_tq2 == dp_t2) && k_dread && k_dpair_ok;
+    wire             dp_sg    = dp_ok1 && k_dread && !k_dpair_ok;
+    // DECIDE: registers only
+    wire             dp_go    = dp_am && (k_long_ack_p || dp_sgo);
     // the next prediction, from this read
     wire [31:0]      dp_nxt   = k_addr + (k_dpair_ok ? 32'd4 : (!k_nuds && !k_nlds) ? 32'd2 : 32'd1);
     wire [31:0]      dp_nxt1  = k_addr + (k_dpair_ok ? 32'd6 : (!k_nuds && !k_nlds) ? 32'd4 : 32'd3);
@@ -1189,17 +1199,17 @@ module tg68_bus #(
             if (DPRED != 0) k_din_psel <= 1'b1;
         end
         if (fp_s2) begin
-            dp_v1        <= (DPRED != 0) && dp_ok1;
+            dp_am        <= (k_addr[31:1] == dp_a);
             k_long_ack_p <= dp_lap;
+            dp_sgo       <= dp_sg;
         end
         if (k_step)      dp_kill <= dp_bad;
         else if (dp_bad) dp_kill <= 1'b1;
-        if (dp_bad) dp_v1 <= 1'b0;
+        if (k_step) dp_sgo <= 1'b0;
         if (dec_r && k_bs == 2'b10 && k_nwr) begin
             dp_a  <= dp_nxt[31:1];   dp_a1 <= dp_nxt1[31:1];
             dp_ro <= dp_nxt[IC_AW:2]; dp_re <= dp_nxt1[IC_AW:2];
             dp_t1 <= tag_of(dp_nxt[31:1]); dp_t2 <= tag_of(dp_nxt1[31:1]);
-            dp_v1 <= 1'b0;
         end
         // fp_kill covers the clocks from the step to E3: an instruction-
         // cache write to the predicted entry in the clock after the step
@@ -1238,7 +1248,7 @@ module tg68_bus #(
             dp_pair  <= 1'b0;
             dp_spec  <= 1'b0;
             fp_v <= 1'b0; k_din_psel <= 1'b0;
-            dp_v1 <= 1'b0; k_long_ack_p <= 1'b0;
+            dp_sgo <= 1'b0; k_long_ack_p <= 1'b0;
             stalled  <= 1'b0;
             wd       <= 24'd0;
             q        <= Q_SETTLE;
@@ -1382,15 +1392,16 @@ module tg68_bus #(
                     end
                 end else begin
                     // ---- data read or write ----
+                    // (step 27: a pair's ack set at T3 for another address
+                    // drops here, >= 2 clocks before any other step)
+                    if (!(dp_go && bus_free && cnt_ok)) begin k_long_ack_p <= 1'b0; dp_sgo <= 1'b0; end
                     if (dp_go) begin
                         // DATA-READ PREDICTOR (step 27): the words are in
                         // k_din_q1/q2 and selected since T2, a pair's
                         // long_ack since T3. If the bus is not free this
-                        // waits: the pair's ack drops now (>= 2 clocks
-                        // before any other step), dp_v1 with the reload of
-                        // dp_a, and the read goes on as a normal lookup.
+                        // waits: both go registers drop (above) and the read
+                        // goes on as a normal lookup next clock.
                         if (bus_free && cnt_ok) step();
-                        else k_long_ack_p <= 1'b0;
                     end else if (k_pf_ok) begin
                         pf_take();
                     end else if (bus_free && ack_idle && (!dp_busy || (k_look && !pf_wait))) begin

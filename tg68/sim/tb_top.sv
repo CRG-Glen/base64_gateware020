@@ -170,7 +170,7 @@ module tb;
     reg clw3_armed = 1'b0;   // kernel change 5 check (below)
     integer ks_cyc = 0, ks_chg = -10, ks_bad = 0; reg ks_la = 0, ks_ds = 0, ks_hs = 0, ks_dd = 0;
     reg [31:1] ks_fac = 0; reg ks_ps = 0; reg [15:0] ks_fp = 0; integer ks_fchg = -10; reg fpp = 0; integer fp_chk = 0;   // step 15: fetch predictor
-    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, s2_q = 0; reg [31:1] dpp_a = 0;   // step 27
+    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, s2_q = 0, sgo_q = 0, am_q = 0; reg [31:1] dpp_a = 0;   // step 27
     integer rd_pairs = 0;                // pair reads from the SDRAM (step 9)
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
     always @(posedge dut.clk) begin
@@ -227,11 +227,12 @@ module tb;
         dpp = dut.cpu.dp_step; dpp_pair = dut.cpu.k_long_ack_p; dpp_a = dut.cpu.k_addr[31:1];
         // check_timing.py gives kernel -> k_long_ack_p two clocks: it may only
         // rise on the fp_s2 edge (2 clocks after the kernel's registers moved)
-        if (dut.cpu.k_long_ack_p && !lap_q && !s2_q) begin
-            $display("FAIL k_long_ack_p rose on an edge other than fp_s2");
+        if (!s2_q && ((dut.cpu.k_long_ack_p && !lap_q) || (dut.cpu.dp_sgo && !sgo_q) || dut.cpu.dp_am !== am_q)) begin
+            $display("FAIL a data-predictor go register (k_long_ack_p %b, dp_sgo %b, dp_am %b) moved on an edge other than fp_s2",
+                     dut.cpu.k_long_ack_p, dut.cpu.dp_sgo, dut.cpu.dp_am);
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
-        lap_q = dut.cpu.k_long_ack_p; s2_q = dut.cpu.fp_s2;
+        lap_q = dut.cpu.k_long_ack_p; s2_q = dut.cpu.fp_s2; sgo_q = dut.cpu.dp_sgo; am_q = dut.cpu.dp_am;
         ks_la = dut.cpu.k_lack; ks_ds = dut.cpu.k_din_sel; ks_hs = dut.cpu.k_din_hsel; ks_dd = dut.cpu.k_din_dsel;
         // The kernel's l1 <= long_ack (Base64 change, was long_ack AND cand)
         // relies on this: long_ack only ever answers an offered pair.
