@@ -162,3 +162,21 @@ Frontier CPU timedemo several times at 22x.
 - check_timing.py: k_long_ack_p in the CRAM endpoint class (kernel ->
   it SETTLE-1), with the tb assertion that it only rises on the fp_s2
   edge.
+- **Build 1 (patched nextpnr, seeds 1-8): 0 of 8 pass**, -0.48 to
+  -2.22 ns 1T (adapter ctrl -> logic: dp_a -> the single-word address
+  compare -> dp_go in front of DECIDE's whole data branch, into eRWn /
+  dp_fast / fc), kernel -> k_long_ack_p 23.4-25.0 ns against 2T (23.26:
+  the address ~15 ns, then the 31-bit compare and the pair logic). Pins
+  fine (3.00-3.30 / 1.76-1.99). Restructured (rule 3):
+  - dp_am (k_addr == dp_a) and dp_sgo (a single-word read, dp_a's word
+    valid) registered at T3 like k_long_ack_p; k_long_ack_p no longer
+    has the address compare (it reaches the kernel only through a step,
+    which needs dp_am; DECIDE clears it otherwise, >= 2 clocks before
+    any other step). DECIDE: dp_go = dp_am && (k_long_ack_p || dp_sgo),
+    registers only.
+  - Tried dropping the fast RAM / ROM decode too: tb_tg68_bus then
+    predicted 638 reads it had not before (the data cache fills on
+    ic_ok, icache_win, which is not k_look's window), so it stays.
+  - check_timing CRAM class: k_long_ack_p, dp_am, dp_sgo; tb asserts all
+    three move only on the fp_s2 edge. Mutant dp_am = 1: fastmem stale
+    data. Sims unchanged (bench c 57,012, isa 0 differ, all PASS).
