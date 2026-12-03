@@ -138,6 +138,12 @@ entity TG68KdotC_Kernel is
 		berr						: in std_logic:='0';					-- only 68000 Stackpointer dummy
 		CPU						: in std_logic_vector(1 downto 0):="00";  -- 00->68000  01->68010  11->68020(only some parts - yet)
 		addr_out					: out std_logic_vector(31 downto 0);
+		-- Base64 change 8 (step 31): memaddr_delta_rega, the register the
+		-- address adders start from. For a fetch use_base and
+		-- memaddr_delta_regb are 0, so it IS the fetch address, final just
+		-- after the step (addr_out goes through two 32-bit adders). The bus
+		-- side checks it against addr_out before using it.
+		addr_early				: out std_logic_vector(31 downto 0);
 		data_write				: out std_logic_vector(15 downto 0);
 		nWr						: out std_logic;
 		nUDS						: out std_logic;
@@ -1188,6 +1194,7 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 		-- if access done, and not aligned, don't increment
 		addr <= memaddr_reg+memaddr_delta;
 		addr_out <= memaddr_reg + memaddr_delta;
+		addr_early <= memaddr_delta_rega;	-- Base64 change 8
 
 		IF use_base='0' THEN
 			memaddr_reg <= (others=>'0');

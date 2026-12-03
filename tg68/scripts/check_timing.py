@@ -310,6 +310,49 @@ for key in sorted(worst, key=lambda k: min(x[0] for x in worst[k])):
           BUDGET[key], s0[1] / 1000, s0[0] / 1000, len(lst),
           ('   <-- %d FAIL' % bad) if bad else ''))
 
+# ---- early fetch address (step 31) ---------------------------------------------
+# The kernel's memaddr_delta_rega (kernel change 8, addr_early) moves on the
+# kernel's step (T1) and the instruction cache reads it at T2 (ef_rsel), and
+# ef_a / ef_t / ef_kill load from it at T2: ONE clock. The same register also
+# reaches the cache RAMs through the kernel's address adders (addr_out ->
+# k_addr), a 2-clock path ('K' -> 'R'), and the class table cannot tell the
+# two apart at the RAM pins. So this row times the paths from those registers
+# that use no carry-chain cell (CCU2: the adders) into the cache RAMs and the
+# ef_ registers, at 1T. tb_top asserts ef_rsel == fp_s1 and that ef_a only
+# loads on the fp_s1 edge.
+EARLY = re.compile(r'^cpu\.core\.(cpu\.)?(memaddr_delta_rega|addr_early)(_|\[|$)')
+EF_END = re.compile(r'^cpu\.(ic_data|ic_tag|ef_a|ef_t|ef_kill)(\.|_|\[|$)')
+ef_arr = {}
+for node, (inst, d) in clk2q.items():
+    if EARLY.match(inst):
+        ef_arr[node] = clkpin_delay.get(inst, 0.0) + d
+ef_front = list(ef_arr)
+for _ in range(64):
+    nxt = []
+    for n in ef_front:
+        for b, d in edges.get(n, ()):
+            if 'CCU2' in b:
+                continue
+            if ef_arr[n] + d > ef_arr.get(b, -1.0):
+                ef_arr[b] = ef_arr[n] + d; nxt.append(b)
+    ef_front = nxt
+    if not ef_front:
+        break
+ef_worst = None
+for node, (inst, su) in setup.items():
+    if node in ef_arr and EF_END.match(inst):
+        sl = T + clkpin_delay.get(inst, 0.0) - su - ef_arr[node]
+        if ef_worst is None or sl < ef_worst[0]:
+            ef_worst = (sl, ef_arr[node], node)
+if not any(EARLY.match(i) for i, _ in clk2q.values()):
+    print('early fetch address: no memaddr_delta_rega registers found  <-- FAIL')
+    fail = True
+elif ef_worst is not None:
+    bad = ef_worst[0] < 0
+    fail |= bad
+    print('%-34s %5dT %9.2f %9.2f %6d%s' % ('early fetch addr -> icache (1T)', 1, ef_worst[1] / 1000,
+          ef_worst[0] / 1000, 1, '   <-- 1 FAIL' if bad else ''))
+
 # ---- SDRAM data pins (step 24) ------------------------------------------------
 # The read data goes from the sdram_dq pads straight into fabric registers
 # (sdram_ctrl rdata_live -> fastmem_zii's dp_rdata multiplexer -> cpu.k_din_dw,

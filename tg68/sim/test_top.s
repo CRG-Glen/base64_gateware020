@@ -396,6 +396,20 @@ c27c:   move.b  (%a0)+,%d1
         clr.l   0x08008804          | the same cache entry: evicts $6804
         move.l  (%a0)+,%d1          | from the SDRAM
         move.l  %d1,0x82F4          | 82F4 CAFEF00D
+        | -- step 31: jumps into code stored just before (the early fetch
+        | must not use the dropped instruction-cache entry) --
+        move.l  #0x78054E75,%d5     | moveq #5,d4 ; rts
+        move.l  #0x78024E75,%d6     | moveq #2,d4 ; rts
+        lea     0x08006C00,%a0
+        move.l  %d5,(%a0)
+        jsr     (%a0)               | caches it: d4 = 5
+        move.l  %d6,(%a0)           | rewritten, then jumped to at once
+        jmp     c31a(%pc)
+c31a:   jsr     (%a0)
+        move.l  %d4,0x82F8          | 82F8 00000002
+        move.w  #0x7807,0x08006C00  | a word store, then a jsr straight to it
+        jsr     0x08006C00
+        move.l  %d4,0x82FC          | 82FC 00000007
         .ifdef PERF
         | -- step 18: the performance counters (perf_cnt.v) through the ROM
         | board's status window: +$F00E control, +$F010-$F014 the selected

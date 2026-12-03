@@ -114,3 +114,31 @@ Glen accepts more; Glen's usual set.
 ## Log
 
 (the builder writes here)
+- **Built as planned** (kernel change 8: `addr_early` = memaddr_delta_rega;
+  the netlist regenerated). Two details: ef_hit0 has no live write check
+  (ef_kill covers writes landing T2-T3; one on the DECIDE edge can only
+  be a fill), and tb_top's stability check for k_din_ef is "not in the
+  clock before the sample" (loaded at T3, sampled at T5: the adapter ->
+  kernel class's 2 clocks, as k_din_ce and the T3 ack registers); the
+  first run used the fetch predictor's stricter check (T2) and failed
+  with the right words.
+- Sims: bench c 56,568 -> **55,464 (-1.95%)**, 2,300 early fetches; read
+  5,952 -> 5,700 (-4.2%), copy 9,192 -> 8,844 (-3.8%), op 18,156 ->
+  18,096, scatter 3,744 -> 3,684, wrfast 6,732 -> 6,672; at 20x 33,588,
+  at 22x 30,552; coff, readoff, chip, wrchip, wrmix, sd unchanged. isa 0
+  of 1,830 differ; bus, top, fastmem, PERF=0, CAL_TEST PASS;
+  `EFETCH_DEFAULT=0` gives 56,568.
+- test_top.s 82F8 / 82FC: code rewritten (a pair, a word) and jumped to
+  at once: PASS.
+- Mutants: k_dat without ef_sel (wrong words), the read a clock late (the
+  ef_rsel assertion), no tag check (wrong results): FAIL as they should.
+  **Not caught: no ef_kill, and ef_am forced to 1.** The core always
+  fetches other words between a store and a jump to it, and the early
+  address was the fetch's address on every fetch in every bench
+  (exceptions and interrupts included): both stay as defences, as
+  dp_kill (step 27) does.
+- check_timing.py: a row "early fetch addr -> icache (1T)": the paths
+  from memaddr_delta_rega that use no carry-chain cell (the adders) into
+  the cache RAMs and ef_a / ef_t / ef_kill, at 1T (the generic table
+  cannot separate them from the 2T adder path at the RAM pins). FAILs if
+  the registers are not found by name.

@@ -332,6 +332,8 @@ module tb;
         if (hit_bad) errors = errors + hit_bad;
         if (hit_chk == 0) begin $display("FAIL cache-hit oracle never used"); errors = errors + 1; end
         if (stalled) begin $display("FAIL stall flag set"); errors = errors + 1; end
+        if (dut.ef_chk_bad) begin $display("FAIL: %0d early fetches differed from the cache's own lookup", dut.ef_chk_bad); errors = errors + 1; end
+        $display("early fetches %0d", dut.ef_hits);
         if (dut.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs", dut.dp_hits1, dut.dp_hits2);
         if (dut.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.fp_chk_bad); errors = errors + 1; end

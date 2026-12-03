@@ -170,7 +170,9 @@ module tb;
     reg clw3_armed = 1'b0;   // kernel change 5 check (below)
     integer ks_cyc = 0, ks_chg = -10, ks_bad = 0; reg ks_la = 0, ks_ds = 0, ks_hs = 0, ks_dd = 0;
     reg [31:1] ks_fac = 0; reg ks_ps = 0; reg [15:0] ks_fp = 0; integer ks_fchg = -10; reg fpp = 0; integer fp_chk = 0;   // step 15: fetch predictor
-    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, law_q = 0, s2_q = 0, sgo_q = 0, am_q = 0; reg [31:1] dpp_a = 0;   // step 27
+    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, law_q = 0, s2_q = 0, sgo_q = 0, am_q = 0;
+    reg [15:0] ks_ef = 0; reg ks_es = 0, efp = 0, efm_q = 0, s1_q = 0; reg [31:1] efp_a = 0, efa_q = 0; integer ks_echg = -10, ef_chk = 0;   // step 31
+    reg [31:1] dpp_a = 0;   // step 27
     integer rd_pairs = 0;                // pair reads from the SDRAM (step 9)
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
     always @(posedge dut.clk) begin
@@ -206,6 +208,40 @@ module tb;
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         fpp = (dut.cpu.q == 4'd1) && !dut.cpu.internal_step && dut.cpu.fp_hit && !dut.cpu.extReset;
+        // step 31: an early fetch steps on the next clock, its word at least
+        // 2 clocks old and equal to the CPU's last write there; ef_rsel is
+        // a copy of fp_s1 (the early read is in the clock after the step)
+        if (dut.cpu.k_din_ef !== ks_ef || dut.cpu.ef_sel !== ks_es) ks_echg = ks_cyc;
+        ks_ef = dut.cpu.k_din_ef; ks_es = dut.cpu.ef_sel;
+        if (efp && !dut.cpu.k_clkena) begin
+            $display("FAIL early fetch in DECIDE not followed by a kernel step");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        if (dut.cpu.k_clkena && efp) begin
+            ef_chk = ef_chk + 1;
+            // (loaded on the T3 edge, sampled at T5: the 2 clocks of the adapter ->
+            // kernel class, as k_din_ce and the T3 ack registers; the tb sees a
+            // change one clock after its edge, so 1 here is 2 clocks)
+            if (ks_cyc - ks_echg < 1 || dut.cpu.k_dat !== dut.cpu.k_din_ef) begin
+                $display("FAIL early fetch: word changed %0d clocks before the kernel sampled it, data_in %h, early %h", ks_cyc - ks_echg, dut.cpu.k_dat, dut.cpu.k_din_ef);
+                ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+            end
+            chk_word(efp_a, dut.cpu.k_dat);
+        end
+        efp = (dut.cpu.q == 4'd1) && !dut.cpu.internal_step && dut.cpu.k_bs == 2'b00 && dut.cpu.ef_hit0 && !dut.cpu.fp_hit0
+              && dut.cpu.bus_free && dut.cpu.cnt_ok && !dut.cpu.extReset;
+        efp_a = dut.cpu.k_addr[31:1];
+        if (!dut.cpu.extReset && dut.cpu.ef_rsel !== dut.cpu.fp_s1 && ks_cyc > 2) begin
+            $display("FAIL ef_rsel %b, fp_s1 %b", dut.cpu.ef_rsel, dut.cpu.fp_s1);
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        // ef_a / ef_t (1T from the kernel's register) load only on the fp_s1
+        // edge; ef_am (2T, class R) only on the fp_s2 edge
+        if ((dut.cpu.ef_a !== efa_q && !s1_q) || (dut.cpu.ef_am !== efm_q && !s2_q)) begin
+            $display("FAIL ef_a / ef_am moved on another edge");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        efa_q = dut.cpu.ef_a; efm_q = dut.cpu.ef_am; s1_q = dut.cpu.fp_s1;
         // step 27: a predicted data read steps the kernel on the next clock,
         // its words (and a pair's long_ack) at least 2 clocks old, both
         // words equal to what the CPU last wrote there
@@ -959,6 +995,8 @@ module tb;
         check(24'h8FF0, 32'h600DC0DE, "done marker");
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
+        if (dut.cpu.ef_chk_bad) begin $display("FAIL: %0d early fetches differed from the cache's own lookup", dut.cpu.ef_chk_bad); errors = errors + 1; end
+        $display("early fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.ef_hits, ef_chk);
         if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
@@ -1109,6 +1147,9 @@ module tb;
         check(24'h82EC, 32'h33334444, "predicted pair at 2 mod 4");
         check(24'h82F0, 32'h11112222, "pair at 2 mod 4 before it");
         check(24'h82F4, 32'hCAFEF00D, "predicted entry evicted");
+        // step 31 (test_top.s): jumps into code stored just before
+        check(24'h82F8, 32'h00000002, "early fetch: code rewritten (pair)");
+        check(24'h82FC, 32'h00000007, "early fetch: code rewritten (word)");
         if (dut.cpu.dp_hits2 == 0 || dut.cpu.dp_hits1 == 0) begin $display("FAIL: no predicted data reads (single %0d, pairs %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2); errors = errors + 1; end
         if (wp2 == 0) begin $display("FAIL: no pair write at 2 mod 4"); errors = errors + 1; end
         else $display("ok   pair writes at 2 mod 4: %0d", wp2);
@@ -1200,6 +1241,8 @@ module tb;
         if (led_r)      begin $display("FAIL red LED (stall)"); errors = errors + 1; end
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
+        if (dut.cpu.ef_chk_bad) begin $display("FAIL: %0d early fetches differed from the cache's own lookup", dut.cpu.ef_chk_bad); errors = errors + 1; end
+        $display("early fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.ef_hits, ef_chk);
         if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
