@@ -629,6 +629,36 @@ module tb;
     final $display("JUMPMEAS non-sequential fetches in 5+ clocks: jsr %0d jmp %0d rts/rte %0d bsr %0d bra/bcc %0d dbcc %0d other %0d",
                    jm_n[0], jm_n[1], jm_n[2], jm_n[3], jm_n[4], jm_n[5], jm_n[6]);
 `endif
+`ifdef EARLYMEAS
+    // option B (sim only): is the kernel's memaddr_delta_rega, one clock
+    // after the kernel moved (fp_s1), the address its next fetch uses?
+    // Counted at every fetch DECIDE (first clock) of the timed pass, split
+    // by whether the fetch predictor hit, and by the step's clocks.
+    reg [31:0] em_ea = 0; reg em_dec = 0; integer em_last = 0, em_clk = 0, em_gap = 0;
+    integer em_seq = 0, em_seq_ok = 0, em_jmp = 0, em_jmp_ok = 0, em_jmp5 = 0, em_jmp5_ok = 0;
+    reg em_pend = 0, em_ok = 0, em_fp = 0;
+    always @(negedge dut.clk) begin
+        em_clk = em_clk + 1;
+        if (dut.cpu.fp_s1) em_ea = dut.cpu.core.cpu.memaddr_delta_rega;
+        if (oh_on && dut.cpu.q == 4'd1 && !em_dec && dut.cpu.k_bs == 2'b00 && !dut.cpu.internal_step) begin
+            em_pend = 1; em_ok = (em_ea[31:1] == dut.cpu.k_addr[31:1]); em_fp = dut.cpu.fp_hit;
+        end
+        em_dec = (dut.cpu.q == 4'd1);
+        if (dut.cpu.k_clkena) begin
+            em_gap = em_clk - em_last; em_last = em_clk;
+            if (em_pend) begin
+                em_pend = 0;
+                if (em_fp) begin em_seq = em_seq + 1; if (em_ok) em_seq_ok = em_seq_ok + 1; end
+                else begin
+                    em_jmp = em_jmp + 1; if (em_ok) em_jmp_ok = em_jmp_ok + 1;
+                    if (em_gap == 5) begin em_jmp5 = em_jmp5 + 1; if (em_ok) em_jmp5_ok = em_jmp5_ok + 1; end
+                end
+            end
+        end
+    end
+    final $display("EARLYMEAS fetches: predicted %0d (early address right %0d); not predicted %0d (right %0d), of them cache hits in 5 clocks %0d (right %0d)",
+                   em_seq, em_seq_ok, em_jmp, em_jmp_ok, em_jmp5, em_jmp5_ok);
+`endif
 `ifdef BNTMEAS
     // step 28 measurement (sim only): for every Bcc.s decode, whether the
     // flags were written on the decode edge (E1), and whether it was taken
