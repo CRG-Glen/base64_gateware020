@@ -580,6 +580,55 @@ module tb;
     always @(posedge uds_n) if (!rw && ba == 24'h8F00) begin
         if (d[15:8] == 8'd1) t0 = $realtime; else t1 = $realtime;
     end
+`ifdef CALLTRACE
+    // step 29 (sim only): every step of the first jsr / rts instructions of
+    // the timed pass: clocks since the last step, micro state, bus state,
+    // address, pair offer / ack
+    integer ct_n = 0, ct_last = 0, ct_clk = 0; reg ct_on = 0; reg [15:0] ct_op = 0;
+    always @(negedge dut.clk) begin
+        ct_clk = ct_clk + 1;
+        if (oh_on && dut.cpu.k_clkena) begin
+            if (dut.cpu.core.cpu.decodeopc) begin
+                ct_op = dut.cpu.core.cpu.opcode;
+                ct_on = (ct_n < 12) && ((ct_op[15:6] == 10'b0100111010) || ct_op == 16'h4E75);
+                if (ct_on) begin ct_n = ct_n + 1; $display("CT ---- %h", ct_op); end
+            end
+            if (ct_on) $display("CT %0d clk  ms=%0d bs=%b a=%h nwr=%b cand=%b ack=%b q=%0d",
+                                ct_clk - ct_last, dut.cpu.core.cpu.micro_state, dut.cpu.k_bs, dut.cpu.k_addr,
+                                dut.cpu.k_nwr, dut.cpu.k_long_cand, dut.cpu.k_lack, dut.cpu.q);
+            ct_last = ct_clk;
+        end
+    end
+`endif
+`ifdef JUMPMEAS
+    // step 29 (sim only): fetches that took 5 clocks and were not the next
+    // word after the last fetch, by the instruction that made them
+    integer jm_n[0:7]; integer jm_i; reg [15:0] jm_op = 0; reg [31:1] jm_lf = 0; integer jm_gap = 0, jm_last = 0, jm_clk = 0;
+    initial for (jm_i = 0; jm_i < 8; jm_i = jm_i + 1) jm_n[jm_i] = 0;
+    function integer jm_kind(input [15:0] op);
+        if (op[15:6] == 10'b0100111010) jm_kind = 0;               // jsr
+        else if (op[15:6] == 10'b0100111011) jm_kind = 1;          // jmp
+        else if (op == 16'h4E75 || op == 16'h4E74 || op == 16'h4E77 || op == 16'h4E73) jm_kind = 2;   // rts rtd rtr rte
+        else if (op[15:8] == 8'h61) jm_kind = 3;                   // bsr
+        else if (op[15:12] == 4'h6) jm_kind = 4;                   // bra / bcc
+        else if (op[15:12] == 4'h5 && op[7:3] == 5'b11001) jm_kind = 5;   // dbcc
+        else jm_kind = 6;
+    endfunction
+    always @(negedge dut.clk) begin
+        jm_clk = jm_clk + 1;
+        if (dut.cpu.k_clkena) begin
+            jm_gap = jm_clk - jm_last; jm_last = jm_clk;
+            if (dut.cpu.core.cpu.decodeopc) jm_op = dut.cpu.core.cpu.opcode;
+            if (oh_on && dut.cpu.k_bs == 2'b00) begin
+                if (jm_gap >= 5 && dut.cpu.k_addr[31:1] != jm_lf + 31'd1 && dut.cpu.k_addr[31:1] != jm_lf + 31'd2)
+                    jm_n[jm_kind(jm_op)] = jm_n[jm_kind(jm_op)] + 1;
+            end
+            if (dut.cpu.k_bs == 2'b00) jm_lf = dut.cpu.k_addr[31:1];
+        end
+    end
+    final $display("JUMPMEAS non-sequential fetches in 5+ clocks: jsr %0d jmp %0d rts/rte %0d bsr %0d bra/bcc %0d dbcc %0d other %0d",
+                   jm_n[0], jm_n[1], jm_n[2], jm_n[3], jm_n[4], jm_n[5], jm_n[6]);
+`endif
 `ifdef BNTMEAS
     // step 28 measurement (sim only): for every Bcc.s decode, whether the
     // flags were written on the decode edge (E1), and whether it was taken
