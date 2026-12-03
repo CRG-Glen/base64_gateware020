@@ -13,6 +13,11 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **3 December 2026:** step 27 (data-read predictor, `step27-dpred`,
+  on top of 26c) runs on Glen's board: SysInfo +1.2%, AIBB +4%,
+  xSysInfo +2-3%. At 22x the 7 MHz capture slipped once in a long run:
+  planned for later, `later-7m-capture.md` (Glen: the planned
+  optimisations first).
 - **29 November 2026:** steps 26b and 26c (+ 26d) run on Glen's A500+
   at all four speeds (`step26c-calls`, seed 4, `step26c_pairs`):
   Frontier CPU timedemo +6.4% on v2.1, ten runs in a row at 22x. Not on

@@ -472,6 +472,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 26c at 16x | 15394 / 5986 (Frontier CPU 47.6) | 21.13 / 10.39 |
 | step 26c at 20x | 19247 / 6974-7471 (Frontier CPU 59.6) | 26.32 / 12.94 |
 | step 26c at 22x | 21179 / 7494 (Frontier CPU 65.3, xSysInfo 36500) | 28.90 / 13.86 |
+| step 27 (data-read predictor, seed 11) at 12x / 16x / 20x / 22x | 11665 / 15567 / 19476 / 21433 (Frontier CPU 36.2 / 47.8 / 60.0 / 65.7) | 17.18 / 22.01 / 27.42 / 30.11 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -537,6 +538,27 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **Data-cache hits in 4 clocks: a data-read predictor (step 27, branch
+  step27-dpred):** a hit cannot be decided a clock sooner (the kernel's
+  address reaches the RAMs in up to 14.5 ns; RAM -> tag register 8.7 ns
+  and tag register -> step 10.3 ns), so, as the fetch predictor does,
+  the data cache reads ahead in the clock after every step: the last
+  data read's byte address plus its size (pair 4, word 2, byte 1, so a
+  byte loop predicts its own word), both banks through their own address
+  muxes (`dp_ro` / `dp_re`, `dp_rsel`). The words go to `k_din_q1/q2`
+  under the predictor's select (k_dat picks them by the kernel's bus
+  state); two clocks after the kernel moved, registers record the
+  address match (`dp_am`), a single-word go (`dp_sgo`) and a predicted
+  pair's own long_ack (`k_long_ack_p`; the kernel gets k_long_ack |
+  k_long_ack_p), check_timing class R (2T, tb-asserted); DECIDE steps
+  from registers only. The first build compared the address in DECIDE
+  and before the pair ack: 0 of 8 seeds (-0.5 to -2.2 ns); registered,
+  24 of 24 pass. bench c -1.7%, sequential long reads -4%. On hardware
+  (seed 11, 1.18x / 1.48x / 1.62x): SysInfo +1.1%, AIBB MemTest +2.9 to
+  +4.2%, xSysInfo +2.1 to +3.3%, Frontier CPU +0.5% on step 26c. At 22x
+  the 7 MHz aligner slipped once in a long run (red LED, $F716): the 7M
+  capture, which this step does not touch; plan for later:
+  `plans/later-7m-capture.md`.
 - **32-bit pairs at any even address, and the SDRAM read capture placed
   (steps 26c and 26d, branch step26c-calls; kernel change 7):** the
   kernel offered a 32-bit pair only at 4n addresses, like a real 020's

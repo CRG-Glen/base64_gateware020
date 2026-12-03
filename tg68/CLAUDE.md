@@ -234,8 +234,11 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
   read registers pinned beside their pins (BEL attributes, X50): 4 of 4
   seeds pass the pins, so the pin rows no longer decide the seed.
   Frontier CPU timedemo +6.4% on v2.1.
-- Parked after measuring: burst cache fills (step 23, ~1%), the
-  data-read predictor (step 22). `step23-burst` holds the 24-counter perf
+- **Step 27 runs on Glen's board** (branch `step27-dpred`, on 26c): the
+  data-read predictor (data-cache hits in 4 clocks), SysInfo +1.2%, AIBB
+  +4%. Later: a calibrated 7 MHz sample point (`plans/later-7m-capture.md`,
+  a 22x slip seen once).
+- Parked after measuring: burst cache fills (step 23, ~1%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
 - What next, in order: `plans/README.md`, "The long plan" (the Chip RAM
   write buffer, one clock off SDRAM requests, a second posted write; then
