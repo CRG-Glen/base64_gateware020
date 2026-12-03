@@ -70,6 +70,9 @@
 `ifndef DPRED_DEFAULT
 `define DPRED_DEFAULT 1
 `endif
+`ifndef WPA4_DEFAULT
+`define WPA4_DEFAULT 1
+`endif
 module tg68_bus #(
     parameter integer STEP       = 4,  // min clocks between clkena pulses
     parameter integer SETTLE     = 3,  // clocks after clkena before sampling
@@ -96,6 +99,7 @@ module tg68_bus #(
     parameter integer WPAIR2     = `WPAIR2_DEFAULT,
     parameter integer RPAIR2     = `RPAIR2_DEFAULT,   // step 26c: data-cache pair hits at 2 mod 4
     parameter integer DPRED      = `DPRED_DEFAULT,    // step 27: DATA-READ PREDICTOR, a predicted data-cache hit in 4 clocks
+    parameter integer WPA4       = `WPA4_DEFAULT,     // step 30: a posted pair write steps at DECIDE (4 clocks)
     parameter integer IC_AW      = 12, // log2(cache words): 12 = 4096 = 8 KB
     // Step 11 switches (1 = on; 0 = as step 10), for bisecting on hardware:
     parameter integer CHIP_IC    = 1,  // instruction cache holds chip RAM code
@@ -261,7 +265,13 @@ module tg68_bus #(
     // predicted pair's long_ack, set two clocks before DECIDE can step it.
     reg  [15:0] k_din_q1 = 16'hFFFF, k_din_q2 = 16'hFFFF;
     reg         k_long_ack_p = 1'b0;
-    wire        k_lack;                // the kernel's long_ack: k_long_ack | k_long_ack_p
+    // PAIR WRITES IN 4 CLOCKS (step 30): a posted pair write's long_ack,
+    // set two clocks before DECIDE as k_long_ack_p is, so that the write
+    // can step at DECIDE as WR4's single words do (a pair's ack must be 2
+    // clocks old when the kernel samples it; set at DECIDE, it made the
+    // pair wait for FINISH: 5 clocks)
+    reg         k_long_ack_w = 1'b0;
+    wire        k_lack;                // the kernel's long_ack: k_long_ack | k_long_ack_p | k_long_ack_w
     wire [15:0] k_dat;                 // assigned below a_r
     wire [15:0] k_din_hmux;            // data_in_hi: k_din_ce, or k_din (step 9)
     reg  [2:0]  k_ipl    = 3'b111;
@@ -328,7 +338,7 @@ module tg68_bus #(
     assign eab = a_r;
     // (step 26c: a pair's second word is the odd bank's at 0 mod 4 and the
     // even bank's, one row on, at 2 mod 4: a_r[1] XOR long_ack; was OR)
-    assign k_lack = k_long_ack || k_long_ack_p;
+    assign k_lack = k_long_ack || k_long_ack_p || k_long_ack_w;
     // (step 27: under k_din_psel a data read takes the predicted words)
     assign k_dat = !k_din_sel ? (k_din_hsel ? k_din_lo : (k_din_dsel ? k_din_dw
                                  : (k_din_psel ? (((DPRED != 0) && k_bs[1]) ? (k_long_ack_p ? k_din_q2 : k_din_q1) : k_din_fp)
@@ -604,6 +614,13 @@ module tg68_bus #(
     // one clock after the first (pw_upd2, from dp_wdata_lo); still >= 1
     // clock before the next lookup's early read.
     reg  pw_upd2 = 1'b0;
+    // step 30: a pair write that steps at DECIDE (k_long_ack_w) sets pw_upd
+    // on the step edge, a clock later against the next cycle than FINISH
+    // did, so the second word's update lands ON the next DECIDE edge, where
+    // the RAMs read the lookup's row (they return the old entry). pw2_land
+    // is high in that DECIDE clock: a cache lookup waits one clock (the
+    // RAMs read again). The predictors are covered by fp_bad / dp_bad.
+    reg  pw2_d1 = 1'b0, pw2_land = 1'b0;
     // step 26c: the pair's second word's cache index (a_r + 1), loaded with
     // pw_upd2 (a_r is stable from DECIDE on)
     reg  [IC_AW-1:0] pw2_a = {IC_AW{1'b0}};
@@ -1153,7 +1170,7 @@ module tg68_bus #(
         end
         // The kernel samples data_in at the end of the clkena clock; the
         // select goes back to k_din on that same edge.
-        if (k_step) begin k_din_sel <= 1'b0; k_long_ack <= 1'b0; k_long_ack_p <= 1'b0; k_din_hsel <= 1'b0; k_din_dsel <= 1'b0; end
+        if (k_step) begin k_din_sel <= 1'b0; k_long_ack <= 1'b0; k_long_ack_p <= 1'b0; k_long_ack_w <= 1'b0; k_din_hsel <= 1'b0; k_din_dsel <= 1'b0; end
         // (step 11: chip RAM too; only fetches look it up, k_look)
         ic_ok_d  <= (ICACHE != 0) && (k_rom || k_z2 || k_cpuw || icache_win_k
                                       || ((CHIP_IC != 0) && (k_addr[31:21] == 11'd0)));
@@ -1202,6 +1219,9 @@ module tg68_bus #(
             dp_am        <= (k_addr[31:1] == dp_a);
             k_long_ack_p <= dp_lap;
             dp_sgo       <= dp_sg;
+            // step 30: a pair write DECIDE will post (fast RAM, the pair
+            // rule k_wpair); the rest of the posting decision is registers
+            k_long_ack_w <= (WPA4 != 0) && (WR4 != 0) && (k_bs == 2'b11) && !k_nwr && k_fast && k_wpair;
         end
         if (k_step)      dp_kill <= dp_bad;
         else if (dp_bad) dp_kill <= 1'b1;
@@ -1248,7 +1268,7 @@ module tg68_bus #(
             dp_pair  <= 1'b0;
             dp_spec  <= 1'b0;
             fp_v <= 1'b0; k_din_psel <= 1'b0;
-            dp_sgo <= 1'b0; k_long_ack_p <= 1'b0;
+            dp_sgo <= 1'b0; k_long_ack_p <= 1'b0; k_long_ack_w <= 1'b0;
             stalled  <= 1'b0;
             wd       <= 24'd0;
             q        <= Q_SETTLE;
@@ -1302,6 +1322,7 @@ module tg68_bus #(
                     dc_wd <= dp_wdata;
                 end
             end
+            pw2_d1 <= pw_upd2; pw2_land <= pw2_d1;   // step 30 (see pw2_land)
             if (pw_upd2) begin
                 // the pair's second word: a_r + 1 (the odd word of a_r's row
                 // for an aligned pair; step 26c: the even word of the next
@@ -1368,7 +1389,7 @@ module tg68_bus #(
                         if (bus_free && cnt_ok) step();
                     end else if (k_pf_ok) begin
                         pf_take();
-                    end else if (bus_free && ack_idle && (!dp_busy || (k_look && !pf_wait))) begin
+                    end else if (bus_free && ack_idle && !(pw2_land && k_look) && (!dp_busy || (k_look && !pf_wait))) begin
                         cyc_begin();
                         // (a fetch is never a write: no WR4 step here)
                         k_din_psel <= 1'b0;
@@ -1395,6 +1416,10 @@ module tg68_bus #(
                     // (step 27: a pair's ack set at T3 for another address
                     // drops here, >= 2 clocks before any other step)
                     if (!(dp_go && bus_free && cnt_ok)) begin k_long_ack_p <= 1'b0; dp_sgo <= 1'b0; end
+                    // (step 30: likewise a pair write's ack, unless it is
+                    // posted and steps now: the posting conditions below,
+                    // for a write, are these registers)
+                    if (!(bus_free && ack_idle && !dp_busy && cnt_ok)) k_long_ack_w <= 1'b0;
                     if (dp_go) begin
                         // DATA-READ PREDICTOR (step 27): the words are in
                         // k_din_q1/q2 and selected since T2, a pair's
@@ -1404,7 +1429,7 @@ module tg68_bus #(
                         if (bus_free && cnt_ok) step();
                     end else if (k_pf_ok) begin
                         pf_take();
-                    end else if (bus_free && ack_idle && (!dp_busy || (k_look && !pf_wait))) begin
+                    end else if (bus_free && ack_idle && !(pw2_land && k_look) && (!dp_busy || (k_look && !pf_wait))) begin
                         cyc_begin();
                         // step 15: a bus or data cycle may hand the kernel
                         // k_din: the predictor's select goes here, >= 2
@@ -1412,7 +1437,7 @@ module tg68_bus #(
                         // the prediction again. (A WR4 write that steps on
                         // this edge keeps the select: nothing may change in
                         // the clock before a step, and a write takes no data.)
-                        if (!((WR4 != 0) && !k_look && k_fast && !k_nwr && !k_wpair && cnt_ok))
+                        if (!((WR4 != 0) && !k_look && k_fast && !k_nwr && (!k_wpair || k_long_ack_w) && cnt_ok))
                             k_din_psel <= 1'b0;
                         // The cache RAMs read on this edge used k_addr already.
                         if (k_look) begin
@@ -1437,7 +1462,7 @@ module tg68_bus #(
                             // pair.
                             dp_req_i <= 1'b1;
                             dp_busy  <= 1'b1; dp_kind  <= 2'd2;
-                            k_long_ack <= k_wpair;   // (dp_pair: loaded under dec_r)
+                            k_long_ack <= k_wpair && !k_long_ack_w;   // (dp_pair: loaded under dec_r; step 30: the pair's ack is k_long_ack_w)
                             // drop the prefetched word if this writes it:
                             // compared by longword, which covers a pair's
                             // second word too
@@ -1451,7 +1476,8 @@ module tg68_bus #(
                             // step 15: a write that is not a pair needs nothing
                             // back and leaves k_long_ack alone, so the kernel
                             // steps now (a pair's k_long_ack must be 2 clocks old)
-                            if ((WR4 != 0) && !k_wpair && cnt_ok) step();
+                            // step 30: a pair whose ack was set at T3 too
+                            if ((WR4 != 0) && (!k_wpair || k_long_ack_w) && cnt_ok) step();
                             else q   <= Q_FINISH;
                         end else if (k_fast) begin
                             dp_req_i <= 1'b1;   // direct read

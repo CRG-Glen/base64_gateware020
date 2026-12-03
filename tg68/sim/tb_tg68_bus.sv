@@ -152,7 +152,7 @@ module tb;
             shadow[sh_k] = sh_s;
             // a pair write (32-bit SDRAM, step 8: direct path only, so not
             // made in this bench, which has no fast RAM) writes the next word
-            if (dut.k_long_ack) shadow[sh_k + 31'd1] = {2'b11, dut.dp_wdata_lo};
+            if (dut.k_lack) shadow[sh_k + 31'd1] = {2'b11, dut.dp_wdata_lo};
         end
         // A hit is recorded in CCMP and checked on the clock the kernel
         // samples it (k_clkena): data_in (k_dat), and for a pair hit also

@@ -170,7 +170,7 @@ module tb;
     reg clw3_armed = 1'b0;   // kernel change 5 check (below)
     integer ks_cyc = 0, ks_chg = -10, ks_bad = 0; reg ks_la = 0, ks_ds = 0, ks_hs = 0, ks_dd = 0;
     reg [31:1] ks_fac = 0; reg ks_ps = 0; reg [15:0] ks_fp = 0; integer ks_fchg = -10; reg fpp = 0; integer fp_chk = 0;   // step 15: fetch predictor
-    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, s2_q = 0, sgo_q = 0, am_q = 0; reg [31:1] dpp_a = 0;   // step 27
+    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, law_q = 0, s2_q = 0, sgo_q = 0, am_q = 0; reg [31:1] dpp_a = 0;   // step 27
     integer rd_pairs = 0;                // pair reads from the SDRAM (step 9)
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
     always @(posedge dut.clk) begin
@@ -227,12 +227,12 @@ module tb;
         dpp = dut.cpu.dp_step; dpp_pair = dut.cpu.k_long_ack_p; dpp_a = dut.cpu.k_addr[31:1];
         // check_timing.py gives kernel -> k_long_ack_p two clocks: it may only
         // rise on the fp_s2 edge (2 clocks after the kernel's registers moved)
-        if (!s2_q && ((dut.cpu.k_long_ack_p && !lap_q) || (dut.cpu.dp_sgo && !sgo_q) || dut.cpu.dp_am !== am_q)) begin
-            $display("FAIL a data-predictor go register (k_long_ack_p %b, dp_sgo %b, dp_am %b) moved on an edge other than fp_s2",
-                     dut.cpu.k_long_ack_p, dut.cpu.dp_sgo, dut.cpu.dp_am);
+        if (!s2_q && ((dut.cpu.k_long_ack_p && !lap_q) || (dut.cpu.k_long_ack_w && !law_q) || (dut.cpu.dp_sgo && !sgo_q) || dut.cpu.dp_am !== am_q)) begin
+            $display("FAIL a T3 register (k_long_ack_p %b, k_long_ack_w %b, dp_sgo %b, dp_am %b) moved on an edge other than fp_s2",
+                     dut.cpu.k_long_ack_p, dut.cpu.k_long_ack_w, dut.cpu.dp_sgo, dut.cpu.dp_am);
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
-        lap_q = dut.cpu.k_long_ack_p; s2_q = dut.cpu.fp_s2; sgo_q = dut.cpu.dp_sgo; am_q = dut.cpu.dp_am;
+        lap_q = dut.cpu.k_long_ack_p; law_q = dut.cpu.k_long_ack_w; s2_q = dut.cpu.fp_s2; sgo_q = dut.cpu.dp_sgo; am_q = dut.cpu.dp_am;
         ks_la = dut.cpu.k_lack; ks_ds = dut.cpu.k_din_sel; ks_hs = dut.cpu.k_din_hsel; ks_dd = dut.cpu.k_din_dsel;
         // The kernel's l1 <= long_ack (Base64 change, was long_ack AND cand)
         // relies on this: long_ack only ever answers an offered pair.
@@ -437,7 +437,7 @@ module tb;
             if (!dut.cpu.lds_want) begin pb_s[16] = 1'b1; pb_s[7:0]  = dut.cpu.oEdb[7:0];  end
             shadow[pb_k] = pb_s;
             // a pair write (32-bit SDRAM, step 8) also writes the next word
-            if (dut.cpu.k_long_ack) begin
+            if (dut.cpu.k_lack) begin
                 shadow[pb_k + 31'd1] = {2'b11, dut.cpu.dp_wdata_lo};
                 wr_pairs = wr_pairs + 1;
             end
@@ -555,7 +555,7 @@ module tb;
 
     // step 26c: pair writes at 2 mod 4 (fast RAM)
     integer wp2 = 0;
-    always @(posedge dut.clk) if (dut.cpu.k_clkena && dut.cpu.k_long_ack && dut.cpu.k_bs == 2'b11 && dut.cpu.k_addr[1]) wp2 = wp2 + 1;
+    always @(posedge dut.clk) if (dut.cpu.k_clkena && dut.cpu.k_lack && dut.cpu.k_bs == 2'b11 && dut.cpu.k_addr[1]) wp2 = wp2 + 1;
 `ifndef ISA_V21
     // step 26b: in bra1 of a speculative branch, br_tgt must equal the
     // original path's target (tmp_TG68_PC + displacement), whatever came
@@ -707,23 +707,23 @@ module tb;
     always @(posedge clk12) begin
         gap <= dut.cpu.k_clkena ? 1 : gap + 1;
         if (dut.cpu.k_clkena && sk_fetch)
-            f_next <= dut.cpu.k_addr[31:1] + (dut.cpu.k_long_ack ? 31'd2 : 31'd1);
+            f_next <= dut.cpu.k_addr[31:1] + (dut.cpu.k_lack ? 31'd2 : 31'd1);
         if (dut.cpu.k_clkena && t0 > 0 && t1 == 0) begin
             if (sk_fetch) begin
                 sk_f = sk_f + 1;
-                if (dut.cpu.k_long_ack) sk_fpair = sk_fpair + 1;
+                if (dut.cpu.k_lack) sk_fpair = sk_fpair + 1;
                 else if (gap == 5) begin
                     sk_f5 = sk_f5 + 1;
                     if (dut.cpu.k_addr[31:1] == f_next) sk_f5seq = sk_f5seq + 1;
                 end else if (gap == 4) sk_f4 = sk_f4 + 1;
             end else if (dut.cpu.k_bs == 2'b11) begin
                 sk_w = sk_w + 1;
-                if (dut.cpu.k_long_ack) sk_wpair = sk_wpair + 1;
+                if (dut.cpu.k_lack) sk_wpair = sk_wpair + 1;
                 else if (gap == 5) sk_w5 = sk_w5 + 1;
                 else if (gap == 4) sk_w4 = sk_w4 + 1;
             end else if (dut.cpu.k_bs == 2'b10) begin
                 sk_r = sk_r + 1;
-                if (dut.cpu.k_long_ack) sk_rpair = sk_rpair + 1;
+                if (dut.cpu.k_lack) sk_rpair = sk_rpair + 1;
                 else if (gap == 5) sk_r5 = sk_r5 + 1;
             end else begin
                 sk_i = sk_i + 1;

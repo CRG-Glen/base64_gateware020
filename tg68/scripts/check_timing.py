@@ -215,7 +215,9 @@ CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag'
                   # and dp_sgo rise and dp_am changes on no other edge), so
                   # their kernel-started paths get the same SETTLE-1.
                   # k_long_ack_p as a start is adapter -> kernel ('M', KIN).
-                  r'|k_long_ack_p|dp_am|dp_sgo)(\.|_|\[|$)')
+                  # step 30: k_long_ack_w, a posted pair write's ack, loaded on
+                  # that edge in the same way (the same tb assertion)
+                  r'|k_long_ack_p|k_long_ack_w|dp_am|dp_sgo)(\.|_|\[|$)')
 # k_din_dw / k_din_dsel (step 11) are loaded at the SDRAM controller's ack
 # from its read data, in the clock the data arrives: single-cycle endpoints,
 # not read-data latches (whose 2T budget is for slaves that hold their data
