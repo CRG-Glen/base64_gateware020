@@ -52,3 +52,6 @@ FINISH (5).
 - Mutants: no lookup wait (fastmem: stale code, "mc pair"), the ack
   without the pair rule (long_ack without long_cand), the ack loaded on
   fp_s1 (the T3 assertion): all FAIL.
+- **Build (patched nextpnr, seeds 1-8): 8 of 8 PASS.** Seed 1: worst 1T
+  +1.59 ns, 22x **1.567x** (the lowest yet; step 27 1.624x); others
+  1.623-1.727x. Test bitstream: seed 1, `bitstreams/step30_wpair4/`.
