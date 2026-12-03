@@ -211,8 +211,8 @@ module tb;
         // step 31: an early fetch steps on the next clock, its word at least
         // 2 clocks old and equal to the CPU's last write there; ef_rsel is
         // a copy of fp_s1 (the early read is in the clock after the step)
-        if (dut.cpu.k_din_ef !== ks_ef || dut.cpu.ef_sel !== ks_es) ks_echg = ks_cyc;
-        ks_ef = dut.cpu.k_din_ef; ks_es = dut.cpu.ef_sel;
+        if (dut.cpu.k_din_ef !== ks_ef || dut.cpu.k_din_esel !== ks_es) ks_echg = ks_cyc;
+        ks_ef = dut.cpu.k_din_ef; ks_es = dut.cpu.k_din_esel;
         if (efp && !dut.cpu.k_clkena) begin
             $display("FAIL early fetch in DECIDE not followed by a kernel step");
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;

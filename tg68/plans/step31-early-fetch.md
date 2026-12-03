@@ -142,3 +142,11 @@ Glen accepts more; Glen's usual set.
   the cache RAMs and ef_a / ef_t / ef_kill, at 1T (the generic table
   cannot separate them from the 2T adder path at the RAM pins). FAILs if
   the registers are not found by name.
+- **Build 1 (seeds 1-8): 0 of 8**, all on adapter ctrl -> kernel 1T,
+  -4.1 to -5.8 ns: `ef_sel` -> k_dat -> the kernel (15.7 ns). It selects
+  the word on data_in exactly as k_din_psel does and changes only on the
+  fp_s2 edge (tb-asserted), but its name put it in the adapter-control
+  class (1T). Renamed `k_din_esel` (KIN: adapter -> kernel, 2T, 23.3 ns).
+  A mutant loading it in DECIDE fails the tb stability check ("changed 0
+  clocks before"), so the assertion proves the budget. The new early-
+  address row passed on all 8 seeds: 8.0-9.3 ns against 1T (11.63).

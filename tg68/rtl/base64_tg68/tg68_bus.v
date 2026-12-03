@@ -263,10 +263,14 @@ module tg68_bus #(
     reg  [15:0] k_din_fp = 16'hFFFF;
     reg         k_din_psel = 1'b0;
     // EARLY FETCH (step 31, see below): the word at the kernel's early
-    // address; k_dat takes it instead of k_din_fp under ef_sel (both set
+    // address; k_dat takes it instead of k_din_fp under k_din_esel (both set
     // at T3, two clocks before the earliest sample)
     reg  [15:0] k_din_ef = 16'hFFFF;
-    reg         ef_sel = 1'b0;
+    // (named k_din_* so check_timing.py classes it adapter -> kernel, 2T, as
+    // k_din_psel: it changes only on the fp_s2 edge, two clocks before the
+    // earliest sample, which tb_top asserts with k_din_ef; as ef_sel the
+    // first build timed it 1T and failed by 4-6 ns)
+    reg         k_din_esel = 1'b0;
     // DATA-READ PREDICTOR (step 27, see below): the words at the predicted
     // data address (q1) and the next one (q2), loaded with k_din_fp, under
     // the same select; k_dat picks them for a data read (the kernel's bus
@@ -358,7 +362,7 @@ module tg68_bus #(
     // (step 27: under k_din_psel a data read takes the predicted words)
     assign k_dat = !k_din_sel ? (k_din_hsel ? k_din_lo : (k_din_dsel ? k_din_dw
                                  : (k_din_psel ? (((DPRED != 0) && k_bs[1]) ? (k_long_ack_p ? k_din_q2 : k_din_q1)
-                                                  : (((EFETCH != 0) && ef_sel) ? k_din_ef : k_din_fp))
+                                                  : (((EFETCH != 0) && k_din_esel) ? k_din_ef : k_din_fp))
                                  : k_din)))
                               : ((a_r[1] ^ k_long_ack) ? k_din_co : k_din_ce);
     // step 26c: a pair hit at 2 mod 4 has its first word in the odd bank
@@ -849,13 +853,13 @@ module tg68_bus #(
     // EARLYMEAS). So the instruction cache reads it a clock early:
     //   T1-T2 (ef_rsel)  ic_ra = k_addr_e's row; the RAMs read it at T2
     //   T2 (fp_s1)       ef_a / ef_t <= k_addr_e / its tag (1T)
-    //   T3 (fp_s2)       k_din_ef / ef_tq <= the word / tag; ef_sel = the
+    //   T3 (fp_s2)       k_din_ef / ef_tq <= the word / tag; k_din_esel = the
     //                    address is not the fetch predictor's (a jump);
     //                    ef_am = the kernel's address is ef_a (2T, class R)
-    //   DECIDE           ef_hit0: ef_sel, ef_am, the tag compare (registers,
+    //   DECIDE           ef_hit0: k_din_esel, ef_am, the tag compare (registers,
     //                    as CCMP's), no instruction-cache write to the
     //                    entry since the read (ef_kill), not a pair
-    // fp_hit0 needs !ef_sel (fp_a is not the address then; the word on
+    // fp_hit0 needs !k_din_esel (fp_a is not the address then; the word on
     // k_dat is k_din_ef). Sim-only check: ef_chk_bad.
     reg  [31:1]     ef_a = 31'd0;
     reg  [TAGW-1:0] ef_t = {TAGW{1'b0}}, ef_tq = {TAGW{1'b0}};
@@ -865,10 +869,10 @@ module tg68_bus #(
     // (ef_kill covers instruction-cache writes landing from T2 to T3: a
     // store just before the jump lands at T2 / T3; one landing on the
     // DECIDE edge can only be a fill, which writes the same word)
-    wire            ef_hit0 = (EFETCH != 0) && ef_sel && ef_am && (ef_tq == ef_t) && !ef_kill
+    wire            ef_hit0 = (EFETCH != 0) && k_din_esel && ef_am && (ef_tq == ef_t) && !ef_kill
                               && ic_on && (k_bs == 2'b00) && !k_skip && !k_pcand;
     wire        fp_hit0 = (FPRED != 0) && fp_v && ic_on && (k_bs == 2'b00) && !k_skip
-                          && (k_addr[31:1] == fp_ac) && !k_pcand && !((EFETCH != 0) && ef_sel);
+                          && (k_addr[31:1] == fp_ac) && !k_pcand && !((EFETCH != 0) && k_din_esel);
     wire        fp_hit  = fp_hit0 && BGn && BGACKn && BRn && HALTn;
 
     // ------------------------------------------------------------------
@@ -1268,7 +1272,7 @@ module tg68_bus #(
         if (fp_s2) begin
             k_din_ef <= ef_a[1] ? ic_dq_o : ic_dq_e;
             ef_tq    <= ef_a[1] ? ic_tq_o : ic_tq_e;
-            ef_sel   <= (EFETCH != 0) && (ef_a != fp_a);
+            k_din_esel   <= (EFETCH != 0) && (ef_a != fp_a);
             ef_am    <= (k_addr[31:1] == ef_a);
         end
         // DATA-READ PREDICTOR pipeline (step 27, see above)
@@ -1964,7 +1968,7 @@ module tg68_bus #(
         if (!extReset && q == Q_DECIDE && !internal_step && k_bs == 2'b00 && ef_hit0 && !fp_hit0 && bus_free && cnt_ok) begin
             ef_hits = ef_hits + 1;
             if ((k_addr[1] ? ic_tq_o : ic_tq_e) != tag_of(k_addr[31:1])
-                || (k_addr[1] ? ic_dq_o : ic_dq_e) != k_din_ef || !k_din_psel || !ef_sel
+                || (k_addr[1] ? ic_dq_o : ic_dq_e) != k_din_ef || !k_din_psel || !k_din_esel
                 || k_din_sel || k_din_hsel || k_din_dsel || k_lack) begin
                 ef_chk_bad = ef_chk_bad + 1;
                 if (ef_chk_bad <= 5) $display("%0t: tg68_bus: early fetch at %h differs from the cache", $time, {k_addr[31:1], 1'b0});
