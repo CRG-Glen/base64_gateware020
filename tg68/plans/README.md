@@ -13,6 +13,12 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **3 December 2026:** step 30 (pair writes in 4 clocks,
+  `step30-wpair4`, stacked on 27 with the step 28 / 29 measurements) runs
+  on Glen's board: AIBB +4%, xSysInfo +1%, stable at 22x; seed 1 needs
+  1.57x at 22x. Next: step 31, jump-target fetches in 4 clocks
+  (`step31-early-fetch.md`, planned and measured: up to -1.7% bench c).
+  Measured and dropped: untaken Bcc.s in 1 step (step 28, 0.6%).
 - **3 December 2026:** step 27 (data-read predictor, `step27-dpred`,
   on top of 26c) runs on Glen's board: SysInfo +1.2%, AIBB +4%,
   xSysInfo +2-3%. At 22x the 7 MHz capture slipped once in a long run:
