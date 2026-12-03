@@ -580,6 +580,30 @@ module tb;
     always @(posedge uds_n) if (!rw && ba == 24'h8F00) begin
         if (d[15:8] == 8'd1) t0 = $realtime; else t1 = $realtime;
     end
+`ifdef BNTMEAS
+    // step 28 measurement (sim only): for every Bcc.s decode, whether the
+    // flags were written on the decode edge (E1), and whether it was taken
+    integer bn_n = 0, bn_nt = 0, bn_nt_fw = 0, bn_t = 0, bn_t_fw = 0;
+    reg bn_dec = 0, bn_pend = 0, bn_fw = 0; reg [4:0] bn_f0 = 0; reg [15:0] bn_op = 0;
+    always @(negedge dut.clk) if (oh_on) begin
+        if (bn_dec) begin            // just after the decode edge
+            bn_dec = 0; bn_fw = (dut.cpu.core.cpu.flags[4:0] !== bn_f0); bn_pend = 1;
+        end
+        if (dut.cpu.k_clkena) begin  // a step at the next edge
+            if (bn_pend) begin       // the bra1 step: the condition
+                bn_pend = 0; bn_n = bn_n + 1;
+                if (dut.cpu.core.cpu.exe_condition) begin bn_t = bn_t + 1; if (bn_fw) bn_t_fw = bn_t_fw + 1; end
+                else begin bn_nt = bn_nt + 1; if (bn_fw) bn_nt_fw = bn_nt_fw + 1; end
+            end
+            bn_op = dut.cpu.core.cpu.opcode;
+            if (dut.cpu.core.cpu.decodeopc && bn_op[15:12] == 4'h6 && bn_op[11:9] != 3'b000
+                && bn_op[7:0] != 8'h00 && bn_op[7:0] != 8'hFF) begin
+                bn_dec = 1; bn_f0 = dut.cpu.core.cpu.flags[4:0];
+            end
+        end
+    end
+    final $display("BNTMEAS Bcc.s %0d: not taken %0d (flags written at the decode %0d), taken %0d (%0d)", bn_n, bn_nt, bn_nt_fw, bn_t, bn_t_fw);
+`endif
 `ifdef OPHIST
     // step 26: every instruction of the timed pass, as "OPH opcode steps
     // clocks" (ophist.py groups them): an instruction starts at the kernel
