@@ -238,7 +238,11 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
   data-read predictor (data-cache hits in 4 clocks), SysInfo +1.2%, AIBB
   +4%. Later: a calibrated 7 MHz sample point (`plans/later-7m-capture.md`,
   a 22x slip seen once).
-- Parked after measuring: burst cache fills (step 23, ~1%). `step23-burst` holds the 24-counter perf
+- **Step 30 runs on Glen's board** (branch `step30-wpair4`, on 27): pair
+  writes in 4 clocks, AIBB +4%; 1.57x at 22x. Next: step 31 (jump-target
+  fetches from the kernel's address register, planned).
+- Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
+  in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
 - What next, in order: `plans/README.md`, "The long plan" (the Chip RAM
   write buffer, one clock off SDRAM requests, a second posted write; then

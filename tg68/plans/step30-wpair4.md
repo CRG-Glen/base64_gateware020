@@ -55,3 +55,10 @@ FINISH (5).
 - **Build (patched nextpnr, seeds 1-8): 8 of 8 PASS.** Seed 1: worst 1T
   +1.59 ns, 22x **1.567x** (the lowest yet; step 27 1.624x); others
   1.623-1.727x. Test bitstream: seed 1, `bitstreams/step30_wpair4/`.
+- **Glen, hardware (seed 1, step30_wpair4), 12x and 22x:** stable,
+  several 22x runs. Against step 27, caches on: AIBB MemTest 17.88 /
+  31.27 MB/s (**+4.1% / +3.9%**), xSysInfo 20711 / 37701 (+1.0%),
+  SysInfo 11672 / 21435 (same), Frontier timedemo 29.1 / 37.0, Frontier
+  CPU 36.2 / 65.7 fps (same); fast RAM 23.78 / 40.45 MB/s; SD 2.0 / 3.0.
+  Caches off: SysInfo 4867 / 8115, AIBB 8.31 / 13.86, xSysInfo 9755 /
+  17173 (as before).

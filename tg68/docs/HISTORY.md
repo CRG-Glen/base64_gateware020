@@ -473,6 +473,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 26c at 20x | 19247 / 6974-7471 (Frontier CPU 59.6) | 26.32 / 12.94 |
 | step 26c at 22x | 21179 / 7494 (Frontier CPU 65.3, xSysInfo 36500) | 28.90 / 13.86 |
 | step 27 (data-read predictor, seed 11) at 12x / 16x / 20x / 22x | 11665 / 15567 / 19476 / 21433 (Frontier CPU 36.2 / 47.8 / 60.0 / 65.7) | 17.18 / 22.01 / 27.42 / 30.11 |
+| step 30 (pair writes in 4 clocks, seed 1) at 12x / 22x | 11672 / 21435 (Frontier CPU 36.2 / 65.7, xSysInfo 20711 / 37701) | 17.88 / 31.27 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -538,6 +539,19 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **Pair writes in 4 clocks (step 30, branch step30-wpair4):** a 32-bit
+  pair write to fast RAM steps at DECIDE as WR4's single words do: its
+  long_ack (`k_long_ack_w`) is set at T3 from the kernel's outputs (step
+  27's method, class R); the posting needs only registers, so DECIDE
+  clears it when they do not hold. The step comes a clock earlier against
+  the pair's second-word cache update (pw_upd2), which then lands on the
+  next DECIDE edge: `pw2_land` makes a lookup there wait a clock (found by
+  fastmem's self-modifying "mc pair" test). Measured first (step 29: a
+  call's clocks are a 5-clock pair write and a 5-clock jump-target
+  fetch; untaken Bcc.s in 1 step was worth 0.6%, step 28, dropped).
+  bench c -0.8%, copy -1.9%; 8 of 8 seeds, seed 1 **1.567x** at 22x. On
+  hardware: AIBB MemTest +4%, xSysInfo +1%, the rest unchanged; stable
+  at 22x.
 - **Data-cache hits in 4 clocks: a data-read predictor (step 27, branch
   step27-dpred):** a hit cannot be decided a clock sooner (the kernel's
   address reaches the RAMs in up to 14.5 ns; RAM -> tag register 8.7 ns
