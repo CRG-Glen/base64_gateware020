@@ -191,3 +191,22 @@ Frontier CPU timedemo several times at 22x.
   (seed 11) to 1.801x; seed 11: worst 1T +1.22 ns, 1.182x / 1.477x /
   1.624x, pins 3.11 / 1.99. Glen: test it. Test bitstream: seed 11,
   `bitstreams/step27_dpred/`.
+- **Glen, hardware (seed 11, step27_dpred), 3 December 2026:** boots;
+  caches on, against step26c_pairs: SysInfo 11665 / 15567 / 19476 /
+  21433 (+1.1 to +1.2%), AIBB MemTest 17.18 / 22.01 / 27.42 / 30.11 MB/s
+  (+2.9 to +4.2%), xSysInfo 20499 / 27415 / 34138 / 37338 (+2.1 to
+  +3.3%), Frontier CPU timedemo 36.2 / 47.8 / 60.0 / 65.7 fps (+0.3 to
+  +0.7%), Frontier timedemo 29.1 / 33.2 / 36.0 / 36.9 (same), SD 2.0 /
+  2.2 / 2.7 / 3.0 MB/s. Caches off (the predictor is off with the
+  caches): SysInfo 4948 / 6414 / 8153 / 8114, AIBB 8.14 / 10.19 / 13.17
+  / 13.86, xSysInfo 9673 / 12637 / 15253 / 17224 (noise as before).
+- **At 22x the LED went pink/white during the run** (red on: ph_slip)
+  while the Amiga kept running (several Frontier CPU timedemo rounds).
+  `speed`: $F716 = aligner slipped (bit 15), both 7M samples moved since
+  the calibration (14, 13), the rising sample in use (12) after one
+  automatic swap (n_swap 1). exp-22x after its 22x run: both samples
+  moved, no slip, falling in use. This is the 7 MHz capture
+  (top level: s_7m_fall / s_7m_rise, the aligner), which step 27 does
+  not touch; the pin -> sampler data path is ~1.0-1.3 ns on every kept
+  SDF (seeds 2, 11, 28), so the sample point is set by the clock path
+  (mux, PLL phase), not the routing of this build.
