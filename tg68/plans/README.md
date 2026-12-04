@@ -13,6 +13,10 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **4 December 2026:** step 31 (early fetch, `step31-early-fetch`, on
+  30) runs on Glen's board: SysInfo +2.4%, xSysInfo +2.6%, Frontier CPU
+  +1.6%; stable at 22x at 1.674x. Since v2.1 (steps 26b-31): SysInfo
+  +3.7%, Frontier CPU timedemo +8.7%, xSysInfo +12%, AIBB +8%.
 - **3 December 2026:** step 30 (pair writes in 4 clocks,
   `step30-wpair4`, stacked on 27 with the step 28 / 29 measurements) runs
   on Glen's board: AIBB +4%, xSysInfo +1%, stable at 22x; seed 1 needs

@@ -474,6 +474,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 26c at 22x | 21179 / 7494 (Frontier CPU 65.3, xSysInfo 36500) | 28.90 / 13.86 |
 | step 27 (data-read predictor, seed 11) at 12x / 16x / 20x / 22x | 11665 / 15567 / 19476 / 21433 (Frontier CPU 36.2 / 47.8 / 60.0 / 65.7) | 17.18 / 22.01 / 27.42 / 30.11 |
 | step 30 (pair writes in 4 clocks, seed 1) at 12x / 22x | 11672 / 21435 (Frontier CPU 36.2 / 65.7, xSysInfo 20711 / 37701) | 17.88 / 31.27 |
+| step 31 (early fetch, build 2 seed 8) at 12x / 22x | 11947 / 21943 (Frontier CPU 36.8 / 66.7, xSysInfo 21233 / 38713) | 17.94 / 31.38 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -539,6 +540,24 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **Jump-target fetches in 4 clocks: the early fetch (step 31, branch
+  step31-early-fetch; kernel change 8):** the kernel's address output is
+  memaddr_reg + memaddr_delta_rega + memaddr_delta_regb, two 32-bit
+  adders after registers; for a fetch it is memaddr_delta_rega itself
+  (right on every fetch in every bench), final ~1 ns after the step
+  where addr_out takes up to 14.5 ns. Change 8 brings it out
+  (`addr_early`); the instruction cache reads it in the clock after the
+  step (`ef_rsel`), a clock before DECIDE's own read, and DECIDE steps a
+  fetch the predictor did not guess (taken branches 770, jsr / rts 109
+  each in bench c) from registers (`ef_am`, `k_din_esel`, the tag
+  compare as CCMP's). check_timing: a 1T row for the carry-free paths
+  from that register to the cache (8.0-9.3 ns). Builds: 1, the select
+  named ef_sel was timed 1T (renamed k_din_esel, adapter -> kernel, tb-
+  asserted); 2, 8 of 8 pass, 1.674x at best; 3 and 4 (per-bank early
+  registers) worse, dropped. bench c -2.0%, read / copy -4%. On hardware
+  (build 2 seed 8, 1.22x / 1.52x / 1.674x): SysInfo +2.4% (22.90 MIPS at
+  22x), xSysInfo +2.5%, Frontier CPU +1.6%; stable at 22x, no 7 MHz
+  slip.
 - **Pair writes in 4 clocks (step 30, branch step30-wpair4):** a 32-bit
   pair write to fast RAM steps at DECIDE as WR4's single words do: its
   long_ack (`k_long_ack_w`) is set at T3 from the kernel's outputs (step

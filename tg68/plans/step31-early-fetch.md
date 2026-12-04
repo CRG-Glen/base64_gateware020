@@ -175,3 +175,11 @@ Glen accepts more; Glen's usual set.
 - **Glen: test build 2 ("might be too much of a stretch").** Seed 8
   rebuilt from 21be723 in a worktree: byte-identical timing (+0.90 ns,
   1.217x / 1.522x / 1.674x). Test bitstream: `bitstreams/step31_early_fetch/`.
+- **Glen, hardware (build 2 seed 8, step31_early_fetch), 12x and 22x:**
+  stable, the LED unchanged after the 22x runs (no 7 MHz slip). Against
+  step 30, caches on: SysInfo 11947 / 21943 (**+2.4%**, 22.90 MIPS at
+  22x), xSysInfo 21233 / 38713 (+2.5 / +2.7%), Frontier CPU 36.8 / 66.7
+  fps (+1.7 / +1.5%), Frontier 29.3 / 37.1, AIBB 17.94 / 31.38 MB/s;
+  fast RAM 23.79 / 40.37, SD 2.0 / 3.0. Caches off: SysInfo 4865 / 8113,
+  AIBB 8.14 / 13.56, xSysInfo 9475 / 17155 (as before). **1.674x at 22x
+  has now run** (was 1.66x).

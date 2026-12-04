@@ -120,7 +120,7 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
    0.5 ns miss failed on hardware once (step 11). Score the same build at
    16x (113.51 MHz), 20x (141.88 MHz) and 22x (156.07 MHz) by the worst
    delay/budget ratio; it cannot pass there. Builds at up to 1.31x (16x),
-   1.58x (20x) and 1.66x (22x) have run on Glen's board. `build.py` picks
+   1.58x (20x) and 1.674x (22x, step 31) have run on Glen's board. `build.py` picks
    the passing seed with the lowest 22x ratio.
 5. **Keep the previous known-good step.** Each step's bitstreams go in
    their own `bitstreams/stepN_name/` folder with timing reports.
@@ -241,6 +241,9 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 - **Step 30 runs on Glen's board** (branch `step30-wpair4`, on 27): pair
   writes in 4 clocks, AIBB +4%; 1.57x at 22x. Next: step 31 (jump-target
   fetches from the kernel's address register, planned).
+- **Step 31 runs on Glen's board** (branch `step31-early-fetch`, on 30):
+  jump-target fetches in 4 clocks (kernel change 8, `addr_early`),
+  SysInfo +2.4%; since v2.1 SysInfo +3.7%, Frontier CPU +8.7%.
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
