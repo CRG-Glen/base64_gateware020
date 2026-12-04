@@ -160,3 +160,10 @@ Glen accepts more; Glen's usual set.
   kernel, loaded on the fp_s1 edge), in ef_hit0's compare by ef_a[1].
   Sims unchanged (bench c 55,464, read 5,700, copy 8,844; isa 0 differ;
   bus, top, fastmem PASS).
+- **Build 3 (both split): worse, 3 of 8 pass, 22x 1.771x at best.** The
+  tag's bank mux moved into ef_hit0's compare (the step decision), and
+  yosys merged k_din_eb with ef_a[1], so those paths (13.3 ns) also got
+  the adapter -> kernel class. Build 4: the data stays split
+  (k_din_ef_e / _o, picked by k_din_eb_n, stored inverted so it is not
+  merged), the tag goes back to one register with its mux in front, as
+  in build 2. Sims unchanged (bench c 55,464, isa 0 differ).

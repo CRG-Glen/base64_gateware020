@@ -269,8 +269,12 @@ module tg68_bus #(
     // front, merged into k_din_ce's, the RAM -> k_din_ce path set the 22x
     // ratio, 1.67x; the bank is picked after, by ef_a[1], in k_dat)
     reg  [15:0] k_din_ef_e = 16'hFFFF, k_din_ef_o = 16'hFFFF;
-    reg         k_din_eb = 1'b0;       // the bank: ef_a[1], its own k_din_* register (adapter -> kernel)
-    wire [15:0] k_din_ef = k_din_eb ? k_din_ef_o : k_din_ef_e;
+    // the bank: ef_a[1] in a k_din_* register of its own (adapter -> kernel),
+    // stored inverted so that yosys does not merge it with ef_a[1] (merged,
+    // it carried ef_a's step-decision load and ef_hit0's paths got the
+    // adapter -> kernel class: build 3)
+    reg         k_din_eb_n = 1'b1;
+    wire [15:0] k_din_ef = k_din_eb_n ? k_din_ef_e : k_din_ef_o;
     // (named k_din_* so check_timing.py classes it adapter -> kernel, 2T, as
     // k_din_psel: it changes only on the fp_s2 edge, two clocks before the
     // earliest sample, which tb_top asserts with k_din_ef; as ef_sel the
@@ -867,14 +871,14 @@ module tg68_bus #(
     // fp_hit0 needs !k_din_esel (fp_a is not the address then; the word on
     // k_dat is k_din_ef). Sim-only check: ef_chk_bad.
     reg  [31:1]     ef_a = 31'd0;
-    reg  [TAGW-1:0] ef_t = {TAGW{1'b0}}, ef_tq_e = {TAGW{1'b0}}, ef_tq_o = {TAGW{1'b0}};
+    reg  [TAGW-1:0] ef_t = {TAGW{1'b0}}, ef_tq = {TAGW{1'b0}};
     reg             ef_am = 1'b0, ef_kill = 1'b0;
     wire            ef_bad1 = ic_we && (ic_wa == k_addr_e[IC_AW:1]);   // landing at T2, the read's edge
     wire            ef_bad2 = ic_we && (ic_wa == ef_a[IC_AW:1]);       // from T2 on
     // (ef_kill covers instruction-cache writes landing from T2 to T3: a
     // store just before the jump lands at T2 / T3; one landing on the
     // DECIDE edge can only be a fill, which writes the same word)
-    wire            ef_hit0 = (EFETCH != 0) && k_din_esel && ef_am && ((ef_a[1] ? ef_tq_o : ef_tq_e) == ef_t) && !ef_kill
+    wire            ef_hit0 = (EFETCH != 0) && k_din_esel && ef_am && (ef_tq == ef_t) && !ef_kill
                               && ic_on && (k_bs == 2'b00) && !k_skip && !k_pcand;
     wire        fp_hit0 = (FPRED != 0) && fp_v && ic_on && (k_bs == 2'b00) && !k_skip
                           && (k_addr[31:1] == fp_ac) && !k_pcand && !((EFETCH != 0) && k_din_esel);
@@ -1271,13 +1275,16 @@ module tg68_bus #(
         ef_rsel <= k_step;
         if (fp_s1) begin
             ef_a    <= k_addr_e[31:1];
-            k_din_eb <= k_addr_e[1];
+            k_din_eb_n <= !k_addr_e[1];
             ef_t    <= tag_of(k_addr_e[31:1]);
             ef_kill <= ef_bad1;
         end else if (ef_bad2) ef_kill <= 1'b1;
         if (fp_s2) begin
             k_din_ef_e <= ic_dq_e; k_din_ef_o <= ic_dq_o;
-            ef_tq_e    <= ic_tq_e; ef_tq_o    <= ic_tq_o;
+            // (the tag stays one register, its bank picked in front of it:
+            // split, the mux went into ef_hit0's compare in the step
+            // decision, 13.3 ns; build 3)
+            ef_tq      <= ef_a[1] ? ic_tq_o : ic_tq_e;
             k_din_esel   <= (EFETCH != 0) && (ef_a != fp_a);
             ef_am    <= (k_addr[31:1] == ef_a);
         end
