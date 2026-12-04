@@ -76,6 +76,9 @@
 `ifndef EFETCH_DEFAULT
 `define EFETCH_DEFAULT 1
 `endif
+`ifndef REQ0_DEFAULT
+`define REQ0_DEFAULT 1
+`endif
 module tg68_bus #(
     parameter integer STEP       = 4,  // min clocks between clkena pulses
     parameter integer SETTLE     = 3,  // clocks after clkena before sampling
@@ -104,6 +107,7 @@ module tg68_bus #(
     parameter integer DPRED      = `DPRED_DEFAULT,    // step 27: DATA-READ PREDICTOR, a predicted data-cache hit in 4 clocks
     parameter integer WPA4       = `WPA4_DEFAULT,     // step 30: a posted pair write steps at DECIDE (4 clocks)
     parameter integer EFETCH     = `EFETCH_DEFAULT,   // step 31: EARLY FETCH, an unpredicted fetch hit in 4 clocks
+    parameter integer REQ0       = `REQ0_DEFAULT,     // step 32: the SDRAM request without the copy register (a clock sooner)
     parameter integer IC_AW      = 12, // log2(cache words): 12 = 4096 = 8 KB
     // Step 11 switches (1 = on; 0 = as step 10), for bisecting on hardware:
     parameter integer CHIP_IC    = 1,  // instruction cache holds chip RAM code
@@ -168,7 +172,7 @@ module tg68_bus #(
     input  wire        cpu_win_en, // the $08000000 window exists
     input  wire        mr_load,    // MapROM: writes to the ROM banks -> SDRAM
     input  wire        mr_active,  // MapROM: reads from the ROM banks <- SDRAM
-    output reg         dp_req,
+    output wire        dp_req,
     output reg         dp_inc,     // a prefetch of the next word is about to
                                    // be requested (see DIRECT)
     output wire [31:1] eab_early,  // the kernel's address, final at DECIDE
@@ -988,9 +992,31 @@ module tg68_bus #(
                            // every use is >= 4 clocks later (next DECIDE,
                            // or the fill after its ack): a 2T source
     wire [15:0] pf_d;              // step 26d: placed flip-flops, see the SDRAM read capture
+    // step 32: with REQ0 the request goes out on the edge the adapter makes
+    // it (dp_req_i), a clock sooner than the copy (dp_req_q). The
+    // controller's open-row decision (pre_hit / pre_open / pre_ras) is
+    // registered from fastmem_zii's saddr_r a clock ahead, so it is right
+    // for an early request only if saddr_r loaded the final address on the
+    // edge BEFORE the request's, i.e. dp_hold (dp_busy) was low two clocks
+    // before (dp_bsy2). Otherwise the request goes out through the copy,
+    // as before. (Without this, fastmem: a stale open-row decision and a
+    // WRITE to a closed bank.) The kernel's address must then be final
+    // at saddr_r 2 clocks after the kernel moved: check_timing class R.
+    // A prefetch's dp_inc rises the clock before its request and saddr_r
+    // takes the next word on the request's edge: its column would then be
+    // one clock old at the controller, so a prefetch whose dp_inc has just
+    // risen (dp_inc_r) goes through the copy too. tb_top asserts that an
+    // early request never sees saddr_r change on its edge.
+    reg dp_req_q = 1'b0, dp_bsy1 = 1'b1, dp_bsy2 = 1'b1, dp_inc_q = 1'b0, dp_inc_r = 1'b0;
     always @(posedge clk) begin
-        dp_req <= dp_req_i;
+        dp_req_q <= dp_req_i;
+        dp_bsy1  <= dp_busy;
+        dp_bsy2  <= dp_bsy1;
+        dp_inc_q <= dp_inc;
+        dp_inc_r <= dp_inc && !dp_inc_q;
     end
+    wire   dp_req_e = dp_req_i && !dp_req_q && !dp_bsy2 && !dp_inc_r;   // (sim: an early request)
+    assign dp_req = (REQ0 != 0) ? (dp_req_i && ((!dp_bsy2 && !dp_inc_r) || dp_req_q)) : dp_req_q;
 
     // SDRAM READ CAPTURE (step 26d). k_din_dw, dp_q and pf_d load only from
     // dp_rdata (the SDRAM pins through fastmem_zii's multiplexer), so each

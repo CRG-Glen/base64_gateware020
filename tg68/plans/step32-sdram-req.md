@@ -1,0 +1,61 @@
+# Step 32: one clock off every SDRAM request
+
+Status: **built, timing builds running** (4 December 2026). Branch
+`step32-sdram-req`, from `step31-early-fetch`. Glen: "do one clock off
+every sdram request then search for the best seed possible with that."
+
+## Goal
+
+The direct port's request reaches sdram_ctrl on the edge the adapter
+makes it, not a clock later: a clock off every fast RAM read that misses
+the caches, every posted write's start, and everything with the caches
+off (WHDLoad games, EON).
+
+## Background
+
+- tg68_bus.v: `dp_req_i` is the decision (DECIDE, CCMP, DDATA, ...);
+  `dp_req` was a plain copy a clock later ("so the register that feeds
+  the SDRAM command logic can sit beside it").
+- fastmem_zii.v: `saddr_r` loads the SDRAM address from the kernel's
+  address every clock unless `dp_hold` (= `dp_busy`, set with the
+  request); a prefetch's `dp_inc` makes it the next word.
+- sdram_ctrl.v (step 14): `pre_open / pre_hit / pre_ras`, IDLE's open-row
+  decision, are registered from that address a clock ahead; a sim-only
+  check (`pre_bad`) fails on any stale use.
+- backlog item 4 warned: those rely on the address being stable a clock
+  before the request.
+
+## The change (as built)
+
+1. `REQ0` (`` `REQ0_DEFAULT `` 1): `dp_req = dp_req_i && ((!dp_bsy2 &&
+   !dp_inc_r) || dp_req_q)`; `dp_req_q` is the old copy.
+2. The early request is allowed only when saddr_r loaded the final
+   address on the edge before the request: dp_busy (dp_hold) low two
+   clocks before (`dp_bsy2`). The first version had no such gate:
+   fastmem's pre_bad fired (bank 2) and the SDRAM model saw a WRITE to a
+   bank not ACTIVE.
+3. A prefetch whose dp_inc has just risen (`dp_inc_r`: saddr_r takes the
+   next word on the request's edge) goes the old way too. In practice
+   every prefetch follows a busy read and is already held back by
+   dp_bsy2 (a mutant without this gate passes); kept, and asserted.
+4. tb_top: the earliest answer is now 2 clocks (was 3; the adapter only
+   must not see it in CCMP); the step 32 assertion: on every early
+   request saddr_r is unchanged from the edge before, and the request
+   edge is >= 3 clocks after the kernel moved.
+5. check_timing.py: kernel -> saddr_r is class R (2T); saddr_r ->
+   pre_open / pre_hit / pre_ras is a new class 'P' at 1T (the early
+   request uses them one clock after saddr_r loads); saddr_r -> the
+   command registers keeps its 2T (saddr_r does not change on the early
+   request's edge: asserted).
+
+## Log
+
+- Sims (step 31 -> step 32): **coff 115,884 -> 105,708 (-8.8%)**, readoff
+  11,316 -> 10,560 (-6.7%), copy 8,844 -> 8,580 (-3.0%), c 55,464 ->
+  55,320 (-0.3%), op 18,096 -> 18,072, wrfast 6,672 -> 6,660; read,
+  scatter, chip, wrchip, wrmix unchanged; at 20x c 33,468 / coff 69,840,
+  at 22x c 30,516 / coff 63,708. Early requests: c 4,392, coff 12,994.
+  isa 0 of 1,830 differ; bus, top, fastmem, PERF=0, CAL_TEST, sd PASS;
+  `REQ0_DEFAULT=0` gives step 31's numbers.
+- Mutants: no busy gate (pre_bad, SDRAM model violation): FAIL as it
+  should; no prefetch gate: passes (redundant, see 3).

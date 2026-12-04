@@ -125,6 +125,31 @@ module tb;
         if (dut.cpu.dp_req_i && !dp_prev) dp_t = 0; else dp_t = dp_t + 1;
         if (dut.cpu.dp_ack && dut.cpu.dp_busy && dp_t < dp_min) dp_min = dp_t;
     end
+    // step 32: an early SDRAM request (dp_req_e, without the copy register)
+    // relies on saddr_r holding its value from the edge before (so the
+    // controller's command registers see a 2-clock-old address and its
+    // pre_* decision the final one) and on the kernel's address being
+    // final at saddr_r 2 clocks after the kernel moved (check_timing class
+    // R): the request edge is >= 3 clocks after the kernel moved
+    reg [23:0] e_saq = 0; integer e_km = 0, e_n = 0, e_bad = 0;
+`ifdef FASTMEM
+    always @(posedge dut.clk) begin
+        // (checked before e_km is updated: e_km counts the edges since the
+        // kernel last moved, up to the request's edge; a posted write's own
+        // step on that edge comes after)
+        if (dut.cpu.dp_req_e && !dut.cpu.extReset) begin
+            e_n = e_n + 1;
+            if (dut.g_fastmem.u_fastmem.saddr_r !== e_saq || e_km < 3) begin
+                e_bad = e_bad + 1;
+                if (e_bad <= 5) $display("FAIL early SDRAM request: saddr_r %h (was %h), %0d clocks after the kernel moved",
+                                         dut.g_fastmem.u_fastmem.saddr_r, e_saq, e_km);
+            end
+        end
+        if (dut.cpu.k_clkena) e_km = 0; else e_km = e_km + 1;
+        e_saq = dut.g_fastmem.u_fastmem.saddr_r;
+    end
+`endif
+    final if (e_n) $display("early SDRAM requests %0d", e_n);
     // data-cache hits (CCMP on a data read that hits)
     integer dc_hits = 0;
     always @(posedge dut.clk) begin
@@ -1225,7 +1250,10 @@ module tb;
         if (hit_bad) errors = errors + 1;
         if (hit_chk < 64) begin $display("FAIL: cache-hit oracle barely used"); errors = errors + 1; end
         // tg68_bus's speculative read relies on no answer before CCMP
-        if (dp_min < 3) begin $display("FAIL: SDRAM answered in %0d clocks", dp_min); errors = errors + 1; end
+        // (step 32: 2 with the early request; the adapter must not see the
+        // answer in CCMP, the clock after a lookup's speculative request)
+        if (dp_min < 2) begin $display("FAIL: SDRAM answered in %0d clocks", dp_min); errors = errors + 1; end
+        if (e_bad) errors = errors + 1;
         if (dc_hits < 64) begin $display("FAIL: data cache barely used"); errors = errors + 1; end
         check(24'h8130, 32'h33333333, "IRQ3 via VPA autovec");
 `else

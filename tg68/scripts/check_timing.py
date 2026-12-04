@@ -223,7 +223,18 @@ CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag'
 # not read-data latches (whose 2T budget is for slaves that hold their data
 # from DTACK on). As starts they stay adapter -> kernel (KDIN, 'M').
 KDW = re.compile(r'^cpu\.(k_din_dw|k_din_dsel)(_|\[|$)')
+# step 32: an early SDRAM request (tg68_bus REQ0) uses the controller's
+# open-row decision registered from saddr_r one clock after saddr_r loads
+# the final address, and saddr_r loads it 2 clocks after the kernel moved.
+# So kernel -> saddr_r gets SETTLE-1 (class R), and saddr_r -> pre_open /
+# pre_hit / pre_ras 1T ('P'). saddr_r -> the command registers keeps its
+# 2T (the early request is only made when saddr_r does not change on its
+# edge; tb_top asserts both).
+SADDR_END = re.compile(r'^g_fastmem\.u_fastmem\.saddr_r(_|\[|$)')
+PRE_END = re.compile(r'^g_sdram\.u_sdram\.pre_(open|hit|ras)(_|\[|$)')
 def end_class(inst):
+    if SADDR_END.match(inst): return 'R'
+    if PRE_END.match(inst): return 'P'
     if KDW.match(inst): return 'O'
     if KDIN.match(inst): return 'D'
     if CRAM.match(inst): return 'R'
@@ -249,6 +260,9 @@ BUDGET = {('O','O'): 1, ('O','K'): 1, ('C','O'): 1, ('C','K'): 1,
 for _c in 'OCMKASIQ':                     # cache RAM endpoints: as 'logic' ...
     BUDGET[(_c, 'R')] = BUDGET[(_c, 'O')]
 BUDGET[('K', 'R')] = args.settle - 1      # ... except the early read
+for _c in 'OCMKASIQ':                     # step 32: saddr_r -> pre_*: 1T
+    BUDGET[(_c, 'P')] = BUDGET[(_c, 'O')]
+BUDGET[('A', 'P')] = 1
 
 # ---- longest paths, one arrival per start class ------------------------------
 indeg = collections.Counter()
@@ -296,7 +310,7 @@ def trace(node, c):
 names = {'O': 'logic', 'C': 'clkena', 'M': 'adapter->kernel', 'K': 'kernel',
          'D': 'read-data latch', 'A': 'bus outputs', 'S': 'config regs',
          'I': 'icache/direct', 'W': 'window decode', 'Q': 'adapter ctrl',
-         'R': 'cache RAM'}
+         'R': 'cache RAM', 'P': 'SDRAM open-row decision'}
 fail = False
 print('Multicycle timing check at %.2f MHz (T = %.2f ns), STEP=%d SETTLE=%d DIN=%d DATA=%d'
       % (args.freq, T / 1000, args.step, args.settle, args.din, args.data))
