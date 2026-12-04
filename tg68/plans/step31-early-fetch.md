@@ -150,3 +150,13 @@ Glen accepts more; Glen's usual set.
   A mutant loading it in DECIDE fails the tb stability check ("changed 0
   clocks before"), so the assertion proves the budget. The new early-
   address row passed on all 8 seeds: 8.0-9.3 ns against 1T (11.63).
+- **Build 2 (k_din_esel): 8 of 8 PASS** (worst 1T +0.46 to +0.90 ns),
+  but 22x 1.674-1.743x: the limit is icache RAM -> k_din_ce, 10.72 ns
+  (step 30: 9.81): the early word's bank mux was merged with k_din_ce's
+  and loaded the RAM outputs. Restructured: one register per bank for
+  the early word and tag (k_din_ef_e / _o, ef_tq_e / _o, straight from
+  the RAM, as step 7's k_din_ce / co), the bank picked after them: in
+  k_dat by k_din_eb (ef_a[1], its own k_din_* register: adapter ->
+  kernel, loaded on the fp_s1 edge), in ef_hit0's compare by ef_a[1].
+  Sims unchanged (bench c 55,464, read 5,700, copy 8,844; isa 0 differ;
+  bus, top, fastmem PASS).
