@@ -59,3 +59,9 @@ off (WHDLoad games, EON).
   `REQ0_DEFAULT=0` gives step 31's numbers.
 - Mutants: no busy gate (pre_bad, SDRAM model violation): FAIL as it
   should; no prefetch gate: passes (redundant, see 3).
+- **Build (seeds 1-8): 6 of 8 PASS.** Best: seed 4, +0.92 ns, 22x
+  **1.671x** (step 31's tested 1.674x); others 1.687-1.780x. The two
+  misses (seed 1 -0.16 ns icache tag -> fp_tq / ic_qt, seed 2 -0.62 ns
+  DECIDE -> dp_fast) are older paths; the new ones pass with room: saddr_r
+  -> pre_* 7.41 ns (1T), the early-fetch row 8.47 ns. Seed 4 kept in
+  /home/user/b32_s1_8. Glen asked for the best seed possible: seeds 9-32.
