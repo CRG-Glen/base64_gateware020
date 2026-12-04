@@ -247,10 +247,10 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
-- What next, in order: `plans/README.md`, "The long plan" (the Chip RAM
-  write buffer, one clock off SDRAM requests, a second posted write; then
-  fewer kernel steps per instruction, with an instruction test suite
-  first). New work branches from `main`.
+- What next, in order: `plans/README.md`, "The long plan" (one clock off
+  SDRAM requests, a second posted write; kernel-step items with the
+  instruction test suite). **Not** a deeper Chip RAM write buffer (step
+  18: Chip RAM's own speed is the limit). New work branches from `main`.
 
 ## Licensing (unresolved; check before publishing anything new)
 

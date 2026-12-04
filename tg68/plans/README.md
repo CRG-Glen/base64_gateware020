@@ -46,11 +46,15 @@ when to stop and report. Results go in the plan's own log section.
    clock on every read). **24b**, the SDRAM outputs, only if something
    points there.
 2. ~~**A v2.1 release**~~: done (27 November 2026).
-3. **Smaller measured items**, each 1-5%: the Chip RAM write buffer
-   (5.5% of the Frontier CPU timedemo waits on it being full: first a
-   counter build for how the writes arrive); one clock off every SDRAM
+3. **Smaller measured items**, each 1-5%: one clock off every SDRAM
    request (buys back step 24's read clock; caches-off code like EON);
-   a second posted fast RAM write (1.7% of Frontier).
+   a second posted fast RAM write (1.7% of Frontier). (**Not the Chip
+   RAM write buffer**: step 18 judged a deeper one not worth it, and
+   Glen confirmed, 4 December 2026: the 5.5% of the Frontier CPU
+   timedemo spent with it full is a bound, not a gain; Chip RAM itself
+   drains at ~78 fast clocks a write, so sustained CPU drawing waits
+   for the bus whatever the depth. It was listed here again by
+   mistake.)
 4. **Fewer kernel steps per instruction** (step 26: 26a, the instruction
    test suite, done; 26b, taken short branches in 2 steps, done and run
    on Glen's board, +2.1% Frontier CPU timedemo; 26c, 32-bit pairs at
