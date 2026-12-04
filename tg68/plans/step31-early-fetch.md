@@ -167,3 +167,11 @@ Glen accepts more; Glen's usual set.
   (k_din_ef_e / _o, picked by k_din_eb_n, stored inverted so it is not
   merged), the tag goes back to one register with its mux in front, as
   in build 2. Sims unchanged (bench c 55,464, isa 0 differ).
+- **Build 4 (data split, tag single, k_din_eb_n): 0 of 8**, all on
+  kernel -> cache RAM (class R): kernel -> k_long_ack_p (step 27's T3
+  pair ack) 25.3-25.7 ns against 2T: that netlist placed step 27's path
+  badly. Builds 3 and 4 both worse than build 2; the branch's RTL goes
+  back to build 2's (commit 21be723).
+- **Glen: test build 2 ("might be too much of a stretch").** Seed 8
+  rebuilt from 21be723 in a worktree: byte-identical timing (+0.90 ns,
+  1.217x / 1.522x / 1.674x). Test bitstream: `bitstreams/step31_early_fetch/`.

@@ -265,16 +265,7 @@ module tg68_bus #(
     // EARLY FETCH (step 31, see below): the word at the kernel's early
     // address; k_dat takes it instead of k_din_fp under k_din_esel (both set
     // at T3, two clocks before the earliest sample)
-    // (one register per bank, straight from the RAM: with the bank mux in
-    // front, merged into k_din_ce's, the RAM -> k_din_ce path set the 22x
-    // ratio, 1.67x; the bank is picked after, by ef_a[1], in k_dat)
-    reg  [15:0] k_din_ef_e = 16'hFFFF, k_din_ef_o = 16'hFFFF;
-    // the bank: ef_a[1] in a k_din_* register of its own (adapter -> kernel),
-    // stored inverted so that yosys does not merge it with ef_a[1] (merged,
-    // it carried ef_a's step-decision load and ef_hit0's paths got the
-    // adapter -> kernel class: build 3)
-    reg         k_din_eb_n = 1'b1;
-    wire [15:0] k_din_ef = k_din_eb_n ? k_din_ef_e : k_din_ef_o;
+    reg  [15:0] k_din_ef = 16'hFFFF;
     // (named k_din_* so check_timing.py classes it adapter -> kernel, 2T, as
     // k_din_psel: it changes only on the fp_s2 edge, two clocks before the
     // earliest sample, which tb_top asserts with k_din_ef; as ef_sel the
@@ -1275,16 +1266,12 @@ module tg68_bus #(
         ef_rsel <= k_step;
         if (fp_s1) begin
             ef_a    <= k_addr_e[31:1];
-            k_din_eb_n <= !k_addr_e[1];
             ef_t    <= tag_of(k_addr_e[31:1]);
             ef_kill <= ef_bad1;
         end else if (ef_bad2) ef_kill <= 1'b1;
         if (fp_s2) begin
-            k_din_ef_e <= ic_dq_e; k_din_ef_o <= ic_dq_o;
-            // (the tag stays one register, its bank picked in front of it:
-            // split, the mux went into ef_hit0's compare in the step
-            // decision, 13.3 ns; build 3)
-            ef_tq      <= ef_a[1] ? ic_tq_o : ic_tq_e;
+            k_din_ef <= ef_a[1] ? ic_dq_o : ic_dq_e;
+            ef_tq    <= ef_a[1] ? ic_tq_o : ic_tq_e;
             k_din_esel   <= (EFETCH != 0) && (ef_a != fp_a);
             ef_am    <= (k_addr[31:1] == ef_a);
         end
