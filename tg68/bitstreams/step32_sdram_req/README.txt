@@ -9,7 +9,7 @@ already settled. Sim: caches off -8.8%, uncached reads -6.7%, copy -3%,
 compiled C with the caches on -0.3%.
 
 Seed 21 of 32 (30 of 32 pass at 12x, pins included): worst 1T +1.23 ns;
-1.16x / 1.45x / 1.62x at 16x / 20x / 22x (step 31's tested build 1.674x);
+1.18x / 1.48x / 1.62x at 16x / 20x / 22x (step 31's tested build 1.674x);
 SDRAM pins 3.23 / 2.06 ns.
 
 Test: the usual set at 12x and 22x, caches on AND off (caches off is where
