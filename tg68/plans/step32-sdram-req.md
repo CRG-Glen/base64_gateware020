@@ -65,3 +65,6 @@ off (WHDLoad games, EON).
   DECIDE -> dp_fast) are older paths; the new ones pass with room: saddr_r
   -> pre_* 7.41 ns (1T), the early-fetch row 8.47 ns. Seed 4 kept in
   /home/user/b32_s1_8. Glen asked for the best seed possible: seeds 9-32.
+- **Seeds 9-32: 24 of 24 PASS** (30 of 32 in all). Best: **seed 21,
+  +1.23 ns, 1.16x / 1.45x / 1.623x** (16x / 20x / 22x); then 13 1.635x,
+  14 1.637x, 27 1.640x. Test bitstream: seed 21, `bitstreams/step32_sdram_req/`.
