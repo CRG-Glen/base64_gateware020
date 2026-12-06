@@ -475,6 +475,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 27 (data-read predictor, seed 11) at 12x / 16x / 20x / 22x | 11665 / 15567 / 19476 / 21433 (Frontier CPU 36.2 / 47.8 / 60.0 / 65.7) | 17.18 / 22.01 / 27.42 / 30.11 |
 | step 30 (pair writes in 4 clocks, seed 1) at 12x / 22x | 11672 / 21435 (Frontier CPU 36.2 / 65.7, xSysInfo 20711 / 37701) | 17.88 / 31.27 |
 | step 31 (early fetch, build 2 seed 8) at 12x / 22x | 11947 / 21943 (Frontier CPU 36.8 / 66.7, xSysInfo 21233 / 38713) | 17.94 / 31.38 |
+| step 32 (SDRAM requests a clock sooner, seed 21) at 12x / 22x | 11946 / 21944, off 5310 / 8766 (Frontier CPU 37.3 / 67.7) | 19.08 / 32.77, off 8.69 / 15.15 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -540,6 +541,20 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **SDRAM requests a clock sooner (step 32, branch step32-sdram-req):**
+  the direct port's request (`dp_req`) was a copy of the decision
+  (`dp_req_i`) a clock later; now it is the decision itself whenever
+  fastmem_zii's `saddr_r` already holds the final address from the edge
+  before (dp_busy low two clocks back, `dp_bsy2`; not a just-incremented
+  prefetch), so sdram_ctrl's open-row decision, registered from it a
+  clock ahead (step 14), is right; otherwise the copy, as before. Without
+  that gate the fastmem bench caught a stale open-row decision and a
+  WRITE to a closed bank. check_timing: kernel -> saddr_r 2T (class R),
+  saddr_r -> pre_* 1T (class P); tb asserts both. Sim: caches off -8.8%,
+  uncached reads -6.7%, copy -3%. 30 of 32 seeds pass; seed 21 1.180x /
+  1.475x / **1.623x**. On hardware: caches off SysInfo +8-9%, AIBB +7-12%;
+  caches on AIBB +4-6%, fast RAM +7.5%, Frontier CPU +1.5%. At 22x the
+  7 MHz aligner slipped once (red LED, $F716), as on step 27's build.
 - **Jump-target fetches in 4 clocks: the early fetch (step 31, branch
   step31-early-fetch; kernel change 8):** the kernel's address output is
   memaddr_reg + memaddr_delta_rega + memaddr_delta_regb, two 32-bit

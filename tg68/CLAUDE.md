@@ -244,6 +244,10 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 - **Step 31 runs on Glen's board** (branch `step31-early-fetch`, on 30):
   jump-target fetches in 4 clocks (kernel change 8, `addr_early`),
   SysInfo +2.4%; since v2.1 SysInfo +3.7%, Frontier CPU +8.7%.
+- **Step 32 runs on Glen's board** (branch `step32-sdram-req`, on 31):
+  SDRAM requests a clock sooner, caches off +8-9%; 1.62x at 22x. The 7 MHz
+  capture slipped at 22x on steps 27 and 32 (red LED): next candidate,
+  `plans/later-7m-capture.md`.
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
