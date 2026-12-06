@@ -1,6 +1,6 @@
 # Step 34: shorter heads for the step decision (seed-independent timing)
 
-Status: **built (items 2 and 3); step 33 going on top** (6 December 2026). Glen: "Do the pinned
+Status: **done: runs on Glen's board at 22x** (6 December 2026). Glen: "Do the pinned
 placement step first", then, after pinning was measured and did not do
 it, "Restructure". Branch `step34-decide`, from `step32-sdram-req`; step
 33 (the 7 MHz delay sweep) then goes on top.
@@ -149,4 +149,17 @@ ratio is at or below step 32's 1.623x; then step 33 on top keeps it
 - **Build 2 (seeds 1-8): 8 of 8 PASS** (step 32: 6 of 8). 22x ratios
   1.638x (seed 7, +1.13 ns at 12x), 1.652x, 1.660x, 1.677x, 1.679x,
   1.757-1.771x; step 32 on seeds 1-8: best 1.671x.
+
+
+- Step 33 on top (`step33b-7m-delay`): 32 of 32 seeds, seed 31 1.613x;
+  crashed at 22x on hardware, traced to step 33's DELAYF (see that plan).
+- **Glen, hardware, 6 December 2026: D1 (`bitstreams/step34_decide/`,
+  seed 7, 1.638x) runs at 22x**: benchmarks, the Frontier CPU timedemo 5
+  times; `speed` at 22x $0716 / $0101 (falling, one automatic swap on the
+  switch, no slip), as step 32. D2 (step 33b without the DELAYF, 1.680x)
+  runs the same. Step 33b's 12x / 16x / 20x benchmarks (the same CPU):
+  SysInfo 11942 / 15742 / 19936, caches off 5898 / 6665 / 8211; AIBB
+  19.08 / 23.92 / 29.83, off 8.69 / 11.07 / 14.08; xSysInfo 21373 /
+  28379 / 35308; Frontier CPU 37.3 / 49.3 / 61.9 fps; SD 2.0 / 2.2 / 2.7
+  MB/s.
 

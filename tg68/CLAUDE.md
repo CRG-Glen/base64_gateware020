@@ -246,8 +246,13 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
   SysInfo +2.4%; since v2.1 SysInfo +3.7%, Frontier CPU +8.7%.
 - **Step 32 runs on Glen's board** (branch `step32-sdram-req`, on 31):
   SDRAM requests a clock sooner, caches off +8-9%; 1.62x at 22x. The 7 MHz
-  capture slipped at 22x on steps 27 and 32 (red LED): next candidate,
-  `plans/later-7m-capture.md`.
+  capture slipped at 22x on steps 27 and 32 (red LED).
+- **Step 34 runs on Glen's board** (branch `step34-decide`, on 32): the
+  fetch hits' register terms folded a clock early (`ef_ok`, `fp_ok`); the
+  same CPU, more margin (8 of 8 seeds, 1.638x at 22x). Step 33 (DELAYF
+  input delay on the 7M pin) **failed**: Trellis cannot drive DELAYF's
+  MOVE / DIRECTION, and the build with it crashed at 22x. Do not use
+  DELAYF. The patched nextpnr is not reproducible run to run.
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).

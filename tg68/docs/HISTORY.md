@@ -476,6 +476,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 30 (pair writes in 4 clocks, seed 1) at 12x / 22x | 11672 / 21435 (Frontier CPU 36.2 / 65.7, xSysInfo 20711 / 37701) | 17.88 / 31.27 |
 | step 31 (early fetch, build 2 seed 8) at 12x / 22x | 11947 / 21943 (Frontier CPU 36.8 / 66.7, xSysInfo 21233 / 38713) | 17.94 / 31.38 |
 | step 32 (SDRAM requests a clock sooner, seed 21) at 12x / 22x | 11946 / 21944, off 5310 / 8766 (Frontier CPU 37.3 / 67.7) | 19.08 / 32.77, off 8.69 / 15.15 |
+| step 34 (shorter step-decision heads, seed 7) | as step 32 (the same clocks in every sim); runs at 22x, Frontier CPU 5 times. Step 33b's build (the same CPU) at 12x / 16x / 20x: 11942 / 15742 / 19936, off 5898 / 6665 / 8211 (Frontier CPU 37.3 / 49.3 / 61.9) | 19.08 / 23.92 / 29.83, off 8.69 / 11.07 / 14.08 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -541,6 +542,27 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **Shorter heads for the step decision (step 34, branch step34-decide):**
+  step 33's slow top-level logic cost the build its 22x margin (19 of 32
+  seeds, 1.698x, against step 32's 30 of 32, 1.623x): synthesis
+  re-optimises the flattened design, and the adapter's deepest 1T paths
+  (cache-on bit / early-fetch terms -> the fetch hits -> DECIDE's
+  next-state mux -> dp_fast, bus_berr, k_din, core_fc; 8-12 cells) had
+  nothing to spare. Pinning the cache RAMs and 614 adapter registers at a
+  good seed's sites did not fix it (6 of 8, 1.710x): the paths are deep,
+  not just long. Fix: the fetch hits' register terms are folded a clock
+  earlier, on the T3 edge: `ef_ok` (k_din_esel, ef_am, ic_on) and `fp_ok`
+  (fp_v, ic_on, not a jump; written wherever fp_v is). ic_on a clock
+  early can only say "off" at the end of a flush sweep (as cc_on_k, step
+  14). A registered tag compare behind the cache RAM was tried first and
+  missed 1T by 3 ns (the RAM's output is slow): the compares stay. Sims
+  identical to step 32, clock for clock; sim checks compare the folded
+  hits with the old expressions every DECIDE. check_timing: ef_am and
+  ef_ok are 2T kernel endpoints (class R; ef_am had been left at 3T, 5-6
+  ns of slack at 2T, no fake pass). 8 of 8 seeds, 1.638x; with step 33
+  on top 32 of 32, 1.613x. Runs at 22x on hardware. Also found: this
+  patched nextpnr is not reproducible run to run (one seed 1.688x, then
+  1.638x), so scores belong to the run that made the bitstream.
 - **SDRAM requests a clock sooner (step 32, branch step32-sdram-req):**
   the direct port's request (`dp_req`) was a copy of the decision
   (`dp_req_i`) a clock later; now it is the decision itself whenever

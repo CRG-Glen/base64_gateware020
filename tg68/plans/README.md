@@ -13,6 +13,14 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **6 December 2026 (later):** step 34 (shorter step-decision heads,
+  `step34-decide`, on 32) runs on Glen's board at 22x: the same CPU as
+  step 32, more margin (8 of 8 seeds, 1.638x). Step 33 (a DELAYF input
+  delay swept on the 7M pin, `step33-7m-delay`, rebuilt on 34 as
+  `step33b-7m-delay`) **failed**: the delay never moved on hardware
+  (Trellis has no bit for DELAYF's MOVE / DIRECTION) and the build with
+  it crashed at 22x; the same build without it (D2) runs. Next: a 7 MHz
+  capture without DELAYF (`step33-7m-delay.md`, conclusion).
 - **6 December 2026:** step 32 (SDRAM requests a clock sooner,
   `step32-sdram-req`, on 31) runs on Glen's board: caches off SysInfo
   +8-9%, AIBB +4-12%, fast RAM +7.5%; seed 21, 1.623x at 22x. The 7 MHz
