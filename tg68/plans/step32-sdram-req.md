@@ -68,3 +68,17 @@ off (WHDLoad games, EON).
 - **Seeds 9-32: 24 of 24 PASS** (30 of 32 in all). Best: **seed 21,
   +1.23 ns, 1.180x / 1.475x / 1.623x** (16x / 20x / 22x); then 13 1.635x,
   14 1.637x, 27 1.640x. Test bitstream: seed 21, `bitstreams/step32_sdram_req/`.
+- **Glen, hardware (seed 21, step32_sdram_req), 12x and 22x, 6 December
+  2026.** Against step 31: caches on, AIBB MemTest 19.08 / 32.77 MB/s
+  (+6.4 / +4.4%), xSysInfo fast RAM 25.61 / 43.39 MB/s (+7.7 / +7.5%),
+  xSysInfo 21404 / 38933 (+0.8 / +0.6%), Frontier CPU 37.3 / 67.7 fps
+  (+1.4 / +1.5%), Frontier 29.5 / 37.2, SysInfo 11946 / 21944 (same).
+  **Caches off: SysInfo 5310 / 8766 (+9.1 / +8.0%)**, AIBB 8.69 / 15.15
+  (+6.8 / +11.7%), xSysInfo 9561 / 17588 (+0.9 / +2.5%), fast RAM 23.10
+  / 38.78 MB/s (+8.5 / +7.6%). SD 2.0 / 3.0.
+- **At 22x the LED went pink/white again** (the 7 MHz aligner slipped):
+  `speed` $F716, both samples moved, one automatic swap: the same as step
+  27's seed 11. Steps 30 and 31 (seeds 1 and build 2 seed 8) stayed
+  clean. This step does not touch the 7 MHz capture; it looks build-
+  dependent (where the clock network puts the sample). Next:
+  `later-7m-capture.md` (proposed to Glen).
