@@ -1,6 +1,6 @@
 # Step 35: four 7 MHz sample points (a quarter-phase clock)
 
-Status: **planned** (6 December 2026). Glen: "Four sample points" (after
+Status: **35a built, test bitstream with Glen** (6 December 2026). Glen: "Four sample points" (after
 step 33's DELAYF failed on hardware). Branch `step35-quarter`, from
 `step34-decide` (which runs at 22x on Glen's board).
 
@@ -93,3 +93,20 @@ show four distinct points.
 ## Log
 
 (the builder writes here)
+- 35a as planned (commits 75f72e2, 95f89c3). clkq on its own global
+  (nextpnr: clk global 8, clkq global 9; DCCA 2 of 56).
+- Sims against step 32/34: bus, top, fastmem, isa, every bench
+  **identical**. CAL_TEST / CAL_DRIFT PASS; in CAL_DRIFT at 16x-22x the
+  rising sample moves after the drift while the quarter samples stay
+  clean. tb: clkq a quarter period after clk at 16x / 20x / 22x and with
+  it at 12x (646,068 edges checked), the quarter samplers change only on
+  clkq edges, and at 12x repeat rise / fall. Mutant: the 16x quarter
+  clock taken from 20x's (c14q): caught (1.762 ns, want 2.202).
+- speed 1.8: the quarter flags, the four points' edge positions, +$F00C.
+- **Build: 26 of 32 PASS, best 22x 1.676x** (seed 32; 10 1.677x, 16
+  1.684x); step 34 alone 8 of 8 / 1.638x, 33b on 34 32 of 32 / 1.613x.
+  The failing paths are step 34's remaining heads (CCMP's tag compare
+  `cc_want_k` -> 9 cells -> `k_clkena_lw2_n` / `q`; the early-fetch tag
+  compare -> `dp_fast`): synthesis churn again, not the new logic. Stop
+  condition (> 0.03x): reported to Glen. Seed 32 packaged for the data
+  (`bitstreams/step35a_quarter/`), 22x flagged as marginal.
