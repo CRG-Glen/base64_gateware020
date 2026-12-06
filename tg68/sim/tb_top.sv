@@ -196,7 +196,7 @@ module tb;
     integer ks_cyc = 0, ks_chg = -10, ks_bad = 0; reg ks_la = 0, ks_ds = 0, ks_hs = 0, ks_dd = 0;
     reg [31:1] ks_fac = 0; reg ks_ps = 0; reg [15:0] ks_fp = 0; integer ks_fchg = -10; reg fpp = 0; integer fp_chk = 0;   // step 15: fetch predictor
     reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, law_q = 0, s2_q = 0, sgo_q = 0, am_q = 0;
-    reg [15:0] ks_ef = 0; reg ks_es = 0, efp = 0, efm_q = 0, s1_q = 0; reg [31:1] efp_a = 0, efa_q = 0; integer ks_echg = -10, ef_chk = 0;   // step 31
+    reg [15:0] ks_ef = 0; reg ks_es = 0, efp = 0, efm_q = 0, efk_q = 0, s1_q = 0; reg [31:1] efp_a = 0, efa_q = 0; integer ks_echg = -10, ef_chk = 0;   // step 31
     reg [31:1] dpp_a = 0;   // step 27
     integer rd_pairs = 0;                // pair reads from the SDRAM (step 9)
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
@@ -262,11 +262,13 @@ module tb;
         end
         // ef_a / ef_t (1T from the kernel's register) load only on the fp_s1
         // edge; ef_am (2T, class R) only on the fp_s2 edge
-        if ((dut.cpu.ef_a !== efa_q && !s1_q) || (dut.cpu.ef_am !== efm_q && !s2_q)) begin
-            $display("FAIL ef_a / ef_am moved on another edge");
+        // (step 34: ef_ok too, the fold of ef_hit0's terms, class R)
+        if ((dut.cpu.ef_a !== efa_q && !s1_q) || (dut.cpu.ef_am !== efm_q && !s2_q)
+            || (dut.cpu.ef_ok !== efk_q && !s2_q)) begin
+            $display("FAIL ef_a / ef_am / ef_ok moved on another edge");
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
-        efa_q = dut.cpu.ef_a; efm_q = dut.cpu.ef_am; s1_q = dut.cpu.fp_s1;
+        efa_q = dut.cpu.ef_a; efm_q = dut.cpu.ef_am; efk_q = dut.cpu.ef_ok; s1_q = dut.cpu.fp_s1;
         // step 27: a predicted data read steps the kernel on the next clock,
         // its words (and a pair's long_ack) at least 2 clocks old, both
         // words equal to what the CPU last wrote there
@@ -1025,6 +1027,8 @@ module tb;
         if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
+        if (dut.cpu.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.cpu.ef_ok_bad); errors = errors + 1; end
+        $display("step 34: early-fetch hits refused by the early cache-on sample: %0d", dut.cpu.ef_ok_late);
         if (dut.cpu.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.cpu.iw_ra_bad); errors = errors + 1; end
         if (dut.cpu.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.cpu.iw_skip_bad); errors = errors + 1; end
         $display("instruction-cache drops skipped (entry held another address) %0d; forced by a cache write in between %0d", dut.cpu.iw_skips, dut.cpu.iw_forced);
@@ -1274,6 +1278,8 @@ module tb;
         if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
+        if (dut.cpu.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.cpu.ef_ok_bad); errors = errors + 1; end
+        $display("step 34: early-fetch hits refused by the early cache-on sample: %0d", dut.cpu.ef_ok_late);
         if (dut.cpu.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.cpu.iw_ra_bad); errors = errors + 1; end
         if (dut.cpu.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.cpu.iw_skip_bad); errors = errors + 1; end
         $display("instruction-cache drops skipped (entry held another address) %0d; forced by a cache write in between %0d", dut.cpu.iw_skips, dut.cpu.iw_forced);

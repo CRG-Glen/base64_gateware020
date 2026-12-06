@@ -217,7 +217,14 @@ CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag'
                   # k_long_ack_p as a start is adapter -> kernel ('M', KIN).
                   # step 30: k_long_ack_w, a posted pair write's ack, loaded on
                   # that edge in the same way (the same tb assertion)
-                  r'|k_long_ack_p|k_long_ack_w|dp_am|dp_sgo)(\.|_|\[|$)')
+                  # step 34: ef_am (step 31's early-fetch address match) is
+                  # loaded on that same fp_s2 edge from the kernel's address,
+                  # so it is the same 2-clock case; it had been left out (the
+                  # path then had 5-6 ns of slack at 2T, so no build passed on
+                  # the 3T budget it got). ef_ok, step 34's fold of ef_hit0's
+                  # register terms, loads on that edge too (tb_top asserts
+                  # ef_am and ef_ok change on no other edge).
+                  r'|k_long_ack_p|k_long_ack_w|dp_am|dp_sgo|ef_am|ef_ok)(\.|_|\[|$)')
 # k_din_dw / k_din_dsel (step 11) are loaded at the SDRAM controller's ack
 # from its read data, in the clock the data arrives: single-cycle endpoints,
 # not read-data latches (whose 2T budget is for slaves that hold their data
