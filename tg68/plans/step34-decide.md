@@ -1,6 +1,6 @@
 # Step 34: shorter heads for the step decision (seed-independent timing)
 
-Status: **planned, building** (6 December 2026). Glen: "Do the pinned
+Status: **built (items 2 and 3); step 33 going on top** (6 December 2026). Glen: "Do the pinned
 placement step first", then, after pinning was measured and did not do
 it, "Restructure". Branch `step34-decide`, from `step32-sdram-req`; step
 33 (the 7 MHz delay sweep) then goes on top.
@@ -121,3 +121,32 @@ ratio is at or below step 32's 1.623x; then step 33 on top keeps it
   their depth. Stopped and reported to Glen with the structural option
   (rule 3): take `ic_on` (and the early-fetch / `dp_req_i` terms) out of
   DECIDE's head by folding them into registers a clock earlier.
+- **Build 1 (items 1 and 2 as planned): stopped after seed 1, -3.01 ns.**
+  Item 1's registered compare puts the RAM's tag output, the kind mux and
+  a 14-bit compare in one clock: RAM -> 5 cells -> `cc_ho_r` 14.63 ns. The
+  cache RAM's output is slow (RAM -> 1 LUT -> `fp_tq` is already 11.1 ns
+  on that seed), which is why the design registers it straight away.
+  Item 2's tag compare on the T3 edge is the same case. Item 1 reverted;
+  item 2 keeps the tag compare in DECIDE (register to register).
+- **As built** (commit 7d5af0f): `ef_ok` = `k_din_esel`, `ef_am`, `ic_on`
+  on the T3 edge; `ef_hit0` = `ef_ok`, `ef_tq == ef_t`, `!ef_kill`, the
+  kernel terms. `fp_ok` = `fp_v`, `ic_on` and not a jump, written wherever
+  `fp_v` is (T3 set, cache-write clear, DECIDE reload clear, reset);
+  `fp_hit0` = `fp_ok` and the kernel terms. check_timing: `ef_am` and
+  `ef_ok` in class R (2T from the kernel). tb: `ef_ok` changes only on the
+  T3 edge; `ef_ok_bad` / `fp_ok_bad` compare the folded hits with the old
+  expressions in every DECIDE.
+- Sims against step 32 (same commands, each log's clock / step / pass
+  lines): bus, top, fastmem, isa, bench c, copy, read, scatter, readoff,
+  chip, wrfast, wrmix, op, sd all **identical**. Hits refused by the early
+  cache-on sample: 0 in every run.
+- Mutants (top, fastmem): `fp_ok` not cleared on a cache write: caught
+  (fastmem: stale code at 08007036); `fp_ok` without `ic_on`: caught
+  (fp_ok_bad 2); `fp_ok` without "not a jump", `ef_ok` without `ef_am`:
+  not caught, as expected: both only matter if the early-fetch address
+  differs from the fetch's, which step 31 never saw (9,254 of 9,254);
+  kept as defences, as step 27's kill term.
+- **Build 2 (seeds 1-8): 8 of 8 PASS** (step 32: 6 of 8). 22x ratios
+  1.638x (seed 7, +1.13 ns at 12x), 1.652x, 1.660x, 1.677x, 1.679x,
+  1.757-1.771x; step 32 on seeds 1-8: best 1.671x.
+
