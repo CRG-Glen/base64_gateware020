@@ -1,0 +1,95 @@
+# Step 35: four 7 MHz sample points (a quarter-phase clock)
+
+Status: **planned** (6 December 2026). Glen: "Four sample points" (after
+step 33's DELAYF failed on hardware). Branch `step35-quarter`, from
+`step34-decide` (which runs at 22x on Glen's board).
+
+## Goal
+
+At 16x, 20x and 22x the 7 MHz capture can choose among four sample
+points a quarter period apart instead of two half a period apart, so a
+build whose two samples both sit near the 7 MHz transition (the 22x slips
+on steps 27 and 32) always has a clean point. At 12x (no PLL) the two
+samples stay as they are.
+
+## Background
+
+- Today: `s_7m_fall` (negedge `clk`) and `s_7m_rise` (posedge `clk`),
+  each through a 2-flop synchroniser (`s_7m`, `s_7m_r`), edge detects
+  `edge_7m_f` / `edge_7m_r`; the calibration (`jit_f` / `jit_r`, `smp_r`)
+  picks one, `swap_req` swaps on drift. Where the samples sit against the
+  7M edge depends on the PLL phase and the clock mux / network: it
+  differs per build and per speed, and drifts with temperature.
+- Step 33's DELAYF was the other way to move the point: Trellis cannot
+  drive its MOVE / DIRECTION, and the build with it crashed at 22x.
+- Clocks (clkgen.v): PLL A (VCO 567.5 MHz) CLKOP /4 = 20x (`c14`), CLKOS
+  /5 = 16x (`c16`); PLL B (VCO 624.3 MHz) CLKOP /4 = 22x (`c22`); 12x is
+  the pin. A fabric glitch-free mux and a DCCA make `clk`. Free: PLL A
+  CLKOS2 / CLKOS3, PLL B CLKOS / CLKOS2 / CLKOS3.
+
+## The change, in two parts
+
+### 35a: quarter-phase samples, monitor only (hardware data first)
+
+1. **clkgen**: a second clock `clkq`, the same frequency as `clk` and a
+   quarter period later: PLL A CLKOS2 /4 with CPHASE +1 VCO cycle (20x),
+   CLKOS3 /5 with CPHASE +1, FPHASE 2 (1.25 VCO cycles, 16x), PLL B CLKOS
+   /4 CPHASE +1 (22x); at 12x `c12` itself (the two extra samples then
+   duplicate the existing ones). A second glitch-free mux on the same
+   `sel`, a second DCCA. In the sims: the PLL model's outputs delayed a
+   quarter period.
+2. **top**: `s_7m_q` (posedge `clkq`) and `s_7m_qn` (negedge `clkq`) from
+   `clk_7m`, each into a 2-flop synchroniser on `clk` (an asynchronous
+   crossing, like the pin itself), edge detects, and the same movement
+   counting as `jit_f` / `jit_r` (`jit_q`, `jit_qn`, sticky `cal_jq`,
+   `cal_jqn`, `fr_q`, `fr_qn`).
+3. **report**: +$F00C bits 9 / 10 = the quarter samples moved since the
+   calibration; bits 11-15: `fr_q - fr_f` (where the quarter sample sees
+   the edge against the falling one, mod the period count) so Glen's
+   readings show the four points' spacing. `speed` 1.8 prints them.
+   The capture itself is unchanged: the aligner still uses `smp_r`.
+4. check_timing: the `clkq`-domain samplers are an asynchronous start
+   (no budget; class reason in a comment); tb asserts they only feed the
+   synchronisers.
+5. Hardware (Glen): `speed` at each speed after a long run: which of the
+   four points moved, and the spacing. Expected: at 16x-22x the quarter
+   samples sit between the two existing ones.
+
+### 35b: the calibration chooses among four (after 35a's data)
+
+The aligner's `edge_7m` from a 4-way select (`smp_sel`), the window
+counting all four, the choice = the quietest point (ties: the one
+furthest from a moving one), `swap_req` moving to the next quiet point;
+RISE / FALL forcing kept. Designed from 35a's hardware readings.
+
+## Tests (35a)
+
+- bus, top, fastmem, every bench: identical clock counts (monitor only).
+- CAL_TEST / CAL_DRIFT: the existing expectations unchanged; new: the
+  quarter samples' movement flags and spacing as the tb's clock model
+  says (the tb knows where each point sits against its 7M model).
+- Mutants: the quarter clock's phase not shifted (spacing reads 0), a
+  synchroniser stage removed (the tb assertion fires).
+
+## Numbers that must not move
+
+Every bench's clock and step counts (step 34's = step 32's).
+
+## Acceptance (35a)
+
+Sims pass; timing passes at 12x with the 22x ratio near step 34's
+(1.64x); `clkq` placed on a global; Glen's readings at 16x / 20x / 22x
+show four distinct points.
+
+## Fallbacks and stop conditions
+
+- If nextpnr cannot route a second muxed clock onto a global, or the
+  build's 22x margin drops by more than ~0.03x: stop and report.
+- If the hardware shows the quarter samples equal to the existing ones
+  (no spacing): the PLL phase parameters do not do what the plan says;
+  report with the readings.
+- 12x keeps two points; if 12x ever slips, that is a separate step.
+
+## Log
+
+(the builder writes here)
