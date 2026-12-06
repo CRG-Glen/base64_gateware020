@@ -778,21 +778,10 @@ module tg68_bus #(
     // change >= SETTLE clocks before a DECIDE, so it is the same value,
     // except at the end of a flush sweep, where it can only say "off" (one
     // lookup misses; never a false hit). Sim-only check: cc_bad.
-    // Step 34: the compare itself is registered on the edge into CCMP
-    // (cc_he_r / cc_ho_r, loaded every clock from the RAMs' tag outputs and
-    // the kernel's address: the same two values ic_qt_e/o and cc_want_k
-    // load), so CCMP's whole decision starts from flip-flops. It was a
-    // 14-bit compare and a mux at the head of every CCMP path (cc_want_k
-    // -> 7-8 cells -> dp_spec / pw_upd / q / bus_berr / cnt, the paths that
-    // set the 22x ratio on many seeds). ic_qt_e/o and cc_want_k remain for
-    // the sim check (cc_bad below); yosys drops them.
     reg [TAGW-1:0] cc_want_k = {TAGW{1'b0}};
     reg            cc_on_k = 1'b0, cc_sel_k = 1'b0;
-    wire [TAGW-1:0] cc_want_n = {1'b1, (k_addr[31:24] == 8'h08), (k_addr[31:24] == 8'h00),
-                                 k_addr[23:IC_AW+1]};
-    reg  cc_he_r = 1'b0, cc_ho_r = 1'b0;
-    wire cc_hit_e = cc_he_r;
-    wire cc_hit_o = cc_ho_r;
+    wire cc_hit_e = (ic_qt_e == cc_want_k);
+    wire cc_hit_o = (ic_qt_o == cc_want_k);
     wire cc_on    = cc_on_k;
     wire cc_hit   = cc_on && (cc_sel_k ? cc_hit_o : cc_hit_e);
     // ...and a pair hit (k_long_ack is only set for aligned pairs) needs both
@@ -842,6 +831,7 @@ module tg68_bus #(
     reg  [TAGW-1:0] fp_tq;
     reg         fp_s1 = 1'b0, fp_s2 = 1'b0;   // k_step, one and two clocks on
     reg         fp_v = 1'b0, fp_kill = 1'b0;
+    reg         fp_ok = 1'b0;   // step 34: fp_v && ic_on && !k_din_esel, see fp_hit0
     wire        fp_bad  = ic_we && (ic_wa == fp_a[IC_AW:1]);
     (* keep *) reg [31:1] fp_ac = 31'h7FFFFFFF;
     // fp_hit0: the fetch is the predicted one. A new cycle of any kind
@@ -879,15 +869,17 @@ module tg68_bus #(
     reg  [31:1]     ef_a = 31'd0;
     reg  [TAGW-1:0] ef_t = {TAGW{1'b0}}, ef_tq = {TAGW{1'b0}};
     reg             ef_am = 1'b0, ef_kill = 1'b0;
-    // Step 34: ef_hit0's register terms, folded on the T3 edge (fp_s2) from
-    // the values k_din_esel, ef_am and ef_tq load there, plus ic_on: the
-    // tag compare and the AND left the head of DECIDE's decision (ic_on_r /
-    // ef_a / ef_tq -> 7-12 cells -> dp_fast / bus_berr / k_din / core_fc
-    // were most of the paths that set the 22x ratio). ic_on a clock early
-    // is safe as for cc_on_k (step 14): every flush trigger and CACR change
-    // is >= SETTLE clocks before a DECIDE, and at the end of a flush sweep
-    // the early value can only say "off" (a miss, never a false hit).
-    // ef_kill stays live: a cache write can still set it while DECIDE waits.
+    // Step 34: ef_hit0's register terms k_din_esel and ef_am, and ic_on,
+    // folded into ef_ok on the T3 edge (fp_s2), where the first two load:
+    // ic_on_r was the head of most of the paths that set the 22x ratio
+    // (ic_on_r -> the fetch-hit terms -> k_skip -> DECIDE's next-state mux
+    // -> dp_fast / bus_berr / k_din / core_fc, 8-12 cells). ic_on a clock
+    // early is safe as for cc_on_k (step 14): every flush trigger and CACR
+    // change is >= SETTLE clocks before a DECIDE, and at the end of a flush
+    // sweep the early value can only say "off" (a miss, never a false hit).
+    // The tag compare stays here (ef_tq loads from the RAM on that edge: a
+    // compare behind the RAM in the same clock missed 1T by 3 ns), and so
+    // does ef_kill (a cache write can set it while DECIDE waits).
     // Sim-only check: ef_ok_bad.
     reg             ef_ok = 1'b0;
     wire            ef_bad1 = ic_we && (ic_wa == k_addr_e[IC_AW:1]);   // landing at T2, the read's edge
@@ -895,10 +887,13 @@ module tg68_bus #(
     // (ef_kill covers instruction-cache writes landing from T2 to T3: a
     // store just before the jump lands at T2 / T3; one landing on the
     // DECIDE edge can only be a fill, which writes the same word)
-    wire            ef_hit0 = (EFETCH != 0) && ef_ok && !ef_kill
+    wire            ef_hit0 = (EFETCH != 0) && ef_ok && (ef_tq == ef_t) && !ef_kill
                               && (k_bs == 2'b00) && !k_skip && !k_pcand;
-    wire        fp_hit0 = (FPRED != 0) && fp_v && ic_on && (k_bs == 2'b00) && !k_skip
-                          && (k_addr[31:1] == fp_ac) && !k_pcand && !((EFETCH != 0) && k_din_esel);
+    // Step 34: fp_ok is fp_v with ic_on (a clock early, as ef_ok) and "not
+    // a jump" (!k_din_esel, loaded on the same edge) folded in: written
+    // wherever fp_v is, with the same values. Sim-only check: fp_ok_bad.
+    wire        fp_hit0 = (FPRED != 0) && fp_ok && (k_bs == 2'b00) && !k_skip
+                          && (k_addr[31:1] == fp_ac) && !k_pcand;
     wire        fp_hit  = fp_hit0 && BGn && BGACKn && BRn && HALTn;
 
     // ------------------------------------------------------------------
@@ -1264,8 +1259,6 @@ module tg68_bus #(
         // in the RAM -> register path.
         ic_qt_e  <= (k_bs == 2'b00) ? ic_tq_e : dc_tq_e;
         ic_qt_o  <= (k_bs == 2'b00) ? ic_tq_o : dc_tq_o;
-        cc_he_r  <= (((k_bs == 2'b00) ? ic_tq_e : dc_tq_e) == cc_want_n);   // step 34
-        cc_ho_r  <= (((k_bs == 2'b00) ? ic_tq_o : dc_tq_o) == cc_want_n);
         // Loaded on every DECIDE clock (the last one counts) and then HELD:
         // re-reading after DECIDE could hand the kernel a word that a fill
         // put there after the tag was checked.
@@ -1280,7 +1273,8 @@ module tg68_bus #(
         ic_ok_d  <= (ICACHE != 0) && (k_rom || k_z2 || k_cpuw || icache_win_k
                                       || ((CHIP_IC != 0) && (k_addr[31:21] == 11'd0)));
         // step 14: the rest of CCMP's compare inputs, from the same address
-        cc_want_k <= cc_want_n;
+        cc_want_k <= {1'b1, (k_addr[31:24] == 8'h08), (k_addr[31:24] == 8'h00),
+                      k_addr[23:IC_AW+1]};
         cc_sel_k  <= k_addr[1];
         cc_on_k   <= (ICACHE != 0) && (k_rom || k_z2 || k_cpuw || icache_win_k
                                       || ((CHIP_IC != 0) && (k_addr[31:21] == 11'd0)))
@@ -1311,6 +1305,8 @@ module tg68_bus #(
         // missed 1T on every seed). Between a step and E3 it is stale, and
         // nothing reads it: DECIDE starts at E3, on the edge this loads it.
         if (fp_s2) fp_v <= (fp_tq == tag_of(fp_a)) && !fp_kill;
+        if (fp_s2) fp_ok <= (fp_tq == tag_of(fp_a)) && !fp_kill && ic_on
+                            && !((EFETCH != 0) && (ef_a != fp_a));   // step 34
         // EARLY FETCH pipeline (step 31, see above)
         ef_rsel <= k_step;
         if (fp_s1) begin
@@ -1323,8 +1319,7 @@ module tg68_bus #(
             ef_tq    <= ef_a[1] ? ic_tq_o : ic_tq_e;
             k_din_esel   <= (EFETCH != 0) && (ef_a != fp_a);
             ef_am    <= (k_addr[31:1] == ef_a);
-            ef_ok    <= (EFETCH != 0) && (ef_a != fp_a) && (k_addr[31:1] == ef_a)
-                        && ((ef_a[1] ? ic_tq_o : ic_tq_e) == ef_t) && ic_on;   // step 34
+            ef_ok    <= (EFETCH != 0) && (ef_a != fp_a) && (k_addr[31:1] == ef_a) && ic_on;   // step 34
         end
         // DATA-READ PREDICTOR pipeline (step 27, see above)
         if (fp_s1) begin
@@ -1355,13 +1350,13 @@ module tg68_bus #(
         // (it lands on the edge the RAMs read) or later
         if (k_step)      fp_kill <= fp_bad;
         else if (fp_bad) fp_kill <= 1'b1;
-        if (fp_bad) fp_v <= 1'b0;
+        if (fp_bad) begin fp_v <= 1'b0; fp_ok <= 1'b0; end
         // the next fetch address, from every DECIDE clock of a fetch (the
         // kernel's outputs are final there); fp_v goes with it
         if (dec_r && k_bs == 2'b00 && !k_skip) begin
             fp_a  <= k_addr[31:1] + (k_pcand ? 31'd2 : 31'd1);   // step 21: + 2 after a pair
             fp_ac <= k_addr[31:1] + (k_pcand ? 31'd2 : 31'd1);
-            fp_v  <= 1'b0;
+            fp_v  <= 1'b0; fp_ok <= 1'b0;
         end
 
         // ---- bus arbitration (68000 rules, between cycles only) ------
@@ -1386,7 +1381,7 @@ module tg68_bus #(
             pw_upd   <= 1'b0; pw_upd2 <= 1'b0; iw_k2 <= 1'b0;
             dp_pair  <= 1'b0;
             dp_spec  <= 1'b0;
-            fp_v <= 1'b0; k_din_psel <= 1'b0;
+            fp_v <= 1'b0; fp_ok <= 1'b0; k_din_psel <= 1'b0;
             dp_sgo <= 1'b0; k_long_ack_p <= 1'b0; k_long_ack_w <= 1'b0;
             stalled  <= 1'b0;
             wd       <= 24'd0;
@@ -2084,7 +2079,17 @@ module tg68_bus #(
     integer cc_bad = 0;
     // step 34, sim only: ef_hit0 must be the old expression of the registers
     // it replaced, except "off" where ic_on rose since T3 (counted)
-    integer ef_ok_bad = 0, ef_ok_late = 0;
+    integer ef_ok_bad = 0, ef_ok_late = 0, fp_ok_bad = 0, fp_ok_late = 0;
+    wire    fp_hit0_old = (FPRED != 0) && fp_v && ic_on && (k_bs == 2'b00) && !k_skip
+                          && (k_addr[31:1] == fp_ac) && !k_pcand && !((EFETCH != 0) && k_din_esel);
+    always @(posedge clk)
+        if (q == Q_DECIDE && fp_hit0 != fp_hit0_old) begin
+            if (fp_hit0_old && !fp_hit0) fp_ok_late = fp_ok_late + 1;
+            else begin
+                fp_ok_bad = fp_ok_bad + 1;
+                if (fp_ok_bad <= 5) $display("%0t: tg68_bus: fp_hit0 differs from the unfolded terms", $time);
+            end
+        end
     wire    ef_hit0_old = (EFETCH != 0) && k_din_esel && ef_am && (ef_tq == ef_t) && !ef_kill
                           && ic_on && (k_bs == 2'b00) && !k_skip && !k_pcand;
     always @(posedge clk)
@@ -2097,12 +2102,8 @@ module tg68_bus #(
         end
     wire    cc_on_live = ic_ok_d && (cyc_fetch ? ic_on : dc_on);
     always @(posedge clk)
-        // step 34: and the registered compare must be the compare of the
-        // registers it replaced
         if (q == Q_CCMP && (cc_want_k != ic_want || cc_sel_k != a_r[1]
-                            || (cc_on_k && !cc_on_live)
-                            || cc_he_r != (ic_qt_e == cc_want_k)
-                            || cc_ho_r != (ic_qt_o == cc_want_k))) begin
+                            || (cc_on_k && !cc_on_live))) begin
             cc_bad = cc_bad + 1;
             if (cc_bad <= 5) $display("%0t: tg68_bus: CCMP compare inputs differ from a_r", $time);
         end

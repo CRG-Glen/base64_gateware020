@@ -340,7 +340,8 @@ module tb;
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.fp_hits, fp_chk);
         if (dut.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cc_bad); errors = errors + 1; end
         if (dut.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.ef_ok_bad); errors = errors + 1; end
-        $display("step 34: early-fetch hits refused by the early cache-on sample: %0d", dut.ef_ok_late);
+        if (dut.fp_ok_bad) begin $display("FAIL: %0d predicted-fetch hits differ from the unfolded terms (step 34)", dut.fp_ok_bad); errors = errors + 1; end
+        $display("step 34: hits refused by the early cache-on sample: early fetch %0d, predicted fetch %0d", dut.ef_ok_late, dut.fp_ok_late);
         if (dut.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.iw_ra_bad); errors = errors + 1; end
         if (dut.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.iw_skip_bad); errors = errors + 1; end
         $display("instruction-cache drops skipped (entry held another address) %0d; forced by a cache write in between %0d", dut.iw_skips, dut.iw_forced);
