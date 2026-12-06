@@ -18,7 +18,8 @@ when to stop and report. Results go in the plan's own log section.
   +8-9%, AIBB +4-12%, fast RAM +7.5%; seed 21, 1.623x at 22x. The 7 MHz
   capture slipped at 22x again (as step 27's build; 30 and 31 clean):
   `later-7m-capture.md` proposed next. Since v2.1: SysInfo +3.6%,
-  Frontier CPU +10%, AIBB +14%, caches-off SysInfo +2-4%.
+  Frontier CPU +10%, AIBB +14%; caches-off SysInfo +17.7% / +8.1%
+  (12x / 22x, against Glen's v2.1 caches-off rerun, 4512 / 8106).
 - **4 December 2026:** step 31 (early fetch, `step31-early-fetch`, on
   30) runs on Glen's board: SysInfo +2.4%, xSysInfo +2.6%, Frontier CPU
   +1.6%; stable at 22x at 1.674x. Since v2.1 (steps 26b-31): SysInfo
