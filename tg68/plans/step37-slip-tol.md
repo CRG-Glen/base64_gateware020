@@ -1,6 +1,6 @@
 # Step 37: the 7 MHz aligner trusts its clock more (slip tolerance)
 
-Status: **planned** (7 December 2026). Glen: "plan the slip tolerance
+Status: **built, seeds running** (7 December 2026). Glen: "plan the slip tolerance
 change". Branch `step37-slip-tol`: step 36 (`step36-late-select`) with
 step 35a's quarter samples and move counts merged in, so the hardware
 test shows the result.
@@ -83,3 +83,22 @@ Glen: long 22x Frontier runs, no slip, no swap, `slip_max` small.
 ## Log
 
 (the builder writes here)
+- Glen's 22x counts (step35a_on_36, 6.7 min of Frontier CPU): falling
+  (in use) 60, rising 65,535+, quarter 31,186, inverted quarter 2,794;
+  rates the same in the first 46 ms: noise, no drift. Glen: the Amiga's
+  clocks are noisy; a Schmitt buffer adds ~2-4 ns (harmless: the
+  calibration places the sample). The FPGA's own input already has
+  hysteresis: nextpnr sets PIOx.HYSTERESIS ON for every input by default
+  (C7 = MIB_R0C27 PIOA: ON).
+- As planned (commit 87e3abf): SLIP_TOL 15 (`SLIP_TOL_DEFAULT`), 4-bit
+  slip_cnt; swap after 4 moves within 4096 7M edges; slip_max at +$F01A;
+  speed 2.0. SLIP_TEST (top): bursts 1, 3, 8, 15 -> no slip, longest 15;
+  permanent shift -> one re-lock. Mutant SLIP_TOL 3: slips in the bursts
+  (caught). The swap window has no test of its own (CAL_DRIFT still
+  swaps once).
+- Regression: benches, bus, top, isa identical to step 34; fastmem as
+  step 35a + three more status reads; CAL_TEST / CAL_DRIFT (PERF 1 and 0)
+  pass. CAL_DRIFT reads +$F01A = 5: the drift test's real disagreeing
+  run before its swap (would have slipped at the old 4).
+- Build seeds 1-8: 5 of 8, best 1.674x (seed 1, +0.90 ns); 1.693x (2).
+  Seeds 9-24 running.
