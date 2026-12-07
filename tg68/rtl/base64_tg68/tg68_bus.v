@@ -1029,15 +1029,29 @@ module tg68_bus #(
     // risen (dp_inc_r) goes through the copy too. tb_top asserts that an
     // early request never sees saddr_r change on its edge.
     reg dp_req_q = 1'b0, dp_bsy1 = 1'b1, dp_bsy2 = 1'b1, dp_inc_q = 1'b0, dp_inc_r = 1'b0;
+    // step 36: the early-request gate as one register (dp_bsy2 and dp_inc_r
+    // folded from their own inputs a clock earlier): it was two terms at
+    // the head of the request into sdram_ctrl's open-row / RAS logic, the
+    // near-failing paths' first head once the hit compares had moved.
+    // Sim-only check: dp_eok_bad.
+    reg dp_eok = 1'b0;
     always @(posedge clk) begin
         dp_req_q <= dp_req_i;
         dp_bsy1  <= dp_busy;
         dp_bsy2  <= dp_bsy1;
         dp_inc_q <= dp_inc;
         dp_inc_r <= dp_inc && !dp_inc_q;
+        dp_eok   <= !dp_bsy1 && !(dp_inc && !dp_inc_q);   // step 36: = !dp_bsy2 && !dp_inc_r
     end
     wire   dp_req_e = dp_req_i && !dp_req_q && !dp_bsy2 && !dp_inc_r;   // (sim: an early request)
-    assign dp_req = (REQ0 != 0) ? (dp_req_i && ((!dp_bsy2 && !dp_inc_r) || dp_req_q)) : dp_req_q;
+    assign dp_req = (REQ0 != 0) ? (dp_req_i && (dp_eok || dp_req_q)) : dp_req_q;
+`ifndef YOSYS
+    integer dp_eok_bad = 0;
+    always @(posedge clk) if (dp_eok != (!dp_bsy2 && !dp_inc_r)) begin
+        dp_eok_bad = dp_eok_bad + 1;
+        if (dp_eok_bad <= 3) $display("%0t: tg68_bus: dp_eok differs from !dp_bsy2 && !dp_inc_r", $time);
+    end
+`endif
 
     // SDRAM READ CAPTURE (step 26d). k_din_dw, dp_q and pf_d load only from
     // dp_rdata (the SDRAM pins through fastmem_zii's multiplexer), so each

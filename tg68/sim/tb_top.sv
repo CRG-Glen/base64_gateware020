@@ -1027,6 +1027,7 @@ module tb;
         if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
+        if (dut.cpu.dp_eok_bad) begin $display("FAIL: %0d clocks dp_eok differed from its two terms (step 36)", dut.cpu.dp_eok_bad); errors = errors + 1; end
         if (dut.cpu.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.cpu.ef_ok_bad); errors = errors + 1; end
         if (dut.cpu.fp_ok_bad) begin $display("FAIL: %0d predicted-fetch hits differ from the unfolded terms (step 34)", dut.cpu.fp_ok_bad); errors = errors + 1; end
         $display("step 34: hits refused by the early cache-on sample: early fetch %0d, predicted fetch %0d", dut.cpu.ef_ok_late, dut.cpu.fp_ok_late);
@@ -1279,6 +1280,7 @@ module tb;
         if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
         $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
+        if (dut.cpu.dp_eok_bad) begin $display("FAIL: %0d clocks dp_eok differed from its two terms (step 36)", dut.cpu.dp_eok_bad); errors = errors + 1; end
         if (dut.cpu.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.cpu.ef_ok_bad); errors = errors + 1; end
         if (dut.cpu.fp_ok_bad) begin $display("FAIL: %0d predicted-fetch hits differ from the unfolded terms (step 34)", dut.cpu.fp_ok_bad); errors = errors + 1; end
         $display("step 34: hits refused by the early cache-on sample: early fetch %0d, predicted fetch %0d", dut.cpu.ef_ok_late, dut.cpu.fp_ok_late);

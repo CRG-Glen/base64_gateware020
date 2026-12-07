@@ -339,6 +339,7 @@ module tb;
         if (dut.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.fp_hits, fp_chk);
         if (dut.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cc_bad); errors = errors + 1; end
+        if (dut.dp_eok_bad) begin $display("FAIL: %0d clocks dp_eok differed from its two terms (step 36)", dut.dp_eok_bad); errors = errors + 1; end
         if (dut.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.ef_ok_bad); errors = errors + 1; end
         if (dut.fp_ok_bad) begin $display("FAIL: %0d predicted-fetch hits differ from the unfolded terms (step 34)", dut.fp_ok_bad); errors = errors + 1; end
         $display("step 34: hits refused by the early cache-on sample: early fetch %0d, predicted fetch %0d", dut.ef_ok_late, dut.fp_ok_late);
