@@ -148,4 +148,15 @@ show four distinct points.
   adapter paths again. `QUARTER_DEFAULT=0` added (no quarter clock; the
   counts for rise / fall still answer noise vs drift). Running: seeds
   9-24 of the full build, seeds 1-8 of the slim one.
+- Results: full build (counts + quarter clock) **9 of 24 PASS**, best
+  1.745x (seed 17), 1.748x (22); slim (`QUARTER_DEFAULT=0`, counts only)
+  **2 of 8**, best 1.780x. Neither is safe for a 22x measurement (proven
+  1.674x). Even a small counter block breaks the adapter's deepest 1T
+  paths on most seeds: the CCMP tag compare (`cc_want_k` -> ~9 cells ->
+  `k_clkena_lw2_n` / `q` / `bus_berr` / `cnt`) and the early-fetch tag
+  compare (`ef_t` -> ... -> `dp_fast`). Step 34 took the register terms
+  off the head; the two compares are what is left there.
+- Proposed to Glen: fix those first (a "late select": the decision
+  computed for hit and for miss in parallel, the compare choosing in the
+  last level), then redo the measurement on top.
 
