@@ -137,4 +137,15 @@ show four distinct points.
   at 255, from the calibration on) to tell noise from drift; then either
   a vote across the four samples / more slip tolerance (noise) or moving
   ahead of the drift (drift).
+- **Glen: "Measure the counts".** +$F010-$F018 (turbomem_zii decodes A4,
+  not in TG68_PERF builds): moves since the calibration per sample (16
+  bits, saturating: falling, rising, quarter, inverted quarter) and the 7M
+  edges since / 65536; cleared with the calibration and on a swap. speed
+  1.9 prints them. tb (PERF=0): power-on +$F010 0 clean, 6995 under
+  CAL_TEST; mutant (+$F010 = the rising count) caught. Sims as before
+  (fastmem's program does two more reads: 18 more bus cycles).
+- Build with the counts: **1 of 8 seeds** (seed 6, 1.746x): the weak
+  adapter paths again. `QUARTER_DEFAULT=0` added (no quarter clock; the
+  counts for rise / fall still answer noise vs drift). Running: seeds
+  9-24 of the full build, seeds 1-8 of the slim one.
 
