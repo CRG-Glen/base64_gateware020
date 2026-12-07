@@ -244,6 +244,10 @@ args_done:
 .ifdef TESTJIT
         move.w  #0xF70C,SPD_REG(%a2)        | rising, both moved, slipped
         move.w  #0xEB03,SPD_REG+2(%a2)      | three swaps; step 35: both quarter samples moved, rise 1 q 1 qn 1
+        move.w  #12,0x10(%a2)               | step 35: move counts 12 / 3 / 0 / 65535, 7 x 65536 edges
+        move.w  #3,0x12(%a2)
+        move.w  #65535,0x16(%a2)
+        move.w  #7,0x18(%a2)
 .else
         move.w  #0x070C,SPD_REG(%a2)
 .ifdef TEST22
@@ -451,7 +455,7 @@ report:
         lea     m_swap2(%pc),%a0
         bsr     puts
 8:      btst    #B_SWITCH,%d5               | step 35: the quarter-phase samples
-        beq.s   9f
+        beq     9f
         moveq   #0,%d4
         move.w  SPD_REG+2(%a2),%d4          | +$F00C (bits 15-9: 0 on older gateware)
         btst    #9,%d4
@@ -484,6 +488,29 @@ report:
         and.w   #3,%d0
         bsr     putdec
         lea     m_pos4(%pc),%a0
+        bsr     puts
+        lea     m_cnt1(%pc),%a0             | step 35: the move counts, +$F010-$F018
+        bsr     puts
+        moveq   #0,%d0
+        move.w  0x10(%a2),%d0              | falling
+        bsr     putdec
+        lea     m_cnt2(%pc),%a0
+        bsr     puts
+        move.w  0x12(%a2),%d0              | rising
+        bsr     putdec
+        lea     m_cnt3(%pc),%a0
+        bsr     puts
+        move.w  0x14(%a2),%d0              | quarter
+        bsr     putdec
+        lea     m_cnt4(%pc),%a0
+        bsr     puts
+        move.w  0x16(%a2),%d0              | inverted quarter
+        bsr     putdec
+        lea     m_cnt5(%pc),%a0
+        bsr     puts
+        move.w  0x18(%a2),%d0              | 7M edges / 65536
+        bsr     putdec
+        lea     m_cnt6(%pc),%a0
         bsr     puts
 9:      lea     m_reg(%pc),%a0
         bsr     puts
@@ -567,7 +594,7 @@ puthexn:
 | ---- text ------------------------------------------------------------------
 dosname:    .asciz  "dos.library"
 expname:    .asciz  "expansion.library"
-verstag:    .asciz  "$VER: speed 1.8 (6.12.2026) Base64"
+verstag:    .asciz  "$VER: speed 1.9 (7.12.2026) Base64"
 m_usage:    .asciz  "Usage: speed               show the clock in force\n       speed 12            85.1 MHz (power-on default)\n       speed 16           113.5 MHz\n       speed 20           141.9 MHz\n       speed 22           156.1 MHz (if the gateware has it)\n       speed <n> RISE|FALL  force the 7 MHz sampling edge\n       speed BRANCH ON|OFF  step 26b test builds: fast branches\nThe speed stays over a reset; a power cycle returns to 12.\nThe speed in force again: recalibrate the 7 MHz capture.\n"
 m_bron:     .asciz  "Fast branches (step 26b): ON\n"
 m_broff:    .asciz  "Fast branches (step 26b): OFF (or this gateware does not have them)\n"
@@ -606,6 +633,12 @@ m_pos2:     .asciz  ", quarter "
 m_pos3:     .asciz  ", inverted quarter "
 m_pos4:     .asciz  "\n"
 m_reg2:     .asciz  ", $"
+m_cnt1:     .asciz  "  moves since the calibration: falling "
+m_cnt2:     .asciz  ", rising "
+m_cnt3:     .asciz  ", quarter "
+m_cnt4:     .asciz  ", inverted quarter "
+m_cnt5:     .asciz  " (in "
+m_cnt6:     .asciz  " x 65536 7 MHz edges)\n"
 m_reg:      .asciz  "Register:     $"
 m_nl:       .asciz  "\n"
         .balign 4

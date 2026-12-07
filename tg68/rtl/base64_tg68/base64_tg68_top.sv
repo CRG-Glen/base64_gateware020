@@ -351,6 +351,7 @@ module base64_tg68_top #(
     wire        swap_req;            // step 14: the stream in use drifts (below)
     wire [7:0]  n_swap;              // step 14: automatic stream swaps so far
     wire [6:0]  q_rep;               // step 35: the quarter samples, +$F00C 15:9
+    wire [79:0] m7_rep;              // step 35: the move counts, +$F010-$F018
     localparam integer AUTO_N = 4;   // moves of the stream in use that trigger a swap
     wire        cal_busy, cal_clr;
     wire [1:0]  spd_smp;             // speed register: 0 auto, 1 rise, 2 fall
@@ -656,6 +657,7 @@ module base64_tg68_top #(
     assign swap_req = 1'b0;
     assign n_swap   = 8'd0;
     assign q_rep    = 7'd0;
+    assign m7_rep   = 80'd0;
 `else
     localparam integer CAL_N = CAL_EDGES;   // 65536: 9.2 ms at 7M
     // the power-up window: from half to three quarters of the hold
@@ -759,6 +761,24 @@ module base64_tg68_top #(
         dr7  <= (fr_r  >= fr_f) ? fr_r  - fr_f : fr_r  + ph_top + 5'd1 - fr_f;
     end
     assign q_rep    = {dr7[0], dqn7[1:0], dq7[1:0], cal_jqn, cal_jq};
+    // step 35: how often each sample moved since the calibration or the
+    // last swap (16 bits, saturating), and the 7M edges since then / 65536:
+    // the sticky flags cannot tell rare noise from steady drift. Counting
+    // only; nothing reads them but the status window.
+    reg  [15:0] m7_f = 16'd0, m7_r = 16'd0, m7_q = 16'd0, m7_qn = 16'd0;
+    reg  [31:0] m7_n = 32'd0;
+    always @(posedge clk) begin
+        if (cal_st || swap_go) begin
+            m7_f <= 16'd0; m7_r <= 16'd0; m7_q <= 16'd0; m7_qn <= 16'd0; m7_n <= 32'd0;
+        end else if (cal_pr) begin
+            if (edge_7m_f && fr != fr_f   && m7_f  != 16'hFFFF) m7_f  <= m7_f  + 16'd1;
+            if (edge_7m_r && fr != fr_r   && m7_r  != 16'hFFFF) m7_r  <= m7_r  + 16'd1;
+            if (edge_7m_q && fr != fr_q   && m7_q  != 16'hFFFF) m7_q  <= m7_q  + 16'd1;
+            if (edge_7m_qn && fr != fr_qn && m7_qn != 16'hFFFF) m7_qn <= m7_qn + 16'd1;
+            if (edge_7m_f && m7_n != 32'hFFFFFFFF) m7_n <= m7_n + 32'd1;
+        end
+    end
+    assign m7_rep   = {m7_n[31:16], m7_qn, m7_q, m7_r, m7_f};
     // step 14: the stream in use has moved AUTO_N times since the last
     // calibration or swap and the other has not moved at all (drift, e.g.
     // as the FPGA warms up; not forced from the speed register)
@@ -2185,6 +2205,7 @@ module base64_tg68_top #(
         .spd_smp    (spd_smp),
         .kopt_br    (kopt_br),
         .spd_stat   (spd_stat),
+        .spd_stat3  (m7_rep),                         // step 35: +$F010-$F018, the 7M move counts
         .spd_stat2  ({q_rep, pll_lock22, n_swap}),     // step 14: +$F00C (exp-22x: bit 8 = 22x PLL locked; step 35: 15:9 the quarter samples)
 `ifdef TG68_PERF
         .perf_wr    (perf_wr),            // step 18: +$F00E, +$F010-$F014

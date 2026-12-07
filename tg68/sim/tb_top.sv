@@ -1138,6 +1138,20 @@ module tb;
         check(24'h8284, 32'hACF1E135, "speed: memory traffic at 22x");   // exp-22x
         check(24'h828C, 32'h00000100, "speed: the 22x PLL locked");
         if (q_bad) begin $display("FAIL: %0d quarter-sample checks (step 35)", q_bad); errors = errors + 1; end
+        // step 35: the move counts at +$F010 (read at power-on, 12x). Only
+        // without the perf counters (PERF=0, as the real build): with them
+        // +$F010 is the perf counter window
+`ifndef TG68_PERF
+        check(24'h8314, 32'h00000000, "speed: 7M edges / 65536 since the calibration");
+`ifdef CAL_TEST
+        if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
+            $display("FAIL: +$F010 (falling moves) read %0d at 12x, want > 0 (CAL_TEST jitter)", rd32(24'h8310)); errors = errors + 1;
+        end else $display("ok   +$F010 falling moves at power-on = %0d", rd32(24'h8310));
+`elsif CAL_DRIFT
+`else
+        check(24'h8310, 32'h00000000, "speed: no 7M moves at power-on");
+`endif
+`endif
         if (n_qcal < 5) begin $display("FAIL: only %0d calibrations seen (step 35)", n_qcal); errors = errors + 1; end
         $display("step 35: clkq offsets checked %0d", q_off_n);
         if (q_off_n < 1000) begin $display("FAIL: too few clkq offsets checked"); errors = errors + 1; end
