@@ -17,9 +17,9 @@ a clock you can change while the Amiga runs.
 
 | | |
 | --- | --- |
-| CPU | TG68K.C, 68020 mode, 32-bit longword reads and writes (caches and fast RAM), barrel shifter (any shift in one step) |
+| CPU | TG68K.C, 68020 mode, 32-bit reads and writes at any even address (caches and fast RAM), taken short branches in 2 steps, barrel shifter (any shift in one step) |
 | Clock | **12x, 16x, 20x or 22x** the Amiga's 7.09 MHz (85.1, 113.5, 141.9, 156.1 MHz), switched at run time with the `speed` command; power-on 12x. No board mod |
-| Caches | 8 KB instruction (fast RAM, Kickstart and Chip RAM code) + 8 KB data (fast RAM and Kickstart), write-through; sequential instruction fetches predicted; a CPU write drops only its own cached code |
+| Caches | 8 KB instruction (fast RAM, Kickstart and Chip RAM code) + 8 KB data (fast RAM and Kickstart), write-through; sequential fetches, jump targets and data reads predicted (cache hits in 4 clocks); a CPU write drops only its own cached code |
 | Fast RAM | up to 8 MB Zorro II + 16 MB at `$08000000`, direct SDRAM path |
 | Also | 8-entry Chip RAM write buffer, SD card boot (sfsd.device), MapROM (Kickstart in SDRAM), autoconfig |
 | Not included | MMU, FPU |
@@ -74,7 +74,7 @@ the benchmarks do; its CPU timedemo shows the CPU itself.
 ## The `speed` command
 
 ```
-speed             show the clock in force and the 7 MHz capture status
+speed             show the clock in force, and whether the 7 MHz timing slipped
 speed 12          85.1 MHz, the board's own clock (power-on default)
 speed 16          113.5 MHz
 speed 20          141.9 MHz
@@ -91,15 +91,15 @@ speed 20 FALL     ... or to the falling edge (normally calibrated)
   power cycle.
 - To start at 22x (or 20x) every time, add `speed 22` near the top of
   `S:Startup-Sequence` (or to `S:User-Startup`).
-- `speed` with no argument also says which edge samples the 7 MHz clock and
-  whether anything has moved since the last calibration. "The rising-edge
-  sample has moved" at 16x or 20x is harmless: that sample is not the one
-  in use at those speeds.
+- `speed` with no argument shows the clock, the speeds the board offers
+  and whether the 7 MHz timing has slipped since the last speed change
+  ("7 MHz timing: OK"). A slip (the red LED too) means the board lost the
+  Amiga's 7 MHz phase for a moment; v2.2 rides out the noise on the
+  Amiga's 7 MHz clock that caused the occasional slip at 22x before.
 - 16x, 20x and 22x run the FPGA past its worst-case timing model (20x:
-  about 1.5x, 22x: about 1.66x). They run on the developer's A500+,
-  including hours at 20x and the Frontier CPU timedemo ten times in a row
-  at 22x, but every board is different: if one is unstable, use a lower
-  speed. 22x also runs the SDRAM close to its 166 MHz rating.
+  about 1.5x, 22x: about 1.62x). They run on the developer's A500+,
+  including hours at 20x and long Frontier CPU timedemo runs at 22x, but
+  every board is different: if one is unstable, use a lower speed. 22x also runs the SDRAM close to its 166 MHz rating.
 - The ICS570B clock chip must be strapped for x12 (stock).
 
 ## The `maprom` command
@@ -119,7 +119,7 @@ and the boot ROM sets it again.
 
 ## Status
 
-v2.1 runs on the developer's A500+ at 12x, 16x, 20x and 22x. The design
+v2.2 runs on the developer's A500+ at 12x, 16x, 20x and 22x. The design
 notes in [`tg68/README.md`](tg68/README.md) describe every step of the
 speed-up work, and [`tg68/docs/HISTORY.md`](tg68/docs/HISTORY.md) has the
 measurements. The old step-by-step branches (each with its test

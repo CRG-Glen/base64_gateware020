@@ -10,16 +10,18 @@ and the SD card. An adapter, `tg68_bus.v`, makes TG68K look like fx68k's
 ports and adds the caches and the direct SDRAM path. Changes to the fx68k
 build's own files are few and marked `TG68:`.
 
-> **v2.1** (the current release): four clock speeds in one bitstream,
-> **12x, 16x, 20x and 22x** (85.1, 113.5, 141.9 and 156.1 MHz), switched at
-> run time with `speed`; the work of steps 17 to 24 (a write drops only its
-> own instruction-cache entry, the barrel shifter, word and byte writes in
-> 4 clocks, 32-bit operands as one pair, router1, and the SDRAM data pins
-> in the timing check). On an A500+, caches on: SysInfo 11526 / 15379 /
-> 19238 / 21165 Dhrystones, AIBB MemTest 16.69 / 21.13 / 26.32 / 28.90 MB/s
-> and the Frontier CPU timedemo 33.8 / 44.8 / 56.0 / 61.4 fps at 12x / 16x /
-> 20x / 22x. How to install it and use `speed` and `maprom`: the
+> **v2.2** (the current release): v2.1's four speeds, plus the work of
+> steps 26 to 37: taken short branches in 2 CPU steps, 32-bit reads and
+> writes at any even address, data-cache hits and jump-target fetches in
+> 4 clocks, pair writes in 4 clocks, SDRAM requests a clock sooner, a
+> restructured step decision (more timing margin), and a 7 MHz aligner
+> that rides out the Amiga clock's noise (no more red-LED slips at 22x in
+> testing). `speed` reports the clock and whether the 7 MHz timing
+> slipped. How to install it and use `speed` and `maprom`: the
 > [front page](../README.md).
+>
+> v2.1: four clock speeds in one bitstream, 12x / 16x / 20x / 22x, the work
+> of steps 17 to 24.
 >
 > **SD card: every `full` bitstream from step 4 on reads the card.** The
 > step 1-3 `full` files drove the card's data-out line (MISO) low, so the
