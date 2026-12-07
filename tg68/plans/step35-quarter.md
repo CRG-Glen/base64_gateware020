@@ -1,6 +1,6 @@
 # Step 35: four 7 MHz sample points (a quarter-phase clock)
 
-Status: **35a built, test bitstream with Glen** (6 December 2026). Glen: "Four sample points" (after
+Status: **35a run on hardware; 35b on hold (the plan's premise did not hold)** (7 December 2026). Glen: "Four sample points" (after
 step 33's DELAYF failed on hardware). Branch `step35-quarter`, from
 `step34-decide` (which runs at 22x on Glen's board).
 
@@ -110,3 +110,31 @@ show four distinct points.
   compare -> `dp_fast`): synthesis churn again, not the new logic. Stop
   condition (> 0.03x): reported to Glen. Seed 32 packaged for the data
   (`bitstreams/step35a_quarter/`), 22x flagged as marginal.
+- **Glen, hardware (seed 32, step35a_quarter), 7 December 2026.**
+  +$F00C decoded (edge position vs the falling sample, clocks; 3 = -1):
+
+  | speed | +$F00A / +$F00C | moved | fall / q / rise / qn |
+  | --- | --- | --- | --- |
+  | 12x | $170C / $1900 | none | 0 / -1 / 0 / 0 |
+  | 16x | $3710 / $8900 | fall | 0 / 1 / 1 / 0 |
+  | 20x | $3714 / $6700 | fall, q, qn (rise in use clean) | 0 / 0 / 0 / -1 |
+  | 22x, switched | $0716 / $8B01 | q; one swap | 0 / 1 / 1 / 0 |
+  | 22x, Frontier CPU x5 | $7716 / $8F01 | **all four**, no slip | 0 / 1 / 1 / 0 |
+
+  The quarter clock works on hardware (at 16x and 22x the quarter
+  samples sit between fall and rise as planned; at 12x clkq's own mux /
+  DCCA puts it a clock early). It ran the Frontier CPU timedemo 5 times
+  at 22x (1.676x).
+- Reading: over a long 22x run **every one of the four points moved at
+  some time**, the one in use included, with no slip. The points are a
+  quarter period (1.6 ns) apart, so either the 7M edge wanders by more
+  than that, or rare noise on the 7M line touches every point now and
+  then. The flags are sticky (one move sets them), so they cannot tell
+  which. exp_22x_7m (PLLs from 7 MHz) also showed both samples moved at
+  22x: not the 12x clock path. A fixed choice among four (35b as
+  planned) would not stop that. Proposed to Glen: report the per-point
+  move counts (jit_f / jit_r / jit_q / jit_qn already count, saturating
+  at 255, from the calibration on) to tell noise from drift; then either
+  a vote across the four samples / more slip tolerance (noise) or moving
+  ahead of the drift (drift).
+
