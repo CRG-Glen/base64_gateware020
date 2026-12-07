@@ -79,4 +79,4 @@ top, 8 seeds each: most pass and the best 22x ratios are near step 34's
   (`dp_inc_r` / `dp_bsy2` -> dp_req -> sdram_ctrl open_row / ras_timer)
   and the early-fetch tag compare -> `cnt` (stage 2). The gate is now one
   register, `dp_eok` (commit 628ee2b; sim check dp_eok_bad every clock;
-  bus PASS, the identity suite running).
+  bus, top, fastmem, isa and every bench identical to step 34).
