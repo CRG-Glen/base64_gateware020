@@ -166,7 +166,14 @@ STATIC = re.compile(r'^(g_(fastmem|sd)\.u_\w+\.(maprom_active|maprom_load|config
 # listed separately because a cache hit loads k_din one clock after ic_qd,
 # so it must NOT get the 2T read-data-latch budget the slaves get.
 ICACHE = re.compile(r'^cpu\.(ic_|dc_|g_dcache\.|dp_q|pf_d)')
+# step 35: the two extra 7 MHz samplers are clocked by clkq, the system
+# clock a quarter period later (clkgen.v), and feed only 2-flop
+# synchronisers on clk (tb_top asserts that they change only on clkq's
+# edges and that only q7_s / q7n_s read them): an asynchronous crossing,
+# like the 7M pin itself, so their paths are not timed (class X, dropped).
+ASYNC7 = re.compile(r'^(q7_smp|q7n_smp)(_|\[|$)')
 def start_class(inst):
+    if ASYNC7.match(inst): return 'X'
     if ICACHE.match(inst): return 'I'
     if STATIC.match(inst): return 'S'
     if BUSOUT.match(inst): return 'A'
@@ -280,6 +287,7 @@ for a, succ in edges.items():
 arr = {}                                  # node -> {cls: (time, pred, startinst)}
 for node, (inst, d) in clk2q.items():
     c = start_class(inst)
+    if c == 'X': continue                 # step 35: asynchronous starts
     arr.setdefault(node, {})[c] = (clkpin_delay.get(inst, 0.0) + d, None, inst)
 order = collections.deque(n for n in nodes if indeg[n] == 0)
 seen = 0

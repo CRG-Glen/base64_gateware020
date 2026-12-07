@@ -63,6 +63,12 @@
 // autoconfig chain is cfgin -> fastmem -> turbomem -> SD -> cfgout.
 // ============================================================================
 `default_nettype none
+// TG68 step 35: the quarter-phase 7M samples on (1) or off (0: clkq = clk,
+// the two extra samples repeat the rising / falling ones; the move counts
+// stay)
+`ifndef QUARTER_DEFAULT
+`define QUARTER_DEFAULT 1
+`endif
 
 module base64_tg68_top #(
     // TG68: build options ------------------------------------------------
@@ -298,17 +304,19 @@ module base64_tg68_top #(
     wire       pll_lock14, pll_lock16, pll_lock22;   // exp-22x: lock22
     wire [1:0] clk_cur;
     wire       clk;
+    wire       clkq;                 // step 35: clk a quarter period later
     clkgen #(
 `ifdef TG68_X16
-        .ENABLE(0)
+        .ENABLE(0),
 `else
-        .ENABLE(1)
+        .ENABLE(1),
 `endif
+        .QUARTER(`QUARTER_DEFAULT)      // step 35
     ) u_clkgen (.clk_in(clk_12x),
 `ifdef TG68_PLL7M
                 .clk_7m(clk_7m),          // exp-22x --pll7m: the PLLs' input
 `endif
-                .sel(clk_sel), .clk(clk),
+                .sel(clk_sel), .clk(clk), .clkq(clkq),
                 .lock14(pll_lock14), .lock16(pll_lock16), .lock22(pll_lock22), .cur(clk_cur));
 
     // Master clocks per emulated CPU clock period, and the phi2 offset.
@@ -349,6 +357,8 @@ module base64_tg68_top #(
     reg         swap_go    = 1'b0;   // step 14: sequencer: use the other 7M stream
     wire        swap_req;            // step 14: the stream in use drifts (below)
     wire [7:0]  n_swap;              // step 14: automatic stream swaps so far
+    wire [6:0]  q_rep;               // step 35: the quarter samples, +$F00C 15:9
+    wire [79:0] m7_rep;              // step 35: the move counts, +$F010-$F018
     localparam integer AUTO_N = 4;   // moves of the stream in use that trigger a swap
     wire        cal_busy, cal_clr;
     wire [1:0]  spd_smp;             // speed register: 0 auto, 1 rise, 2 fall
@@ -505,6 +515,28 @@ module base64_tg68_top #(
     reg       s_7m_rd;
     always @(posedge clk) s_7m_rise <= clk_7m;
 
+    // TG68 step 35 (35a, monitor only): two more samples on clkq, the
+    // system clock a quarter period later (clkgen.v; at 12x clkq = clk, so
+    // they repeat the two above). With the rising / falling pair they are
+    // four points a quarter period apart at 16x-22x. Each crosses into clk
+    // through a 2-flop synchroniser (an asynchronous crossing, as the pin
+    // itself: check_timing class X), and is counted like the pair below
+    // (jit_q / jit_qn, cal_jq / cal_jqn, +$F00C). The capture still uses
+    // smp_r's stream; 35b will choose among the four.
+    reg       q7_smp = 1'b0, q7n_smp = 1'b0;
+    always @(posedge clkq) q7_smp  <= clk_7m;
+    always @(negedge clkq) q7n_smp <= clk_7m;
+    reg [1:0] q7_s = 2'b00, q7n_s = 2'b00;
+    reg       q7_d = 1'b0,  q7n_d = 1'b0;
+    always @(posedge clk) begin
+        q7_s  <= {q7_s[0],  q7_smp};
+        q7n_s <= {q7n_s[0], q7n_smp};
+        q7_d  <= q7_s[1];
+        q7n_d <= q7n_s[1];
+    end
+    wire edge_7m_q  = q7_s[1]  & ~q7_d;
+    wire edge_7m_qn = q7n_s[1] & ~q7n_d;
+
     reg s_7m_d;
     always @(posedge clk) begin
         s_dtack_n <= {s_dtack_n[0], cpu_dtack_n};
@@ -631,6 +663,8 @@ module base64_tg68_top #(
     wire   cal_jf = 1'b0, cal_jr = 1'b0;
     assign swap_req = 1'b0;
     assign n_swap   = 8'd0;
+    assign q_rep    = 7'd0;
+    assign m7_rep   = 80'd0;
 `else
     localparam integer CAL_N = CAL_EDGES;   // 65536: 9.2 ms at 7M
     // the power-up window: from half to three quarters of the hold
@@ -645,6 +679,9 @@ module base64_tg68_top #(
     reg         cal_jf = 1'b0, cal_jr = 1'b0;
     reg         cal_st = 1'b0;          // start a window (registered)
     reg  [7:0]  n_swap_r = 8'd0;        // step 14: automatic swaps since power-up
+    reg  [4:0]  fr_q   = 5'd0, fr_qn = 5'd0;     // step 35: the quarter samples
+    reg  [7:0]  jit_q  = 8'd0, jit_qn = 8'd0;
+    reg         cal_jq = 1'b0, cal_jqn = 1'b0;
     wire        cal_end = cal_sp ? (edge_7m_f && cal_n == CAL_N[16:0])
                                  : (pw_end || pwrup_done);
     always @(posedge clk) begin
@@ -665,6 +702,20 @@ module base64_tg68_top #(
                 if (cal_pr) cal_jr <= 1'b1;
             end
         end
+        if (edge_7m_q) begin                // step 35
+            fr_q <= fr;
+            if (fr != fr_q) begin
+                if (cal_pr && jit_q != 8'hFF) jit_q <= jit_q + 8'd1;
+                if (cal_pr) cal_jq <= 1'b1;
+            end
+        end
+        if (edge_7m_qn) begin
+            fr_qn <= fr;
+            if (fr != fr_qn) begin
+                if (cal_pr && jit_qn != 8'hFF) jit_qn <= jit_qn + 8'd1;
+                if (cal_pr) cal_jqn <= 1'b1;
+            end
+        end
         // step 14: the sequencer swaps streams (CPU held, aligner
         // re-acquiring) when the one in use has drifted onto a 7M edge; the
         // movement counts and flags restart for the new choice
@@ -672,6 +723,8 @@ module base64_tg68_top #(
             smp_r  <= !smp_r;
             jit_f  <= 8'd0;   jit_r  <= 8'd0;
             cal_jf <= 1'b0;   cal_jr <= 1'b0;
+            jit_q  <= 8'd0;   jit_qn <= 8'd0;
+            cal_jq <= 1'b0;   cal_jqn <= 1'b0;
             if (n_swap_r != 8'hFF) n_swap_r <= n_swap_r + 8'd1;
         end
         if (cal_st) begin
@@ -681,6 +734,8 @@ module base64_tg68_top #(
             cal_pr <= 1'b0;
             jit_f  <= 8'd0;   jit_r  <= 8'd0;
             cal_jf <= 1'b0;   cal_jr <= 1'b0;
+            jit_q  <= 8'd0;   jit_qn <= 8'd0;
+            cal_jq <= 1'b0;   cal_jqn <= 1'b0;
         end else if (cal_on) begin
             if (edge_7m_f && !cal_n[16]) cal_n <= cal_n + 17'd1;
             if (edge_7m_f && cal_n == 17'd2) cal_pr <= 1'b1;  // both streams seen once
@@ -702,6 +757,35 @@ module base64_tg68_top #(
     assign cal_busy = cal_on || cal_st;
     assign cal_clr  = cal_st;
     assign n_swap   = n_swap_r;
+    // step 35: +$F00C bit 9 / 10: the quarter / inverted-quarter sample
+    // moved since the calibration; 11-12, 13-14: where they see the 7M edge
+    // against the falling sample (clocks, mod the period count, low 2
+    // bits); 15: the rising sample likewise (low bit). Registered: slow.
+    reg  [4:0]  dq7 = 5'd0, dqn7 = 5'd0, dr7 = 5'd0;
+    always @(posedge clk) begin
+        dq7  <= (fr_q  >= fr_f) ? fr_q  - fr_f : fr_q  + ph_top + 5'd1 - fr_f;
+        dqn7 <= (fr_qn >= fr_f) ? fr_qn - fr_f : fr_qn + ph_top + 5'd1 - fr_f;
+        dr7  <= (fr_r  >= fr_f) ? fr_r  - fr_f : fr_r  + ph_top + 5'd1 - fr_f;
+    end
+    assign q_rep    = {dr7[0], dqn7[1:0], dq7[1:0], cal_jqn, cal_jq};
+    // step 35: how often each sample moved since the calibration or the
+    // last swap (16 bits, saturating), and the 7M edges since then / 65536:
+    // the sticky flags cannot tell rare noise from steady drift. Counting
+    // only; nothing reads them but the status window.
+    reg  [15:0] m7_f = 16'd0, m7_r = 16'd0, m7_q = 16'd0, m7_qn = 16'd0;
+    reg  [31:0] m7_n = 32'd0;
+    always @(posedge clk) begin
+        if (cal_st || swap_go) begin
+            m7_f <= 16'd0; m7_r <= 16'd0; m7_q <= 16'd0; m7_qn <= 16'd0; m7_n <= 32'd0;
+        end else if (cal_pr) begin
+            if (edge_7m_f && fr != fr_f   && m7_f  != 16'hFFFF) m7_f  <= m7_f  + 16'd1;
+            if (edge_7m_r && fr != fr_r   && m7_r  != 16'hFFFF) m7_r  <= m7_r  + 16'd1;
+            if (edge_7m_q && fr != fr_q   && m7_q  != 16'hFFFF) m7_q  <= m7_q  + 16'd1;
+            if (edge_7m_qn && fr != fr_qn && m7_qn != 16'hFFFF) m7_qn <= m7_qn + 16'd1;
+            if (edge_7m_f && m7_n != 32'hFFFFFFFF) m7_n <= m7_n + 32'd1;
+        end
+    end
+    assign m7_rep   = {m7_n[31:16], m7_qn, m7_q, m7_r, m7_f};
     // step 14: the stream in use has moved AUTO_N times since the last
     // calibration or swap and the other has not moved at all (drift, e.g.
     // as the FPGA warms up; not forced from the speed register)
@@ -2128,7 +2212,8 @@ module base64_tg68_top #(
         .spd_smp    (spd_smp),
         .kopt_br    (kopt_br),
         .spd_stat   (spd_stat),
-        .spd_stat2  ({7'd0, pll_lock22, n_swap}),     // step 14: +$F00C (exp-22x: bit 8 = 22x PLL locked)
+        .spd_stat3  (m7_rep),                         // step 35: +$F010-$F018, the 7M move counts
+        .spd_stat2  ({q_rep, pll_lock22, n_swap}),     // step 14: +$F00C (exp-22x: bit 8 = 22x PLL locked; step 35: 15:9 the quarter samples)
 `ifdef TG68_PERF
         .perf_wr    (perf_wr),            // step 18: +$F00E, +$F010-$F014
         .perf_cmd   (perf_cmd),

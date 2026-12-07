@@ -29,7 +29,8 @@
 // ENABLE=0 (the 16x board-mod build, TG68_X16): no PLLs, clk = clk_in.
 `default_nettype none
 module clkgen #(
-    parameter integer ENABLE = 1
+    parameter integer ENABLE = 1,
+    parameter integer QUARTER = 1   // step 35: 0 = no quarter-phase clock (clkq = clk)
 )(
     input  wire       clk_in,     // 12x from the ICS570B (pin L1)
 `ifdef TG68_PLL7M
@@ -40,6 +41,7 @@ module clkgen #(
 `endif
     input  wire [1:0] sel,        // 0 12x, 1 20x (named 14 since step 13), 2 16x, 3 22x
     output wire       clk,        // the system clock
+    output wire       clkq,       // step 35: clk a quarter period later (12x: = clk)
     output wire       lock14,     // PLL A (20x and 16x)
     output wire       lock16,     // = lock14 since exp-22x (16x is PLL A's CLKOS)
     output wire       lock22,     // PLL B (22x, exp-22x)
@@ -47,6 +49,7 @@ module clkgen #(
 );
 generate if (ENABLE == 0) begin : g_fixed
     assign clk = clk_in;
+    assign clkq = clk_in;
     assign lock14 = 1'b0;
     assign lock16 = 1'b0;
     assign lock22 = 1'b0;
@@ -54,6 +57,7 @@ generate if (ENABLE == 0) begin : g_fixed
 end else begin : g_pll
     wire c12 = clk_in;
     wire c14, c16, c22;
+    wire c14q, c16q, c22q;   // step 35: the same, a quarter period later
 `ifdef YOSYS
     // exp-22x: PLL A (VCO 567.5 MHz) makes 20x on CLKOP (/4, its feedback)
     // and 16x on CLKOS (/5); PLL B (VCO 624.3 MHz) makes 22x (85.13 x 11/6)
@@ -75,9 +79,15 @@ end else begin : g_pll
         .OUTDIVIDER_MUXC("DIVC"), .OUTDIVIDER_MUXD("DIVD"),
         .CLKI_DIV(A_IDIV), .CLKOP_ENABLE("ENABLED"), .CLKOP_DIV(4),
         .CLKOP_CPHASE(3), .CLKOP_FPHASE(0), .FEEDBK_PATH("CLKOP"), .CLKFB_DIV(A_FDIV),
-        .CLKOS_ENABLE("ENABLED"), .CLKOS_DIV(5), .CLKOS_CPHASE(4), .CLKOS_FPHASE(0)
+        .CLKOS_ENABLE("ENABLED"), .CLKOS_DIV(5), .CLKOS_CPHASE(4), .CLKOS_FPHASE(0),
+        // step 35: CLKOS2 = 20x a quarter period later (CLKOP's divider,
+        // CPHASE + 1 VCO cycle = 1/4 of 4); CLKOS3 = 16x a quarter period
+        // later (CLKOS's divider, + 1.25 VCO cycles: CPHASE + 1, FPHASE 2/8)
+        .CLKOS2_ENABLE("ENABLED"), .CLKOS2_DIV(4), .CLKOS2_CPHASE(4), .CLKOS2_FPHASE(0),
+        .CLKOS3_ENABLE("ENABLED"), .CLKOS3_DIV(5), .CLKOS3_CPHASE(5), .CLKOS3_FPHASE(2)
     ) u_pll14 (
         .RST(1'b0), .STDBY(1'b0), .CLKI(pll_in), .CLKOP(c14), .CLKOS(c16), .CLKFB(c14), .CLKINTFB(),
+        .CLKOS2(c14q), .CLKOS3(c16q),
         .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b1), .PHASESTEP(1'b1),
         .PHASELOADREG(1'b1), .PLLWAKESYNC(1'b0), .ENCLKOP(1'b0), .LOCK(lock14)
     );
@@ -93,9 +103,12 @@ end else begin : g_pll
         .DPHASE_SOURCE("DISABLED"), .OUTDIVIDER_MUXA("DIVA"), .OUTDIVIDER_MUXB("DIVB"),
         .OUTDIVIDER_MUXC("DIVC"), .OUTDIVIDER_MUXD("DIVD"),
         .CLKI_DIV(B_IDIV), .CLKOP_ENABLE("ENABLED"), .CLKOP_DIV(4),
-        .CLKOP_CPHASE(3), .CLKOP_FPHASE(0), .FEEDBK_PATH("CLKOP"), .CLKFB_DIV(B_FDIV)
+        .CLKOP_CPHASE(3), .CLKOP_FPHASE(0), .FEEDBK_PATH("CLKOP"), .CLKFB_DIV(B_FDIV),
+        // step 35: CLKOS = 22x a quarter period later (+ 1 VCO cycle of 4)
+        .CLKOS_ENABLE("ENABLED"), .CLKOS_DIV(4), .CLKOS_CPHASE(4), .CLKOS_FPHASE(0)
     ) u_pll22 (
         .RST(1'b0), .STDBY(1'b0), .CLKI(pll_in), .CLKOP(c22), .CLKFB(c22), .CLKINTFB(),
+        .CLKOS(c22q),
         .PHASESEL0(1'b0), .PHASESEL1(1'b0), .PHASEDIR(1'b1), .PHASESTEP(1'b1),
         .PHASELOADREG(1'b1), .PLLWAKESYNC(1'b0), .ENCLKOP(1'b0), .LOCK(lock22)
     );
@@ -112,6 +125,13 @@ end else begin : g_pll
     pll_model #(.N(16)) u_pll16 (.clk_in(c12), .clk_out(c16), .lock(lock16));
     pll_model #(.N(22)) u_pll22 (.clk_in(c12), .clk_out(c22), .lock(lock22));   // exp-22x
 `endif
+    // step 35: the quarter-phase outputs, a quarter of each period later
+    // (transport delays; the periods of 85.13 MHz x 20/12, 16/12, 22/12)
+    reg c14q_m = 1'b0, c16q_m = 1'b0, c22q_m = 1'b0;
+    always @(c14) c14q_m <= #(7.0478 / 4.0) c14;
+    always @(c16) c16q_m <= #(8.8098 / 4.0) c16;
+    always @(c22) c22q_m <= #(6.4071 / 4.0) c22;
+    assign c14q = c14q_m; assign c16q = c16q_m; assign c22q = c22q_m;
 `endif
     // the glitch-free switch: one enable per source, changed on that
     // source's falling edge; on only once the others are seen off
@@ -125,8 +145,24 @@ end else begin : g_pll
     always @(negedge c22) begin s22 <= (sel == 2'd3) && !e12 && !e14 && !e16; e22 <= s22; end
     wire mux = (c12 & e12) | (c14 & e14) | (c16 & e16) | (c22 & e22);
     assign cur = e22 ? 2'd3 : e16 ? 2'd2 : e14 ? 2'd1 : 2'd0;
+    // step 35: the quarter-phase clock, the same kind of switch on the same
+    // sel (12x: c12 itself). It only clocks the two extra 7M samplers.
+    reg q12 = 1'b1, f12 = 1'b1;
+    reg q14 = 1'b0, f14 = 1'b0;
+    reg q16 = 1'b0, f16 = 1'b0;
+    reg q22 = 1'b0, f22 = 1'b0;
+    always @(negedge c12)  begin q12 <= (sel == 2'd0) && !f14 && !f16 && !f22; f12 <= q12; end
+    always @(negedge c14q) begin q14 <= (sel == 2'd1) && !f12 && !f16 && !f22; f14 <= q14; end
+    always @(negedge c16q) begin q16 <= (sel == 2'd2) && !f12 && !f14 && !f22; f16 <= q16; end
+    always @(negedge c22q) begin q22 <= (sel == 2'd3) && !f12 && !f14 && !f16; f22 <= q22; end
+    wire muxq = (c12 & f12) | (c14q & f14) | (c16q & f16) | (c22q & f22);
 `ifdef YOSYS
     DCCA u_gbuf (.CLKI(mux), .CE(1'b1), .CLKO(clk));
+    if (QUARTER != 0) begin : g_q
+        DCCA u_gbufq (.CLKI(muxq), .CE(1'b1), .CLKO(clkq));   // step 35
+    end else begin : g_noq
+        assign clkq = clk;
+    end
 `elsif CAL_DRIFT
     // sim (tb_top.sv CAL_DRIFT): no delay at first, then 0.25 ns from
     // 300 us on, which moves the rising-edge 7M sample into the tb's
@@ -137,6 +173,10 @@ end else begin : g_pll
     initial begin #300000; dly = 0.25; end
     always @(mux) clk_d <= #(dly) mux;
     assign clk = clk_d;
+    reg  clkq_d = 1'b0;
+    wire muxq_s = (QUARTER != 0) ? muxq : mux;
+    always @(muxq_s) clkq_d <= #(dly) muxq_s;
+    assign clkq = clkq_d;
 `elsif CAL_TEST
     // sim (tb_top.sv CAL_TEST): an insertion delay of half a 12x period plus
     // 0.2 ns, so at 12x the falling-edge 7M sample lands inside the tb's
@@ -146,8 +186,13 @@ end else begin : g_pll
     reg clk_d = 1'b0;
     always @(mux) clk_d <= #(6.073) mux;
     assign clk = clk_d;
+    reg clkq_d = 1'b0;
+    wire muxq_s = (QUARTER != 0) ? muxq : mux;
+    always @(muxq_s) clkq_d <= #(6.073) muxq_s;
+    assign clkq = clkq_d;
 `else
     assign clk = mux;
+    assign clkq = (QUARTER != 0) ? muxq : mux;
 `endif
 end endgenerate
 endmodule

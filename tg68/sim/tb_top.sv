@@ -1138,6 +1138,24 @@ module tb;
         check(24'h81E4, 32'hACF1E135, "speed: memory traffic at 20x");
         check(24'h8284, 32'hACF1E135, "speed: memory traffic at 22x");   // exp-22x
         check(24'h828C, 32'h00000100, "speed: the 22x PLL locked");
+        if (q_bad) begin $display("FAIL: %0d quarter-sample checks (step 35)", q_bad); errors = errors + 1; end
+        // step 35: the move counts at +$F010 (read at power-on, 12x). Only
+        // without the perf counters (PERF=0, as the real build): with them
+        // +$F010 is the perf counter window
+`ifndef TG68_PERF
+        check(24'h8314, 32'h00000000, "speed: 7M edges / 65536 since the calibration");
+`ifdef CAL_TEST
+        if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
+            $display("FAIL: +$F010 (falling moves) read %0d at 12x, want > 0 (CAL_TEST jitter)", rd32(24'h8310)); errors = errors + 1;
+        end else $display("ok   +$F010 falling moves at power-on = %0d", rd32(24'h8310));
+`elsif CAL_DRIFT
+`else
+        check(24'h8310, 32'h00000000, "speed: no 7M moves at power-on");
+`endif
+`endif
+        if (n_qcal < 5) begin $display("FAIL: only %0d calibrations seen (step 35)", n_qcal); errors = errors + 1; end
+        $display("step 35: clkq offsets checked %0d", q_off_n);
+        if (q_off_n < 1000) begin $display("FAIL: too few clkq offsets checked"); errors = errors + 1; end
         check(24'h81EC, 32'hACF1E135, "speed: memory traffic at 12x");
         check(24'h81FC, 32'hACF1E135, "speed: memory traffic after a recalibration");
         // step 15: code that overwrites the instruction 0, 1 or 2 words
@@ -1291,6 +1309,48 @@ module tb;
         $finish;
 `endif
     end
+`ifndef TG68_X16
+    // step 35: the quarter samplers change only on their own clkq edge
+    // (the asynchronous class X in check_timing), and at 12x (clkq = clk)
+    // repeat the rising / falling samples; every calibration's four points
+    realtime t_qp = 0, t_qn = 0;
+    integer  q_bad = 0, n_qcal = 0;
+    always @(posedge dut.clkq) t_qp = $realtime;
+    always @(negedge dut.clkq) t_qn = $realtime;
+    always @(dut.q7_smp)  if ($realtime != t_qp && $realtime > 1000) begin q_bad = q_bad + 1; if (q_bad <= 3) $display("FAIL: q7_smp changed off a clkq rising edge"); end
+    always @(dut.q7n_smp) if ($realtime != t_qn && $realtime > 1000) begin q_bad = q_bad + 1; if (q_bad <= 3) $display("FAIL: q7n_smp changed off a clkq falling edge"); end
+    // clkq's offset from clk: a quarter period at 16x / 20x / 22x, none at
+    // 12x (checked on every clkq rising edge while the clock is settled)
+    realtime t_cp = 0;
+    integer  q_off_n = 0;
+    always @(posedge dut.clk) t_cp = $realtime;
+    always @(posedge dut.clkq) if ($realtime > 50000 && dut.sp == 0 && dut.clk_cur == dut.spd) begin : qoff
+        real per, want, got;
+        per  = (dut.spd == 2'd0) ? 11.7464 : (dut.spd == 2'd1) ? 7.0478 : (dut.spd == 2'd2) ? 8.8098 : 6.4071;
+        want = (dut.spd == 2'd0 || dut.u_clkgen.QUARTER == 0) ? 0.0 : per / 4.0;
+        got  = $realtime - t_cp;
+        if (got > per - 0.01) got = got - per;
+        q_off_n = q_off_n + 1;
+        if (got < want - 0.05 || got > want + 0.05) begin
+            q_bad = q_bad + 1;
+            if (q_bad <= 3) $display("FAIL: clkq %.3f ns after clk at speed %0d, want %.3f", got, dut.spd, want);
+        end
+    end
+    reg qcal_d = 1'b0;
+    always @(posedge dut.clk) begin
+        qcal_d <= dut.cal_on;
+        if (qcal_d && !dut.cal_on) begin
+            n_qcal = n_qcal + 1;
+            $display("7M points after calibration %0d at speed %0d: moved fall %b rise %b q %b qn %b; edge vs fall: rise %0d q %0d qn %0d (clocks); in use %s",
+                     n_qcal, dut.spd, dut.cal_jf, dut.cal_jr, dut.cal_jq, dut.cal_jqn,
+                     dut.dr7, dut.dq7, dut.dqn7, dut.smp_r ? "rise" : "fall");
+            if ((dut.spd == 2'd0 || dut.u_clkgen.QUARTER == 0) && (dut.fr_q != dut.fr_r || dut.fr_qn != dut.fr_f)) begin
+                q_bad = q_bad + 1;
+                $display("FAIL: at 12x the quarter samples differ from rise / fall (clkq should be clk)");
+            end
+        end
+    end
+`endif
     initial begin #40ms; $display("TIMEOUT"); $finish; end
 endmodule
 
