@@ -1,6 +1,6 @@
 # Step 37: the 7 MHz aligner trusts its clock more (slip tolerance)
 
-Status: **built, seeds running** (7 December 2026). Glen: "plan the slip tolerance
+Status: **test bitstream with Glen** (7 December 2026). Glen: "plan the slip tolerance
 change". Branch `step37-slip-tol`: step 36 (`step36-late-select`) with
 step 35a's quarter samples and move counts merged in, so the hardware
 test shows the result.
@@ -101,4 +101,6 @@ Glen: long 22x Frontier runs, no slip, no swap, `slip_max` small.
   pass. CAL_DRIFT reads +$F01A = 5: the drift test's real disagreeing
   run before its swap (would have slipped at the old 4).
 - Build seeds 1-8: 5 of 8, best 1.674x (seed 1, +0.90 ns); 1.693x (2).
-  Seeds 9-24 running.
+  Seeds 9-24: 15 of 16 (20 of 24 in all). **Seed 9: +1.27 ns, 1.176x /
+  1.470x / 1.616x**, pins 3.31 / 1.99; 21 1.632x. Test bitstream: seed 9,
+  `bitstreams/step37_slip_tol/`.
