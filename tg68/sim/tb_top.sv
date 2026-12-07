@@ -1174,7 +1174,14 @@ module tb;
         // +$F010 is the perf counter window
 `ifndef TG68_PERF
         check(24'h8314, 32'h00000000, "speed: 7M edges / 65536 since the calibration");
+`ifdef CAL_DRIFT
+        // (the drift onto the stream in use gives real disagreeing runs
+        // before the swap: under the re-lock length, no slip)
+        if (rd32(24'h8318) > 15) begin $display("FAIL: +$F01A read %0d in CAL_DRIFT, want < 16", rd32(24'h8318)); errors = errors + 1; end
+        else $display("ok   +$F01A longest disagreeing run in CAL_DRIFT = %0d", rd32(24'h8318));
+`else
         check(24'h8318, 32'h00000000, "speed: no disagreeing 7M run (step 37)");
+`endif
 `ifdef CAL_TEST
         if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
             $display("FAIL: +$F010 (falling moves) read %0d at 12x, want > 0 (CAL_TEST jitter)", rd32(24'h8310)); errors = errors + 1;
