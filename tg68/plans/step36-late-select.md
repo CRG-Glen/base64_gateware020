@@ -61,3 +61,22 @@ top, 8 seeds each: most pass and the best 22x ratios are near step 34's
 ## Log
 
 (the builder writes here)
+- Stage 1 as planned (commit 198f1df): the only transition into LATCH is
+  WAIT's, on the edge that writes bus_berr, so its 5 clears went;
+  dp_fast loads on every DECIDE clock. Sims against step 34: bus, top,
+  fastmem, isa, every bench (sd included) **identical**. (No bus error
+  test exists in the benches, so the bus_berr mutant could not be run;
+  the argument is the state machine's: one way into LATCH.)
+- Build, stage 1 alone (seeds 1-8): **8 of 8**, 22x 1.682x (6), 1.688x,
+  1.691x, 1.723-1.801x; step 34: 8 of 8, 1.638-1.771x (within the
+  run-to-run noise). Step 35a's counts + quarter clock on top (local merge,
+  then branch `step35a-on-36`): **7 of 8**, best **1.652x** (seed 8),
+  others 1.720-1.791x; on step 34 the same additions gave 1 of 8,
+  1.746x. The combined tree's sims pass (bus, top, fastmem, CAL_TEST at
+  PERF=0 with +$F010 6995, CAL_DRIFT). Test bitstream: seed 8,
+  `bitstreams/step35a_on_36/` on `step35a-on-36`.
+- Remaining heads on the combined build: step 32's early-request gate
+  (`dp_inc_r` / `dp_bsy2` -> dp_req -> sdram_ctrl open_row / ras_timer)
+  and the early-fetch tag compare -> `cnt` (stage 2). The gate is now one
+  register, `dp_eok` (commit 628ee2b; sim check dp_eok_bad every clock;
+  bus PASS, the identity suite running).
