@@ -63,6 +63,11 @@
 // autoconfig chain is cfgin -> fastmem -> turbomem -> SD -> cfgout.
 // ============================================================================
 `default_nettype none
+// TG68 step 37: the 7M aligner re-locks after SLIP_TOL + 1 disagreeing
+// edges in a row (3 before step 37)
+`ifndef SLIP_TOL_DEFAULT
+`define SLIP_TOL_DEFAULT 15
+`endif
 // TG68 step 35: the quarter-phase 7M samples on (1) or off (0: clkq = clk,
 // the two extra samples repeat the rising / falling ones; the move counts
 // stay)
@@ -358,7 +363,7 @@ module base64_tg68_top #(
     wire        swap_req;            // step 14: the stream in use drifts (below)
     wire [7:0]  n_swap;              // step 14: automatic stream swaps so far
     wire [6:0]  q_rep;               // step 35: the quarter samples, +$F00C 15:9
-    wire [79:0] m7_rep;              // step 35: the move counts, +$F010-$F018
+    wire [95:0] m7_rep;              // step 35: the move counts, +$F010-$F018 (step 37: +$F01A)
     localparam integer AUTO_N = 4;   // moves of the stream in use that trigger a swap
     wire        cal_busy, cal_clr;
     wire [1:0]  spd_smp;             // speed register: 0 auto, 1 rise, 2 fall
@@ -574,10 +579,18 @@ module base64_tg68_top #(
     // Here the counter free-runs and only hard-reloads after SLIP_TOL
     // consecutive disagreements, i.e. a genuine PLL slip rather than noise.
     // The CPU phase generator (section 4) is independent of it regardless.
-    localparam integer SLIP_TOL = 3;
+    // TG68 step 37: 15 (was 3): re-lock only after 16 disagreeing edges in a
+    // row (~2.3 us of 7 MHz). The clock ph runs from is phase-locked to the
+    // 7M (ICS570B, then the FPGA PLLs) and Glen's step 35a counts showed no
+    // drift at 22x, only noise on the raw 7M pin with a long tail: the
+    // sample in use 3.2 ns from the transition was hit 60 times in 6.7
+    // minutes, isolated. A genuine re-acquisition (power-up, a speed
+    // switch) does not use this: ph_locked is clear then.
+    localparam integer SLIP_TOL = `SLIP_TOL_DEFAULT;
 
     reg [4:0] ph        = 5'd0;
-    reg [1:0] slip_cnt  = 2'd0;
+    reg [3:0] slip_cnt  = 4'd0;
+    reg [3:0] slip_max  = 4'd0;     // step 37: the longest run since the calibration (+$F01A)
     reg       ph_locked = 1'b0;
     reg       ph_slip   = 1'b0;     // sticky, for LED/Reveal
 
@@ -590,17 +603,19 @@ module base64_tg68_top #(
             // re-acquired on every edge (harmless while the edge never
             // moves, but SLIP_TOL's noise immunity never worked). Same grid.
             if (ph == PHASE_OFS - 5'd1) begin
-                slip_cnt  <= 2'd0;
+                slip_cnt  <= 4'd0;
                 ph_locked <= 1'b1;
             end else begin
                 if (!ph_locked) begin
                     ph <= PHASE_OFS;                 // initial acquisition
-                end else if (slip_cnt == SLIP_TOL[1:0]) begin
+                end else if (slip_cnt == SLIP_TOL[3:0]) begin
                     ph       <= PHASE_OFS;           // real slip: re-acquire
-                    slip_cnt <= 2'd0;
+                    slip_cnt <= 4'd0;
                     ph_slip  <= 1'b1;
+                    slip_max <= 4'd15;
                 end else begin
-                    slip_cnt <= slip_cnt + 2'd1;     // noise: ignore
+                    slip_cnt <= slip_cnt + 4'd1;     // noise: ignore
+                    if (slip_cnt + 4'd1 > slip_max) slip_max <= slip_cnt + 4'd1;
                 end
             end
         end
@@ -629,10 +644,11 @@ module base64_tg68_top #(
         // phase is acquired again (ph_slip is not touched: not a slip)
         if (spd_unlock) ph_locked <= 1'b0;   // held through switch + calibration
         if (cal_clr)    ph_slip   <= 1'b0;
+        if (cal_clr)    slip_max  <= 4'd0;     // step 37
         if (!pwrup_done) begin
             ph_locked <= 1'b0;
             ph_slip   <= 1'b0;
-            slip_cnt  <= 2'd0;
+            slip_cnt  <= 4'd0;
         end
     end
 
@@ -664,7 +680,7 @@ module base64_tg68_top #(
     assign swap_req = 1'b0;
     assign n_swap   = 8'd0;
     assign q_rep    = 7'd0;
-    assign m7_rep   = 80'd0;
+    assign m7_rep   = 96'd0;
 `else
     localparam integer CAL_N = CAL_EDGES;   // 65536: 9.2 ms at 7M
     // the power-up window: from half to three quarters of the hold
@@ -785,13 +801,26 @@ module base64_tg68_top #(
             if (edge_7m_f && m7_n != 32'hFFFFFFFF) m7_n <= m7_n + 32'd1;
         end
     end
-    assign m7_rep   = {m7_n[31:16], m7_qn, m7_q, m7_r, m7_f};
+    assign m7_rep   = {12'd0, slip_max, m7_n[31:16], m7_qn, m7_q, m7_r, m7_f};   // step 37: +$F01A the longest run
     // step 14: the stream in use has moved AUTO_N times since the last
     // calibration or swap and the other has not moved at all (drift, e.g.
     // as the FPGA warms up; not forced from the speed register)
+    // step 37: AUTO_N moves of the stream in use within one window of 4096
+    // 7M edges (0.6 ms), not in all since the calibration: a stream that
+    // has drifted onto the edge moves at once, while noise (on hardware at
+    // 22x: 60 isolated hits in 6.7 minutes on the stream in use) never
+    // gathers 4 in a window.
+    reg  [11:0] sw_win = 12'd0;
+    reg  [2:0]  sw_mv  = 3'd0;
+    wire        sw_hit = smp_r ? (edge_7m_r && fr != fr_r) : (edge_7m_f && fr != fr_f);
+    always @(posedge clk) begin
+        if (edge_7m_f) sw_win <= sw_win + 12'd1;
+        if (cal_st || swap_go || (edge_7m_f && sw_win == 12'hFFF)) sw_mv <= 3'd0;
+        else if (cal_pr && sw_hit && sw_mv != 3'd7) sw_mv <= sw_mv + 3'd1;
+    end
     assign swap_req = pwrup_done && !cal_busy && cal_pr && (spd_smp == 2'd0)
-                   && (smp_r ? (jit_r >= AUTO_N[7:0] && jit_f == 8'd0)
-                             : (jit_f >= AUTO_N[7:0] && jit_r == 8'd0));
+                   && (sw_mv >= AUTO_N[2:0])
+                   && (smp_r ? (jit_f == 8'd0) : (jit_r == 8'd0));
 `endif
 
     // The two 7M half-clock ticks, and the early tick used to lead the ack.
@@ -803,7 +832,7 @@ module base64_tg68_top #(
     // failed 1T by 0.5 ns. The top tb asserts tick_rq == tick_r every clock.
     reg  tick_rq  = 1'b1;               // ph starts at 0
     always @(posedge clk)
-        tick_rq <= (ph == ph_top) && !(edge_7m && (!ph_locked || slip_cnt == SLIP_TOL[1:0]));
+        tick_rq <= (ph == ph_top) && !(edge_7m && (!ph_locked || slip_cnt == SLIP_TOL[3:0]));
     wire tick_f   = (ph == ph_half);      // "falling edge of 7M" -> S1,S3,S5,S7
     wire tick_ack = (ph == PH_ACK);    // tick_f minus ACK_LEAD master clocks
 

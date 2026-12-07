@@ -248,6 +248,7 @@ args_done:
         move.w  #3,0x12(%a2)
         move.w  #65535,0x16(%a2)
         move.w  #7,0x18(%a2)
+        move.w  #2,0x1A(%a2)                | step 37: the longest run
 .else
         move.w  #0x070C,SPD_REG(%a2)
 .ifdef TEST22
@@ -512,6 +513,12 @@ report:
         bsr     putdec
         lea     m_cnt6(%pc),%a0
         bsr     puts
+        lea     m_run1(%pc),%a0             | step 37: the longest run, +$F01A
+        bsr     puts
+        move.w  0x1A(%a2),%d0
+        bsr     putdec
+        lea     m_run2(%pc),%a0
+        bsr     puts
 9:      lea     m_reg(%pc),%a0
         bsr     puts
         move.l  %d5,%d0
@@ -594,7 +601,7 @@ puthexn:
 | ---- text ------------------------------------------------------------------
 dosname:    .asciz  "dos.library"
 expname:    .asciz  "expansion.library"
-verstag:    .asciz  "$VER: speed 1.9 (7.12.2026) Base64"
+verstag:    .asciz  "$VER: speed 2.0 (7.12.2026) Base64"
 m_usage:    .asciz  "Usage: speed               show the clock in force\n       speed 12            85.1 MHz (power-on default)\n       speed 16           113.5 MHz\n       speed 20           141.9 MHz\n       speed 22           156.1 MHz (if the gateware has it)\n       speed <n> RISE|FALL  force the 7 MHz sampling edge\n       speed BRANCH ON|OFF  step 26b test builds: fast branches\nThe speed stays over a reset; a power cycle returns to 12.\nThe speed in force again: recalibrate the 7 MHz capture.\n"
 m_bron:     .asciz  "Fast branches (step 26b): ON\n"
 m_broff:    .asciz  "Fast branches (step 26b): OFF (or this gateware does not have them)\n"
@@ -639,6 +646,8 @@ m_cnt3:     .asciz  ", quarter "
 m_cnt4:     .asciz  ", inverted quarter "
 m_cnt5:     .asciz  " (in "
 m_cnt6:     .asciz  " x 65536 7 MHz edges)\n"
+m_run1:     .asciz  "  longest run of disagreeing 7 MHz edges: "
+m_run2:     .asciz  " (the aligner re-locks at 16)\n"
 m_reg:      .asciz  "Register:     $"
 m_nl:       .asciz  "\n"
         .balign 4

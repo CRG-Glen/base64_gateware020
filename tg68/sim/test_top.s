@@ -597,6 +597,9 @@ pf2:    dbra    %d1,pf2
         moveq   #0,%d0
         move.w  0xEAF018,%d0
         move.l  %d0,0x8314          | 8314 7M edges / 65536 since the calibration: 0 in a sim
+        moveq   #0,%d0              | step 37: the aligner's longest disagreeing run
+        move.w  0xEAF01A,%d0
+        move.l  %d0,0x8318          | 8318 0 in a clean sim
         move.w  #0x5B10,0xEAF00A    | -> 16x
         bsr     spdchk
         move.l  %d3,0x81DC          | 81DC ACF1E135

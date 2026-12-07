@@ -193,7 +193,7 @@ module turbomem_zii #(
     output reg         kopt_br = `KOPT_DEFAULT,
     input  wire [15:0] spd_stat,        // what +$F00A reads
     input  wire [15:0] spd_stat2,       // TG68 step 14: what +$F00C reads
-    input  wire [79:0] spd_stat3        // TG68 step 35: +$F010-$F018, the 7M move counts
+    input  wire [95:0] spd_stat3        // TG68 step 35: +$F010-$F018, the 7M move counts (step 37: +$F01A)
 `ifdef TG68_PERF
     // TG68 step 18 (test builds only): performance counters (perf_cnt.v)
     ,
@@ -386,7 +386,9 @@ always @(posedge clk) rom_q <= rom[a[ROM_AWID:1]];
 //   +$F010..$F018 (TG68 step 35, not in TG68_PERF builds) read-only: how
 //           many times each 7M sample moved since the calibration (falling,
 //           rising, quarter, inverted quarter; 16 bits, saturating), then
-//           the 7M edges since it / 65536 (the top level's spd_stat3)
+//           the 7M edges since it / 65536 (the top level's spd_stat3);
+//           +$F01A (step 37): the longest run of disagreeing 7M edges the
+//           aligner has seen since the calibration (it re-locks at 16)
 //   +$F01A..            reserved
 //   (TG68 step 18, test builds with TG68_PERF only: +$F00E performance
 //   counter control, write $5Cxx (perf_cnt.v: xx = 00nnnnnn select counter
@@ -438,7 +440,8 @@ always @(posedge clk) begin
                   : (a[3:1] == 3'd1) ? spd_stat3[31:16]
                   : (a[3:1] == 3'd2) ? spd_stat3[47:32]
                   : (a[3:1] == 3'd3) ? spd_stat3[63:48]
-                  : (a[3:1] == 3'd4) ? spd_stat3[79:64] : 16'h0000;
+                  : (a[3:1] == 3'd4) ? spd_stat3[79:64]
+                  : (a[3:1] == 3'd5) ? spd_stat3[95:80] : 16'h0000;   // TG68 step 37
     else if (a[3])
         status_q <= (a[2:1] == 2'd0) ? {14'd0, mr_ctrl}
                   : (a[2:1] == 2'd1) ? spd_stat                 // TG68: speed

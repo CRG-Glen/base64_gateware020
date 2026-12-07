@@ -40,6 +40,36 @@ module tb;
         #($urandom_range(50, 450) * 0.001);
         clk7 = clk7_0;
     end
+`elsif SLIP_TEST
+    // step 37: bursts of 7M edges one 12x clock late (1, 3, 8, 15 rising
+    // edges), then late for good: the aligner must ride out the bursts and
+    // re-lock exactly once on the permanent shift
+    reg  clk7 = 0;
+    reg  slip_sh = 1'b0;
+    integer slip_burst_n = 0;
+    always @(clk7_0) clk7 <= #(slip_sh ? 11.746 : 0.0) clk7_0;
+    task slip_burst(input integer k);
+        integer i;
+        begin
+            @(posedge clk7_0); #1; slip_sh = 1'b1;
+            for (i = 0; i < k; i = i + 1) @(posedge clk7_0);
+            #1; slip_sh = 1'b0;
+            slip_burst_n = slip_burst_n + 1;
+        end
+    endtask
+    integer slip_seen = 0, slip_max_seen = 0;
+    initial begin
+        wait (dut.pwrup_done && dut.ph_locked);
+        #20000; slip_burst(1);
+        #20000; slip_burst(3);
+        #20000; slip_burst(8);
+        #20000; slip_burst(15);
+        #20000;
+        slip_max_seen = dut.slip_max;
+        slip_seen = dut.ph_slip;
+        $display("step 37: after bursts of 1, 3, 8, 15 late edges: slip %0d, longest run %0d", slip_seen, slip_max_seen);
+        @(posedge clk7_0); #1; slip_sh = 1'b1;     // for good
+    end
 `else
     wire clk7 = clk7_0;
 `endif
@@ -1144,6 +1174,7 @@ module tb;
         // +$F010 is the perf counter window
 `ifndef TG68_PERF
         check(24'h8314, 32'h00000000, "speed: 7M edges / 65536 since the calibration");
+        check(24'h8318, 32'h00000000, "speed: no disagreeing 7M run (step 37)");
 `ifdef CAL_TEST
         if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
             $display("FAIL: +$F010 (falling moves) read %0d at 12x, want > 0 (CAL_TEST jitter)", rd32(24'h8310)); errors = errors + 1;
@@ -1171,7 +1202,9 @@ module tb;
         check(24'h8224, 32'h00000002, "smc +2: the run after");
         check(24'h8228, 32'h00000002, "smc pair: the storing run");
         check(24'h822C, 32'h00000002, "smc pair: the run after");
+`ifndef SLIP_TEST
         if (dut.ph_slip) begin $display("FAIL: the 7M aligner slipped"); errors = errors + 1; end
+`endif
         if (!dut.ph_locked) begin $display("FAIL: the 7M aligner is not locked"); errors = errors + 1; end
         $display("clock switches: %0d; SDRAM mode loads: %0d", n_switch, u_sdram.n_mrs);
         if (n_switch != 4) begin $display("FAIL: expected 4 clock switches (16x, 20x, 22x, 12x)"); errors = errors + 1; end
@@ -1290,7 +1323,20 @@ module tb;
         check_shifts;
         if (iacks != 1) begin $display("FAIL IACK count %0d", iacks); errors = errors + 1; end
         if (unmapped)   begin $display("FAIL %0d unmapped accesses reached the MB", unmapped); errors = errors + 1; end
+`ifdef SLIP_TEST
+        // step 37: no slip through the bursts, the longest run 15, then one
+        // re-lock on the permanent shift (ph_slip set, locked again)
+        if (slip_burst_n != 4 || slip_seen != 0 || slip_max_seen != 15) begin
+            $display("FAIL: 7M bursts: %0d done, slip %0d, longest run %0d (want 4, 0, 15)", slip_burst_n, slip_seen, slip_max_seen); errors = errors + 1;
+        end
+        if (!dut.ph_slip || !dut.ph_locked) begin $display("FAIL: the permanent 7M shift was not re-locked (slip %0d, locked %0d)", dut.ph_slip, dut.ph_locked); errors = errors + 1; end
+        else $display("ok   the permanent 7M shift: one re-lock, locked again");
+        // step 37: the permanent 7M shift sets ph_slip, which lights red;
+        // only a stall or a halt may not
+        if (led_r && !dut.ph_slip) begin $display("FAIL red LED (stall)"); errors = errors + 1; end
+`else
         if (led_r)      begin $display("FAIL red LED (stall)"); errors = errors + 1; end
+`endif
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
         if (dut.cpu.ef_chk_bad) begin $display("FAIL: %0d early fetches differed from the cache's own lookup", dut.cpu.ef_chk_bad); errors = errors + 1; end
