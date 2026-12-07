@@ -63,6 +63,12 @@
 // autoconfig chain is cfgin -> fastmem -> turbomem -> SD -> cfgout.
 // ============================================================================
 `default_nettype none
+// TG68 step 35: the quarter-phase 7M samples on (1) or off (0: clkq = clk,
+// the two extra samples repeat the rising / falling ones; the move counts
+// stay)
+`ifndef QUARTER_DEFAULT
+`define QUARTER_DEFAULT 1
+`endif
 
 module base64_tg68_top #(
     // TG68: build options ------------------------------------------------
@@ -301,10 +307,11 @@ module base64_tg68_top #(
     wire       clkq;                 // step 35: clk a quarter period later
     clkgen #(
 `ifdef TG68_X16
-        .ENABLE(0)
+        .ENABLE(0),
 `else
-        .ENABLE(1)
+        .ENABLE(1),
 `endif
+        .QUARTER(`QUARTER_DEFAULT)      // step 35
     ) u_clkgen (.clk_in(clk_12x),
 `ifdef TG68_PLL7M
                 .clk_7m(clk_7m),          // exp-22x --pll7m: the PLLs' input

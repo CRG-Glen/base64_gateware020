@@ -29,7 +29,8 @@
 // ENABLE=0 (the 16x board-mod build, TG68_X16): no PLLs, clk = clk_in.
 `default_nettype none
 module clkgen #(
-    parameter integer ENABLE = 1
+    parameter integer ENABLE = 1,
+    parameter integer QUARTER = 1   // step 35: 0 = no quarter-phase clock (clkq = clk)
 )(
     input  wire       clk_in,     // 12x from the ICS570B (pin L1)
 `ifdef TG68_PLL7M
@@ -157,7 +158,11 @@ end else begin : g_pll
     wire muxq = (c12 & f12) | (c14q & f14) | (c16q & f16) | (c22q & f22);
 `ifdef YOSYS
     DCCA u_gbuf (.CLKI(mux), .CE(1'b1), .CLKO(clk));
-    DCCA u_gbufq (.CLKI(muxq), .CE(1'b1), .CLKO(clkq));   // step 35
+    if (QUARTER != 0) begin : g_q
+        DCCA u_gbufq (.CLKI(muxq), .CE(1'b1), .CLKO(clkq));   // step 35
+    end else begin : g_noq
+        assign clkq = clk;
+    end
 `elsif CAL_DRIFT
     // sim (tb_top.sv CAL_DRIFT): no delay at first, then 0.25 ns from
     // 300 us on, which moves the rising-edge 7M sample into the tb's
@@ -169,7 +174,8 @@ end else begin : g_pll
     always @(mux) clk_d <= #(dly) mux;
     assign clk = clk_d;
     reg  clkq_d = 1'b0;
-    always @(muxq) clkq_d <= #(dly) muxq;
+    wire muxq_s = (QUARTER != 0) ? muxq : mux;
+    always @(muxq_s) clkq_d <= #(dly) muxq_s;
     assign clkq = clkq_d;
 `elsif CAL_TEST
     // sim (tb_top.sv CAL_TEST): an insertion delay of half a 12x period plus
@@ -181,11 +187,12 @@ end else begin : g_pll
     always @(mux) clk_d <= #(6.073) mux;
     assign clk = clk_d;
     reg clkq_d = 1'b0;
-    always @(muxq) clkq_d <= #(6.073) muxq;
+    wire muxq_s = (QUARTER != 0) ? muxq : mux;
+    always @(muxq_s) clkq_d <= #(6.073) muxq_s;
     assign clkq = clkq_d;
 `else
     assign clk = mux;
-    assign clkq = muxq;
+    assign clkq = (QUARTER != 0) ? muxq : mux;
 `endif
 end endgenerate
 endmodule

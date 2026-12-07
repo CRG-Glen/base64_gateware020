@@ -1325,7 +1325,7 @@ module tb;
     always @(posedge dut.clkq) if ($realtime > 50000 && dut.sp == 0 && dut.clk_cur == dut.spd) begin : qoff
         real per, want, got;
         per  = (dut.spd == 2'd0) ? 11.7464 : (dut.spd == 2'd1) ? 7.0478 : (dut.spd == 2'd2) ? 8.8098 : 6.4071;
-        want = (dut.spd == 2'd0) ? 0.0 : per / 4.0;
+        want = (dut.spd == 2'd0 || dut.u_clkgen.QUARTER == 0) ? 0.0 : per / 4.0;
         got  = $realtime - t_cp;
         if (got > per - 0.01) got = got - per;
         q_off_n = q_off_n + 1;
@@ -1342,7 +1342,7 @@ module tb;
             $display("7M points after calibration %0d at speed %0d: moved fall %b rise %b q %b qn %b; edge vs fall: rise %0d q %0d qn %0d (clocks); in use %s",
                      n_qcal, dut.spd, dut.cal_jf, dut.cal_jr, dut.cal_jq, dut.cal_jqn,
                      dut.dr7, dut.dq7, dut.dqn7, dut.smp_r ? "rise" : "fall");
-            if (dut.spd == 2'd0 && (dut.fr_q != dut.fr_r || dut.fr_qn != dut.fr_f)) begin
+            if ((dut.spd == 2'd0 || dut.u_clkgen.QUARTER == 0) && (dut.fr_q != dut.fr_r || dut.fr_qn != dut.fr_f)) begin
                 q_bad = q_bad + 1;
                 $display("FAIL: at 12x the quarter samples differ from rise / fall (clkq should be clk)");
             end
