@@ -1001,6 +1001,10 @@ module tg68_bus #(
     // on any write to its word, and on reset.
     reg         dp_req_i = 1'b0;
     reg         dp_fast  = 1'b0;   // current cycle is a fast RAM cycle
+    // (step 36: loaded on every DECIDE clock, below, not in cyc_begin. It is
+    // read only in CCMP and CFREE, both entered only from DECIDE's cycle
+    // start, on the edge that loads it; on a hit nothing reads it before
+    // the next DECIDE. In cyc_begin its enable carried the hit compares.)
     wire [15:0] dp_q;              // step 26d: placed flip-flops, see the SDRAM read capture
     reg         dp_busy  = 1'b0;   // a request is in flight
     reg  [1:0]  dp_kind  = 2'd0;   // 1 read (sequencer), 2 posted write, 3 prefetch
@@ -1214,6 +1218,12 @@ module tg68_bus #(
     // nothing steps (tb-asserted).
     reg       cnt_ok = 1'b0;
     reg [5:0] tmr  = 6'd0;   // per-state timer
+    // Step 36: bus_berr is written in WAIT and read only in LATCH, and the
+    // only way into LATCH is from WAIT on the edge that writes it, so it is
+    // never read stale: the clears it had in CCMP, DECIDE, pf_take, DDATA
+    // were redundant, and put the cache-hit compares at the head of its
+    // logic (34 of the 118 near-failing paths over step 33's seeds ended
+    // here).
     reg       bus_berr = 1'b0;
     // dec_r is 1 exactly while q is Q_DECIDE: set on the way in (SETTLE),
     // cleared on every way out. It enables DECIDE's bulk data loads from a
@@ -1304,6 +1314,7 @@ module tg68_bus #(
         // (never by the step decision: with it there the cache-hit step
         // missed 1T on every seed). Between a step and E3 it is stale, and
         // nothing reads it: DECIDE starts at E3, on the edge this loads it.
+        if (q == Q_DECIDE) dp_fast <= k_fast;   // step 36
         if (fp_s2) fp_v <= (fp_tq == tag_of(fp_a)) && !fp_kill;
         if (fp_s2) fp_ok <= (fp_tq == tag_of(fp_a)) && !fp_kill && ic_on
                             && !((EFETCH != 0) && (ef_a != fp_a));   // step 34
@@ -1586,7 +1597,6 @@ module tg68_bus #(
                             // the caches are updated on the next clock (pw_upd)
                             pw_upd <= 1'b1;
                             pw_dc  <= dc_on && !k_nuds && !k_nlds && (k_z2 || k_cpuw);
-                            bus_berr <= 1'b0;
                             tmr      <= 6'd0;
                             // step 15: a write that is not a pair needs nothing
                             // back and leaves k_long_ack alone, so the kernel
@@ -1617,7 +1627,6 @@ module tg68_bus #(
                 // loads before the kernel steps.
                 if (cc_long || (cc_hit && !k_long_ack)) begin
                     // hit (a pair hit if k_long_ack): no bus cycle at all
-                    bus_berr <= 1'b0;
                     if (cnt_ok && DIN_SETUP <= 1) step();
                     else q   <= Q_FINISH;
                     if (dp_spec) dp_kind <= 2'd2;   // drop the speculative read
@@ -1625,7 +1634,6 @@ module tg68_bus #(
                     // the asked word hit but not its pair partner: take it
                     // as a narrow access, a clock later, so that dropping
                     // k_long_ack also reaches the kernel >= 2 clocks early
-                    bus_berr   <= 1'b0;
                     k_long_ack <= 1'b0;
                     q          <= Q_FINISH;
                     if (dp_spec) dp_kind <= 2'd2;
@@ -1692,7 +1700,6 @@ module tg68_bus #(
                 if (DCACHE != 0 && ic_ok && eRWn && !cyc_fetch && dc_on)
                     dc_we <= 1'b1;
                 k_din    <= dp_q;
-                bus_berr <= 1'b0;
                 tmr      <= 6'd0;
                 // 32-BIT SDRAM READS (step 9): a pair read's second word is
                 // on dp_rdata now (the controller's second ack clock)
@@ -1884,7 +1891,6 @@ module tg68_bus #(
             dec_r      <= 1'b0;
             k_din_psel <= 1'b0;
             k_din      <= pf_d;
-            bus_berr   <= 1'b0;
             tmr        <= 6'd0;
             q          <= Q_FINISH;
         end
@@ -1897,7 +1903,6 @@ module tg68_bus #(
             fc_r      <= k_fc;
             eRWn      <= k_nwr;          // RW valid before AS, like S1
             tmr       <= 6'd0;
-            dp_fast   <= k_fast;
             cyc_start <= 1'b1;
             dec_r     <= 1'b0;
             dp_spec   <= 1'b0;
