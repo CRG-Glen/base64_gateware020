@@ -253,6 +253,10 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
   input delay on the 7M pin) **failed**: Trellis cannot drive DELAYF's
   MOVE / DIRECTION, and the build with it crashed at 22x. Do not use
   DELAYF. The patched nextpnr is not reproducible run to run.
+- **Steps 35a, 36, 37 run on Glen's board** (branch `step37-slip-tol`):
+  7M move counters (+$F010-$F01A, speed 2.0; noise, no drift), step 36's
+  restructure (robust to small additions), the 7M aligner re-locking
+  only after 16 disagreeing edges. 22x clean (seed 9, 1.616x).
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).

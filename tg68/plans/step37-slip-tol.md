@@ -1,6 +1,6 @@
 # Step 37: the 7 MHz aligner trusts its clock more (slip tolerance)
 
-Status: **test bitstream with Glen** (7 December 2026). Glen: "plan the slip tolerance
+Status: **done: runs on Glen's board at 22x** (7 December 2026). Glen: "plan the slip tolerance
 change". Branch `step37-slip-tol`: step 36 (`step36-late-select`) with
 step 35a's quarter samples and move counts merged in, so the hardware
 test shows the result.
@@ -104,3 +104,13 @@ Glen: long 22x Frontier runs, no slip, no swap, `slip_max` small.
   Seeds 9-24: 15 of 16 (20 of 24 in all). **Seed 9: +1.27 ns, 1.176x /
   1.470x / 1.616x**, pins 3.31 / 1.99; 21 1.632x. Test bitstream: seed 9,
   `bitstreams/step37_slip_tol/`.
+- **Glen, hardware (seed 9, step37_slip_tol), 7 December 2026:**
+  12x, ~40 s: rising in use 0 moves, longest run 0; inverted quarter 40
+  ($170C / $0500). 22x after the switch (0.15 s): rising in use 0;
+  falling 65,535, quarter 5,642 ($3716 / $2300). **22x after 5 Frontier
+  CPU runs (~8.6 min, 3.6 billion edges): rising in use 0 moves, longest
+  run 0, no slip, no swap**; falling and quarter 65,535, inverted
+  quarter 0. On this build the noise tail never reached the sample in
+  use, so the new tolerance was not exercised on hardware (step 35a on
+  36's build had 60 isolated hits in 6.7 min; SLIP_TEST covers that).
+

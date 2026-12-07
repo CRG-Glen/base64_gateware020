@@ -13,6 +13,14 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **7 December 2026:** steps 35a-37 run on Glen's board
+  (`step37-slip-tol`, on 36 on 34): the 7 MHz capture measured (four
+  samples, move counters: noise with a long tail at 22x, no drift) and
+  settled (the aligner re-locks after 16 disagreeing edges, the swap
+  needs 4 moves in 0.6 ms); step 36 made the build robust to small
+  additions. 22x Frontier CPU 5 runs: no slip, no swap, the sample in
+  use never moved; seed 9, 1.616x. 35b (choosing among four) dropped:
+  the noise reaches every point. Next: back to the long plan.
 - **6 December 2026 (later):** step 34 (shorter step-decision heads,
   `step34-decide`, on 32) runs on Glen's board at 22x: the same CPU as
   step 32, more margin (8 of 8 seeds, 1.638x). Step 33 (a DELAYF input

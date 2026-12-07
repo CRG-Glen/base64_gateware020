@@ -477,6 +477,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 31 (early fetch, build 2 seed 8) at 12x / 22x | 11947 / 21943 (Frontier CPU 36.8 / 66.7, xSysInfo 21233 / 38713) | 17.94 / 31.38 |
 | step 32 (SDRAM requests a clock sooner, seed 21) at 12x / 22x | 11946 / 21944, off 5310 / 8766 (Frontier CPU 37.3 / 67.7) | 19.08 / 32.77, off 8.69 / 15.15 |
 | step 34 (shorter step-decision heads, seed 7) | as step 32 (the same clocks in every sim); runs at 22x, Frontier CPU 5 times. Step 33b's build (the same CPU) at 12x / 16x / 20x: 11942 / 15742 / 19936, off 5898 / 6665 / 8211 (Frontier CPU 37.3 / 49.3 / 61.9) | 19.08 / 23.92 / 29.83, off 8.69 / 11.07 / 14.08 |
+| steps 35a-37 (7 MHz counts, step 36 restructure, slip tolerance; seed 9) | as step 32 (the same clocks in every sim); 22x Frontier CPU 5 times (~8.6 min): no slip, no swap, the 7M sample in use never moved | as step 32 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -542,6 +543,25 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **The 7 MHz capture, measured and settled (steps 33-37):** step 33's
+  DELAYF input delay could not work (Trellis cannot drive its MOVE /
+  DIRECTION) and the build with it crashed at 22x. Step 35a added two more
+  7M samples on a quarter-phase clock (spare PLL outputs, a second DCCA)
+  and per-sample move counters (+$F010-$F01A, speed 1.9 / 2.0). Glen's
+  counts: at 12x the clean samples never move; at 22x the edge sits still
+  (no drift) with a long noise tail on the raw pin: 1 in ~90,000 edges
+  1.6 ns away, 1 in 47 million 3.2 ns away (60 hits in 6.7 minutes on the
+  sample in use, isolated). The ECP5 input already has hysteresis on
+  (nextpnr's default). Step 37: the aligner (a divider of the clean,
+  PLL-locked clock) re-locks only after 16 disagreeing edges in a row
+  (was 4), and the automatic swap needs 4 moves within 4096 edges (was 4
+  in all). Step 36 first made the build robust enough to carry the extra
+  logic: bus_berr's redundant clears removed (written in WAIT, read only
+  in LATCH), dp_fast loaded every DECIDE clock, the early SDRAM request
+  gate as one register (dp_eok); sims identical. With step 36, step 35a's
+  additions went from 1 of 8 seeds (1.746x) to 7 of 8 (1.652x); step 37's
+  build 20 of 24, seed 9 1.616x at 22x. On hardware: 22x Frontier CPU 5
+  runs, the sample in use 0 moves in 3.6 billion edges, no slip, no swap.
 - **Shorter heads for the step decision (step 34, branch step34-decide):**
   step 33's slow top-level logic cost the build its 22x margin (19 of 32
   seeds, 1.698x, against step 32's 30 of 32, 1.623x): synthesis
