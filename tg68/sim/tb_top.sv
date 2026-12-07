@@ -1183,7 +1183,8 @@ module tb;
         check(24'h8318, 32'h00000000, "speed: no disagreeing 7M run (step 37)");
 `endif
 `ifdef CAL_TEST
-        if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
+        if (dut.DIAG7M == 0) check(24'h8310, 32'h00000000, "speed: 7M counts off (v2.2)");
+        else if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
             $display("FAIL: +$F010 (falling moves) read %0d at 12x, want > 0 (CAL_TEST jitter)", rd32(24'h8310)); errors = errors + 1;
         end else $display("ok   +$F010 falling moves at power-on = %0d", rd32(24'h8310));
 `elsif CAL_DRIFT

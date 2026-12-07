@@ -425,113 +425,14 @@ report:
         bsr     puts
 4:      lea     m_nl(%pc),%a0
         bsr     puts
-        lea     m_smp(%pc),%a0
-        bsr     puts
-        lea     m_rise(%pc),%a0
-        btst    #B_RISE,%d5
-        bne.s   5f
-        lea     m_fall(%pc),%a0
-5:      bsr     puts
-        btst    #B_JITF,%d5
-        beq.s   6f
-        lea     m_jitf(%pc),%a0
-        bsr     puts
-6:      btst    #B_JITR,%d5
-        beq.s   2f
-        lea     m_jitr(%pc),%a0
-        bsr     puts
-2:      btst    #B_SLIP,%d5
-        beq.s   7f
+        | v2.2 (release): the speed and whether the 7 MHz phase aligner has
+        | slipped; the 7 MHz diagnostics (samples, moves, the registers) went
+        | with the test builds (speed 1.7-2.0, steps 33-37)
+2:      lea     m_noslip(%pc),%a0
+        btst    #B_SLIP,%d5
+        beq.s   1f
         lea     m_slip(%pc),%a0
-        bsr     puts
-7:      btst    #B_SWITCH,%d5               | step 14: automatic sample swaps
-        beq.s   8f
-        moveq   #0,%d0
-        move.w  SPD_REG+2(%a2),%d0          | +$F00C (reads 0 on older gateware)
-        and.w   #0xFF,%d0
-        beq.s   8f
-        lea     m_swap1(%pc),%a0
-        bsr     puts
-        bsr     puthex2
-        lea     m_swap2(%pc),%a0
-        bsr     puts
-8:      btst    #B_SWITCH,%d5               | step 35: the quarter-phase samples
-        beq     9f
-        moveq   #0,%d4
-        move.w  SPD_REG+2(%a2),%d4          | +$F00C (bits 15-9: 0 on older gateware)
-        btst    #9,%d4
-        beq.s   1f
-        lea     m_jitq(%pc),%a0
-        bsr     puts
-1:      btst    #10,%d4
-        beq.s   2f
-        lea     m_jitqn(%pc),%a0
-        bsr     puts
-2:      lea     m_pos1(%pc),%a0             | where each sees the 7 MHz edge
-        bsr     puts
-        move.l  %d4,%d0
-        lsr.w   #8,%d0
-        lsr.w   #7,%d0                      | bit 15: rising (low bit)
-        and.w   #1,%d0
-        bsr     putdec
-        lea     m_pos2(%pc),%a0
-        bsr     puts
-        move.l  %d4,%d0
-        lsr.w   #8,%d0
-        lsr.w   #3,%d0                      | bits 12-11: quarter
-        and.w   #3,%d0
-        bsr     putdec
-        lea     m_pos3(%pc),%a0
-        bsr     puts
-        move.l  %d4,%d0
-        lsr.w   #8,%d0
-        lsr.w   #5,%d0                      | bits 14-13: inverted quarter
-        and.w   #3,%d0
-        bsr     putdec
-        lea     m_pos4(%pc),%a0
-        bsr     puts
-        lea     m_cnt1(%pc),%a0             | step 35: the move counts, +$F010-$F018
-        bsr     puts
-        moveq   #0,%d0
-        move.w  0x10(%a2),%d0              | falling
-        bsr     putdec
-        lea     m_cnt2(%pc),%a0
-        bsr     puts
-        move.w  0x12(%a2),%d0              | rising
-        bsr     putdec
-        lea     m_cnt3(%pc),%a0
-        bsr     puts
-        move.w  0x14(%a2),%d0              | quarter
-        bsr     putdec
-        lea     m_cnt4(%pc),%a0
-        bsr     puts
-        move.w  0x16(%a2),%d0              | inverted quarter
-        bsr     putdec
-        lea     m_cnt5(%pc),%a0
-        bsr     puts
-        move.w  0x18(%a2),%d0              | 7M edges / 65536
-        bsr     putdec
-        lea     m_cnt6(%pc),%a0
-        bsr     puts
-        lea     m_run1(%pc),%a0             | step 37: the longest run, +$F01A
-        bsr     puts
-        move.w  0x1A(%a2),%d0
-        bsr     putdec
-        lea     m_run2(%pc),%a0
-        bsr     puts
-9:      lea     m_reg(%pc),%a0
-        bsr     puts
-        move.l  %d5,%d0
-        bsr     puthex4
-        btst    #B_SWITCH,%d5
-        beq.s   1f
-        lea     m_reg2(%pc),%a0             | step 35: +$F00C too
-        bsr     puts
-        moveq   #0,%d0
-        move.w  SPD_REG+2(%a2),%d0
-        bsr     puthex4
-1:      lea     m_nl(%pc),%a0
-        bsr     puts
+1:      bsr     puts
         rts
 
 | putdec: d0 low word (unsigned) -> decimal. Keeps all registers.
@@ -601,7 +502,7 @@ puthexn:
 | ---- text ------------------------------------------------------------------
 dosname:    .asciz  "dos.library"
 expname:    .asciz  "expansion.library"
-verstag:    .asciz  "$VER: speed 2.0 (7.12.2026) Base64"
+verstag:    .asciz  "$VER: speed 2.1 (7.12.2026) Base64"
 m_usage:    .asciz  "Usage: speed               show the clock in force\n       speed 12            85.1 MHz (power-on default)\n       speed 16           113.5 MHz\n       speed 20           141.9 MHz\n       speed 22           156.1 MHz (if the gateware has it)\n       speed <n> RISE|FALL  force the 7 MHz sampling edge\n       speed BRANCH ON|OFF  step 26b test builds: fast branches\nThe speed stays over a reset; a power cycle returns to 12.\nThe speed in force again: recalibrate the 7 MHz capture.\n"
 m_bron:     .asciz  "Fast branches (step 26b): ON\n"
 m_broff:    .asciz  "Fast branches (step 26b): OFF (or this gateware does not have them)\n"
@@ -625,30 +526,8 @@ m_a12:      .asciz  " 12"
 m_a14:      .asciz  " 20"
 m_a16:      .asciz  " 16"
 m_a22:      .asciz  " 22"
-m_smp:      .asciz  "7 MHz sample: "
-m_rise:     .asciz  "rising edge\n"
-m_fall:     .asciz  "falling edge\n"
-m_jitf:     .asciz  "  the falling-edge sample has moved since the calibration\n"
-m_jitr:     .asciz  "  the rising-edge sample has moved since the calibration\n"
-m_slip:     .asciz  "  the 7 MHz phase aligner has slipped since then\n"
-m_swap1:    .asciz  "  switched to the other sample on its own (drift): $"
-m_swap2:    .asciz  " times since power-on\n"
-m_jitq:     .asciz  "  the quarter-phase sample has moved since the calibration\n"
-m_jitqn:    .asciz  "  the inverted quarter-phase sample has moved since the calibration\n"
-m_pos1:     .asciz  "  7 MHz edge seen, clocks after the falling sample: rising "
-m_pos2:     .asciz  ", quarter "
-m_pos3:     .asciz  ", inverted quarter "
-m_pos4:     .asciz  "\n"
-m_reg2:     .asciz  ", $"
-m_cnt1:     .asciz  "  moves since the calibration: falling "
-m_cnt2:     .asciz  ", rising "
-m_cnt3:     .asciz  ", quarter "
-m_cnt4:     .asciz  ", inverted quarter "
-m_cnt5:     .asciz  " (in "
-m_cnt6:     .asciz  " x 65536 7 MHz edges)\n"
-m_run1:     .asciz  "  longest run of disagreeing 7 MHz edges: "
-m_run2:     .asciz  " (the aligner re-locks at 16)\n"
-m_reg:      .asciz  "Register:     $"
+m_slip:     .asciz  "7 MHz timing: the phase aligner has SLIPPED since the last speed change\n"
+m_noslip:   .asciz  "7 MHz timing: OK (no slip since the last speed change)\n"
 m_nl:       .asciz  "\n"
         .balign 4
 vars:   .space  40

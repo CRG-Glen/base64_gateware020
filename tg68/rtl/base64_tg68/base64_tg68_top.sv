@@ -72,7 +72,14 @@
 // the two extra samples repeat the rising / falling ones; the move counts
 // stay)
 `ifndef QUARTER_DEFAULT
-`define QUARTER_DEFAULT 1
+`define QUARTER_DEFAULT 0
+`endif
+// v2.2: the 7 MHz diagnostics (step 35a's quarter-phase samples' report and
+// the move counters at +$F010-$F01A) on (1, test builds) or off (0, the
+// release: their report is tied to 0 and synthesis drops them). The
+// aligner, the calibration and step 37's swap window do not depend on it.
+`ifndef DIAG7M_DEFAULT
+`define DIAG7M_DEFAULT 0
 `endif
 
 module base64_tg68_top #(
@@ -125,6 +132,7 @@ module base64_tg68_top #(
     // TG68 step 13: 7M edges per speed-switch calibration window (section
     // 3; the power-up window is set by PWRUP_BIT); the sim shortens it
     parameter integer CAL_EDGES  = 65536,
+    parameter integer DIAG7M     = `DIAG7M_DEFAULT,   // v2.2: the 7M diagnostics' report (0: tied off)
     parameter         COLD_RESET = 1'b1, // FPGA drives /RESET+/HALT at
                                          // power-up; see section 1b
     parameter         COLD_RETRY = 1'b1, // reset again if the core double
@@ -783,7 +791,7 @@ module base64_tg68_top #(
         dqn7 <= (fr_qn >= fr_f) ? fr_qn - fr_f : fr_qn + ph_top + 5'd1 - fr_f;
         dr7  <= (fr_r  >= fr_f) ? fr_r  - fr_f : fr_r  + ph_top + 5'd1 - fr_f;
     end
-    assign q_rep    = {dr7[0], dqn7[1:0], dq7[1:0], cal_jqn, cal_jq};
+    assign q_rep    = (DIAG7M != 0) ? {dr7[0], dqn7[1:0], dq7[1:0], cal_jqn, cal_jq} : 7'd0;
     // step 35: how often each sample moved since the calibration or the
     // last swap (16 bits, saturating), and the 7M edges since then / 65536:
     // the sticky flags cannot tell rare noise from steady drift. Counting
@@ -801,7 +809,7 @@ module base64_tg68_top #(
             if (edge_7m_f && m7_n != 32'hFFFFFFFF) m7_n <= m7_n + 32'd1;
         end
     end
-    assign m7_rep   = {12'd0, slip_max, m7_n[31:16], m7_qn, m7_q, m7_r, m7_f};   // step 37: +$F01A the longest run
+    assign m7_rep   = (DIAG7M != 0) ? {12'd0, slip_max, m7_n[31:16], m7_qn, m7_q, m7_r, m7_f} : 96'd0;   // step 37: +$F01A the longest run
     // step 14: the stream in use has moved AUTO_N times since the last
     // calibration or swap and the other has not moved at all (drift, e.g.
     // as the FPGA warms up; not forced from the speed register)
