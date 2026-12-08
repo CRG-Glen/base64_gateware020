@@ -371,6 +371,52 @@ form('bsr/rts')(lambda c, L: ['bsr.%s 2f' % R.choice('swl'), 'bra.s 3f', '2: add
 form('jsr/rts')(lambda c, L: ['lea 2f,%a0', 'jsr (%a0)', 'bra.s 3f', '2: addq.l #3,%d0', 'rts', '3:'])
 form('jsr d16(pc)')(lambda c, L: ['jsr (2f,%pc)', 'bra.s 3f', '2: subq.l #3,%d0', 'rts', '3:'])
 form('jmp')(lambda c, L: ['lea 2f,%a1', 'jmp (%a1)', 'moveq #-1,%d7', '2:'])
+# step 38: jsr / jmp through every control mode (the targeted forms, only
+# with --only, as the divides: the default program must not change). The
+# base registers are set in the case so the address is the label 2 (behind:
+# gas sizes a forward reference in d8(PC,Xn) as a full extension and fails)
+def jea(c, L):
+    n = R.randrange(4)
+    m = R.choice(['(An)', 'd16(An)', 'd8(An,Xn)', 'bd(An,Xn)', '([bd,An],Xn,od)', '([bd,An,Xn],od)', 'abs.l', 'd16(PC)', 'd8(PC,Xn)'])
+    xr = R.choice([4, 5]); xs = R.choice(['w', 'l']); sc = R.choice([1, 2, 4, 8])
+    xv = 2 * R.randint(-6, 6)          # even: gas refuses an odd d8(PC,Xn) target
+    pre = ['move.l #%d,%%a%d' % (xv, xr)]
+    X = '%%a%d.%s*%d' % (xr, xs, sc)
+    idx = xv * sc
+    if m == '(An)':
+        return pre, '(%%a%d)' % n, ['lea 2b,%%a%d' % n]
+    if m == 'd16(An)':
+        d = R.randint(-30000, 30000)
+        return pre, '(%d,%%a%d)' % (d, n), ['lea 2b-(%d),%%a%d' % (d, n)]
+    if m == 'd8(An,Xn)':
+        d = R.randint(-100, 100)
+        return pre, '(%d,%%a%d,%s)' % (d, n, X), ['lea 2b-(%d)-(%d),%%a%d' % (d, idx, n)]
+    if m == 'bd(An,Xn)':
+        d = R.choice([R.randint(-30000, 30000), R.randint(-0x100000, 0x100000)])
+        return pre, '(%d,%%a6,%s)' % (d, X), ['lea 2b-(%d)-(%d),%%a6' % (d, idx)]
+    if m in ('([bd,An],Xn,od)', '([bd,An,Xn],od)'):
+        p = 4 * R.randrange(SZ // 4)
+        P = SCR + 64
+        c.ptr(p, P)
+        if m == '([bd,An],Xn,od)':
+            return pre, '([%d,%%a%d],%s,2b-%d-(%d))' % (SCR + p - c.a[n], n, X, P, idx), []
+        return pre, '([%d,%%a%d,%s],2b-%d)' % (SCR + p - c.a[n] - idx, n, X, P), []
+    if m == 'abs.l':
+        return pre, '(2b).l', []
+    if m == 'd16(PC)':
+        return pre, '(2b,%pc)', []
+    xv = abs(xv); idx = xv * sc      # d8 then never 0, which gas refuses as a "branch offset"
+    pre = ['move.l #%d,%%a%d' % (xv, xr)]
+    return pre, '(2b-(%d),%%pc,%s)' % (idx, X), []
+if args.only:
+    def f(c, L):
+        pre, e, setup = jea(c, L)
+        return ['bra.s 4f', '2: addq.l #3,%d0', 'rts', '4:'] + pre + setup + ['jsr ' + e]
+    form('ea2 jsr')(f)
+    def f(c, L):
+        pre, e, setup = jea(c, L)
+        return ['bra.s 4f', '2: bra.s 3f', '4:'] + pre + setup + ['jmp ' + e, 'moveq #-1,%d7', '3:']
+    form('ea2 jmp')(f)
 form('rtd')(lambda c, L: ['move.l #0x11223344,-(%sp)', 'pea 3f', 'rtd #%d' % R.choice([4, 8, -4]), 'moveq #-1,%d7', '3:'])
 form('rtr')(lambda c, L: ['pea 3f', 'move.w #0x%x,-(%%sp)' % R.getrandbits(16), 'rtr', 'moveq #-1,%d7', '3:'])
 form('link/unlk')(lambda c, L: ['link.%s %%a3,#%d' % (R.choice('wl'), -4 * R.randint(0, 8)), 'move.l %d0,-4(%a3)', 'move.l -4(%a3),%d1', 'unlk %a3'])

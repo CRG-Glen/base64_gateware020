@@ -94,6 +94,31 @@ module tb;
         end
     end
 `endif
+`ifdef EA2CHK
+    // step 38 (measuring, on the unchanged core): in the last address step
+    // of lea / pea / jsr / jmp (ld_nn 2, ld_dAn1 4, ld_AnXn2 6 with
+    // set(get_ea_now) and ea_only), the effective address computed there
+    // from that step's values must equal the next step's address
+    integer e2_n [0:7], e2_bad [0:7]; reg e2_pend = 0; reg [31:0] e2_c = 0; reg [6:0] e2_ms = 0; reg [15:0] e2_op = 0;
+    initial for (i = 0; i < 8; i = i + 1) begin e2_n[i] = 0; e2_bad[i] = 0; end
+    always @(negedge clk) if (dut.k_clkena) begin
+        if (e2_pend) begin
+            e2_n[e2_ms] = e2_n[e2_ms] + 1;
+            if (dut.core.cpu.addr !== e2_c) begin
+                if (e2_bad[e2_ms] < 8 || e2_op[15:8] != 8'h48) $display("EA2 case %0d op %h ms %0d: early %h, next step %h", cas, e2_op, e2_ms, e2_c, dut.core.cpu.addr);
+                e2_bad[e2_ms] = e2_bad[e2_ms] + 1;
+            end
+        end
+        e2_ms = dut.core.cpu.micro_state; e2_op = dut.core.cpu.opcode;
+        e2_pend = (e2_ms == 2 || e2_ms == 4 || e2_ms == 6) && dut.core.cpu.set[62] && dut.core.cpu.ea_only
+                  && (!dut.core.cpu.exec[73] || dut.core.cpu.long_done);   // the last step of a two-word abs.l
+        if (e2_ms == 2) e2_c = dut.core.cpu.last_data_read;
+        else if (dut.core.cpu.exec[22]) e2_c = dut.core.cpu.ea_data + dut.core.cpu.memaddr_a;
+        else if (e2_ms == 4) e2_c = (dut.core.cpu.suppress_base ? 32'd0 : dut.core.cpu.reg_qa) + dut.core.cpu.memaddr_a;
+        else e2_c = (dut.core.cpu.suppress_base ? 32'd0 : dut.core.cpu.reg_qb) + dut.core.cpu.memaddr_a;
+    end
+    final for (i = 0; i < 8; i = i + 1) if (e2_n[i] != 0) $display("EA2 ms %0d: %0d checked, %0d differ", i, e2_n[i], e2_bad[i]);
+`endif
     // ---- kernel steps per case ----------------------------------------
     integer steps = 0, case_steps = 0, clocks = 0;
     integer stp [0:16383];
