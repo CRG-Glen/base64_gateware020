@@ -184,6 +184,9 @@ architecture logic of TG68KdotC_Kernel is
 	signal TG68_PC				: std_logic_vector(31 downto 0);
 	signal tmp_TG68_PC		: std_logic_vector(31 downto 0);
 	signal TG68_PC_add		: std_logic_vector(31 downto 0);
+	signal TG68_PC_addn		: std_logic_vector(31 downto 0);	-- Base64 change 17
+	signal TG68_PC_add4		: std_logic_vector(31 downto 0);
+	signal pc4_sel				: bit;
 	signal PC_dataa			: std_logic_vector(31 downto 0);
 	signal PC_datab			: std_logic_vector(31 downto 0);
 	signal memaddr				: std_logic_vector(31 downto 0);
@@ -630,6 +633,8 @@ ALU: TG68K_ALU
 	-- suppressed) plus the displacement this step puts on memaddr_a: ea2 is
 	-- the same sum one step early (a test bench check on the unchanged core
 	-- compared the two on 9,600 steps before the change)
+	pc4_sel <= '1' WHEN exec(writePC_add)='0' AND state="00" AND TG68_PC_brw='0' AND br_take='0' ELSE '0';	-- Base64 change 17
+
 	set_ea2 <= '1' WHEN ea2_op='1' AND
 	                    (micro_state=ld_nn OR micro_state=ld_dAn1 OR micro_state=ld_AnXn2 OR
 	                     (micro_state=ld_AnXn1 AND idx1='1')) AND
@@ -1366,11 +1371,9 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 				PC_datab(1) <= '1';
 			END IF;
 		ELSIF state="00" THEN
-			IF ext32_ack='1' THEN
-				PC_datab <= X"00000004"; -- Both extension words consumed.
-			ELSE
-				PC_datab(1) <= '1';
-			END IF;
+			-- Base64 change 17: +4 when both extension words were consumed
+			-- (ext32_ack) is TG68_PC_add4 below, selected after the adders
+			PC_datab(1) <= '1';
 		END IF;	
 		IF TG68_PC_brw = '1' THEN	
 			IF TG68_PC_word='1' THEN
@@ -1384,7 +1387,20 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 			PC_datab <= X"00000002";
 		END IF;
 
-		TG68_PC_add <= PC_dataa+PC_datab;
+		-- Base64 change 17 (step 38): ext32_ack comes from the bus side's
+		-- long_ack; it chose PC_datab ahead of this adder, and the sum then went
+		-- through the fetch-address mux (deeper since changes 11-15) to
+		-- memaddr_delta_rega: long_ack -> rega was the 22x-limiting path
+		-- (20.5 ns of 2T). Now both sums are made and long_ack only selects.
+		-- pc4_sel is the condition under which the old code reached its
+		-- X"00000004" (the later TG68_PC_brw / br_take overrides excluded)
+		TG68_PC_addn <= PC_dataa+PC_datab;
+		TG68_PC_add4 <= TG68_PC+4;
+		IF pc4_sel='1' AND ext32_ack='1' THEN
+			TG68_PC_add <= TG68_PC_add4;
+		ELSE
+			TG68_PC_add <= TG68_PC_addn;
+		END IF;
 		
 		setopcode <= '0';
 		setendOPC <= '0';
