@@ -270,6 +270,42 @@ for op in ('divul', 'divsl'):
         h, l = R.sample(range(8), 2)
         return ['%s.l %%d%d,%%d%d:%%d%d' % (op, r, h, l)]
     form(op)(f)
+# step 38: signed divides with chosen quotients (powers of two and their
+# neighbours, the overflow edges), dividend = q * divisor + r: the overflow
+# logic's quotient-nonzero tracking only shows when the quotient's ones sit
+# in few, chosen positions (random operands never isolate them)
+def qpick(bits):
+    k = R.randrange(bits + 1)
+    q = R.choice([1 << k, (1 << k) - 1, (1 << k) + 1])
+    return -q if R.random() < 0.5 else q
+for sz, bits in (('w', 16), ('l', 32)):
+    def f(c, L, sz=sz, bits=bits):
+        r = R.randrange(8)
+        h, l = R.sample(range(8), 2)
+        while l == r:
+            l = R.randrange(8)
+        dmax = (1 << 15) - 1 if sz == 'w' else (1 << 20)
+        dv = R.randint(1, dmax) * R.choice([1, -1])
+        q = qpick(bits)
+        rem = R.randrange(abs(dv)) * (1 if q >= 0 else -1) if R.random() < 0.5 else 0
+        x = q * dv + rem
+        if sz == 'w':
+            x = max(min(x, (1 << 31) - 1), -(1 << 31))
+            c.d[r] = dv & 0xFFFF
+            c.d[l] = x & 0xFFFFFFFF
+            return ['divs.w %%d%d,%%d%d' % (r, l)]
+        x = max(min(x, (1 << 63) - 1), -(1 << 63))
+        c.d[r] = dv & 0xFFFFFFFF
+        if R.random() < 0.5:
+            x = max(min(x, (1 << 31) - 1), -(1 << 31))
+            c.d[l] = x & 0xFFFFFFFF
+            return ['divs.l %%d%d,%%d%d' % (r, l)]
+        while h == r or h == l:
+            h = R.randrange(8)
+        c.d[l] = x & 0xFFFFFFFF
+        c.d[h] = (x >> 32) & 0xFFFFFFFF
+        return ['divs.l %%d%d,%%d%d:%%d%d' % (r, h, l)]
+    form('divsq.' + sz)(f)
 for op in ('bftst', 'bfextu', 'bfexts', 'bfffo', 'bfset', 'bfclr', 'bfchg', 'bfins'):
     def f(c, L, op=op):
         if R.random() < 0.5:
