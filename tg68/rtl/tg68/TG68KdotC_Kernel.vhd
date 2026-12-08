@@ -381,6 +381,9 @@ architecture logic of TG68KdotC_Kernel is
 	-- Base64 change 13 (step 38): jsr (An) pushes in the step after its decode
 	signal jsr_an				: bit;
 	signal jsr_an_d			: bit;
+	-- Base64 change 14 (step 38): movem (An), (An)+, -(An) start in movem1
+	signal movem_first_sub	: bit;
+	signal movem_an_now		: bit;
 	signal reg_QX				: std_logic_vector(31 downto 0);
 	signal QXbrief				: std_logic_vector(15 downto 0);
 	signal briefdataX			: std_logic_vector(31 downto 0);
@@ -842,7 +845,7 @@ PROCESS (OP1in, reg_QA, Regwrena_now, Bwrena, Lwrena, exe_datatype, WR_AReg, mov
 		Bwrena <= '0';
 		Wwrena <= '0';
 		Lwrena <= '0';
-		IF exec(presub)='1' OR exec(postadd)='1' OR exec(changeMode)='1' THEN		-- -(An)+
+		IF exec(presub)='1' OR exec(postadd)='1' OR exec(changeMode)='1' OR movem_an_now='1' THEN		-- -(An)+; Base64 change 14
 			Wwrena <= '1';
 			Lwrena <= '1';
 		ELSIF Regwrena_now='1' THEN		--dbcc	
@@ -1256,7 +1259,7 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 					END IF;
 				ELSIF cand='1' AND l1='0' THEN
 					memaddr_delta_rega <= addr_p2;
-				ELSIF (memmaskmux(3)='0' AND cand='0') OR exec(mem_addsub)='1' THEN
+				ELSIF (memmaskmux(3)='0' AND cand='0') OR exec(mem_addsub)='1' OR movem_first_sub='1' THEN	-- Base64 change 14
 					memaddr_delta_rega <= addsub_q;
 				ELSIF jsr_an_d='1' THEN		-- Base64 change 13: jsr (An)'s target, An, once
 					memaddr_delta_rega <= reg_QB;	-- the push is done (a split push's second half
@@ -1799,6 +1802,8 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 		setdispbyte <= '0';
 		ea2_op <= '0';			-- Base64 change 11
 		ea2_kind <= "00";
+		movem_first_sub <= '0';	-- Base64 change 14
+		movem_an_now <= '0';
 		getbrief <= '0';
 		dest_LDRareg <= '0';
 		dest_areg <= '0';
@@ -4018,15 +4023,31 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					set(Regwrena) <= '1';
 					
 				WHEN movem1 =>		--movem
+					-- Base64 change 14 (step 38): movem1 (the fetch after the mask)
+					-- sets up the first transfer itself, as the no-bus movem2 after it
+					-- did (was: setstate "01", for -(An) set(mem_addsub) and, 68020,
+					-- set(Regwrena), next movem2). It has what that step used: An on
+					-- the first read port ((An), (An)+: the first address, with
+					-- use_base), the address ALU's An - size (-(An): the first
+					-- address, movem_first_sub) and the same value from the ALU, which
+					-- the 68020 writes to An now (movem_an_now; a test bench check on
+					-- the core before compared both with the old step's, 402 cases)
 					IF last_data_read(15 downto 0)/=X"0000" THEN
-						setstate <="01";
+						set(movem_action) <= '1';
+						set(mem_addsub) <= '1';
+						next_micro_state <= movem2;
+						IF opcode(10)='0' THEN
+							setstate <="11";
+							set(write_reg) <= '1';
+						ELSE
+							setstate <="10";
+						END IF;
 						IF opcode(5 downto 3)="100" THEN
-							set(mem_addsub) <= '1';
+							movem_first_sub <= '1';
 							IF cpu(1)='1' THEN
-								set(Regwrena) <= '1';	--tg
+								movem_an_now <= '1';	--tg
 							END IF;
 						END IF;
-						next_micro_state <= movem2;
 					END IF;
 				WHEN movem2 =>		--movem
 					IF movem_run='0' THEN
