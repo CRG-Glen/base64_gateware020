@@ -1,6 +1,7 @@
 # Step 38: fewer core steps (the big push)
 
-Status: **building** (8 December 2026). Glen: "please make all possible
+Status: **waiting for Glen's hardware test** (8 December 2026; test
+bitstreams `bitstreams/step38_core/`, seed 9). Glen: "please make all possible
 performance gains to the core ... I'd like to give it a big push here"
 (several changes together, accepting the risk). Branch `step38-core`,
 from `main` (v2.2).
@@ -179,3 +180,14 @@ on the v2.2 core); bus, top, fastmem, every bench; a build.
   condition the old X"00000004" was reached under is `pc4_sel`).
   Behaviour-neutral: isa, bus, top, fastmem and bench c step and clock
   counts identical. Mutant (never +4): caught by bench c.
+- Build (items 1-9, commit 9abe610): seeds 1-8: 7 of 8 pass, best 1.690x
+  (adapter ctrl -> logic 10.82 ns, placement); adapter->kernel -> kernel
+  down from 20.54 to 16.98 ns (change 17 did its job). Seeds 9-16 on the
+  same netlist (`--skip-synth`): 7 of 8 pass; **seed 9: worst 1T +1.13 ns,
+  1.19x / 1.49x / 1.638x at 16x / 20x / 22x**, packaged as
+  `bitstreams/step38_core/`. 14 of 16 pass in all (the two fails are
+  adapter ctrl -> logic, -0.32 and -0.03 ns).
+- Summary against v2.2 (sim): bench c 55,320 -> 52,740 clocks (-4.7%);
+  bench op: lea d16(An) 3 -> 2 steps, an indexed load 4 -> 3, movem 15
+  out + in 38 -> 35, divu/divs.w 18 -> 9, .l 36 -> 16. To do after
+  Glen's run: his numbers here and in docs/HISTORY.md / README.md.
