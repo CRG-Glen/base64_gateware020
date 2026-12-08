@@ -378,6 +378,9 @@ architecture logic of TG68KdotC_Kernel is
 	signal ea2_disp			: std_logic_vector(31 downto 0);
 	-- Base64 change 12 (step 38): brief-format indexing in ld_AnXn1 / st_AnXn1
 	signal idx1					: bit;
+	-- Base64 change 13 (step 38): jsr (An) pushes in the step after its decode
+	signal jsr_an				: bit;
+	signal jsr_an_d			: bit;
 	signal reg_QX				: std_logic_vector(31 downto 0);
 	signal QXbrief				: std_logic_vector(15 downto 0);
 	signal briefdataX			: std_logic_vector(31 downto 0);
@@ -634,6 +637,13 @@ ALU: TG68K_ALU
 	-- word itself (registered at the decode), scaled and sign-extended as
 	-- briefdata does for the old path, plus d8. The step then does what
 	-- ld_AnXn2 / st_AnXn2 did. Full-format extensions keep the old path
+	-- Base64 change 13 (step 38): jsr (An) went decode, a no-bus step on An
+	-- (the PC loads it), the push, the target's fetch. Now the decode sets up
+	-- the push at once and the push step loads the PC from An, which the
+	-- decode put on the second read port (source_lowbits, change 11): one
+	-- step fewer
+	jsr_an <= '1' WHEN ea2_op='1' AND ea2_kind="10" AND decodeOPC='1' AND opcode(5 downto 3)="010" ELSE '0';
+
 	idx1 <= '1' WHEN (micro_state=ld_AnXn1 OR micro_state=st_AnXn1) AND
 	                 (brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2)) ELSE '0';
 
@@ -1248,6 +1258,9 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 					memaddr_delta_rega <= addr_p2;
 				ELSIF (memmaskmux(3)='0' AND cand='0') OR exec(mem_addsub)='1' THEN
 					memaddr_delta_rega <= addsub_q;
+				ELSIF jsr_an_d='1' THEN		-- Base64 change 13: jsr (An)'s target, An, once
+					memaddr_delta_rega <= reg_QB;	-- the push is done (a split push's second half
+													-- fetches at TG68_PC_add, the PC loaded below)
 				ELSIF set(restore_ADDR)='1' THEN
 					memaddr_delta_rega <= tmp_TG68_PC;
 				ELSIF exec(direct_delta)='1' THEN
@@ -1406,6 +1419,8 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 --					END IF;
 					IF set_ea2='1' AND ea2_kind(1)='1' THEN	-- Base64 change 11: jsr, jmp
 						TG68_PC <= ea2;
+					ELSIF jsr_an_d='1' THEN		-- Base64 change 13: jsr (An)
+						TG68_PC <= reg_QB;
 					ELSIF exec(directPC)='1' THEN
 						TG68_PC <= data_read;
 					ELSIF exec(ea_to_pc)='1' THEN
@@ -1620,7 +1635,7 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 				END IF;	
 				exec(get_2ndOPC) <= set(get_2ndOPC) OR setopcode;
 				-- Base64 change 11: the step after ea2 is not an address step
-				exec(get_ea_now) <= set(get_ea_now) AND NOT set_ea2;
+				exec(get_ea_now) <= set(get_ea_now) AND NOT set_ea2 AND NOT jsr_an;
 			END IF;	
 		END IF;	
 	END PROCESS;
@@ -2811,10 +2826,16 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 										IF exec(longaktion)='0' OR long_done='1' THEN
 											skipFetch <= '1';
 										END IF;
-										IF set_ea2='0' THEN
+										IF set_ea2='0' AND jsr_an='0' THEN
 											setstate <="01";
 											set(ea_to_pc) <= '1';
 										END IF;
+									END IF;
+									IF jsr_an='1' THEN		-- Base64 change 13: push next, the PC loads An there
+										set(presub) <= '1';
+										setstackaddr <='1';
+										setstate <="11";
+										next_micro_state <= nopnop;
 									END IF;
 									IF set_ea2='1' THEN		-- Base64 change 11: the PC loads ea2 here
 										IF opcode(6)='0' THEN		-- jsr: push the return PC next
@@ -3623,10 +3644,12 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 	        IF Reset='1' THEN
 				micro_state <= ld_nn;
 				brspec <= '0';		-- Base64 change 6
+				jsr_an_d <= '0';	-- Base64 change 13
 			ELSIF clkena_lw='1' THEN
 				trapd <= trapmake;
 				micro_state <= next_micro_state;
 				brspec <= set_brspec;		-- Base64 change 6
+				jsr_an_d <= jsr_an;		-- Base64 change 13
 				IF set_brspec='1' THEN
 					br_tgt <= br_tgt_c;
 				END IF;
@@ -4393,7 +4416,7 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 	
 				WHEN OTHERS => NULL;
 			END CASE;
-			IF set_ea2='1' THEN		-- Base64 change 11: no further address step
+			IF set_ea2='1' OR jsr_an='1' THEN		-- Base64 changes 11, 13: no further address step
 				setnextpass <= '0';
 			END IF;
 	END PROCESS;
