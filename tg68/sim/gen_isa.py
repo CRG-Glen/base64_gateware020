@@ -408,6 +408,22 @@ def jea(c, L):
     xv = abs(xv); idx = xv * sc      # d8 then never 0, which gas refuses as a "branch offset"
     pre = ['move.l #%d,%%a%d' % (xv, xr)]
     return pre, '(2b-(%d),%%pc,%s)' % (idx, X), []
+# step 38: a word index whose register's upper half is not the sign of its
+# lower half (the index registers are small elsewhere, so .w and .l agree):
+# the brief-format index in ld_AnXn1 / st_AnXn1 (kernel change 12)
+def idxw(c, L):
+    n = R.randrange(4); sc = R.choice([1, 2, 4, 8])
+    while True:                     # an operand inside the scratch area, d8 in range
+        lo = R.randint(-6, 6); t = SCR + 8 + R.randrange(SZ - 16)
+        d = t - c.a[n] - lo * sc
+        if -128 <= d <= 127:
+            break
+    c.a[4] = ((R.getrandbits(16) << 16) | (lo & 0xFFFF)) & 0xFFFFFFFF
+    e = '(%d,%%a%d,%%a4.w*%d)' % (d, n, sc)
+    return R.choice(['lea %s,%%a5' % e, 'move.l %s,%%d1' % e, 'move.w %s,%%d2' % e, 'move.l %%d3,%s' % e,
+                     'add.l %s,%%d4' % e, 'pea %s' % e, 'move.l %s,(%%a3)' % e])
+if args.only:
+    form('idxw')(lambda c, L: [idxw(c, L)])
 if args.only:
     def f(c, L):
         pre, e, setup = jea(c, L)

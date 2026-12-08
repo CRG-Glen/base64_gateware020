@@ -376,6 +376,11 @@ architecture logic of TG68KdotC_Kernel is
 	signal ea2					: std_logic_vector(31 downto 0);
 	signal ea2_base			: std_logic_vector(31 downto 0);
 	signal ea2_disp			: std_logic_vector(31 downto 0);
+	-- Base64 change 12 (step 38): brief-format indexing in ld_AnXn1 / st_AnXn1
+	signal idx1					: bit;
+	signal reg_QX				: std_logic_vector(31 downto 0);
+	signal QXbrief				: std_logic_vector(15 downto 0);
+	signal briefdataX			: std_logic_vector(31 downto 0);
 		 
 	signal last_data_read	: std_logic_vector(31 downto 0);
 	signal last_data_in		: std_logic_vector(31 downto 0);
@@ -617,9 +622,20 @@ ALU: TG68K_ALU
 	-- the same sum one step early (a test bench check on the unchanged core
 	-- compared the two on 9,600 steps before the change)
 	set_ea2 <= '1' WHEN ea2_op='1' AND
-	                    (micro_state=ld_nn OR micro_state=ld_dAn1 OR micro_state=ld_AnXn2) AND
+	                    (micro_state=ld_nn OR micro_state=ld_dAn1 OR micro_state=ld_AnXn2 OR
+	                     (micro_state=ld_AnXn1 AND idx1='1')) AND
 	                    (exec(longaktion)='0' OR long_done='1') ELSE '0';
 	ea2_push <= '1' WHEN set_ea2='1' AND (ea2_kind="01" OR ea2_kind="10") ELSE '0';
+
+	-- Base64 change 12 (step 38): a brief-format index, d8(An,Xn) and
+	-- d8(PC,Xn), is added in ld_AnXn1 / st_AnXn1 (the step that fetches the
+	-- word after the brief), not in a following no-bus ld_AnXn2 / st_AnXn2:
+	-- Xn comes from a third register-file read port addressed by the brief
+	-- word itself (registered at the decode), scaled and sign-extended as
+	-- briefdata does for the old path, plus d8. The step then does what
+	-- ld_AnXn2 / st_AnXn2 did. Full-format extensions keep the old path
+	idx1 <= '1' WHEN (micro_state=ld_AnXn1 OR micro_state=st_AnXn1) AND
+	                 (brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2)) ELSE '0';
 
 	-- Used only with aligned data/extension pairs.
 	-- Base64 change 7: the second word of a pair is addr + 2 at 2 mod 4 too
@@ -772,6 +788,7 @@ PROCESS (clk, regfile, RDindex_A, RDindex_B, exec)
 	BEGIN
 		reg_QA <= regfile(RDindex_A);
 		reg_QB <= regfile(RDindex_B);
+		reg_QX <= regfile(conv_integer(brief(15 downto 12)));	-- Base64 change 12
 		IF rising_edge(clk) THEN
 		    IF clkena_lw='1' THEN
 				rf_source_addrd <= rf_source_addr;
@@ -1071,8 +1088,25 @@ PROCESS (clk)
 -----------------------------------------------------------------------------
 -- brief
 -----------------------------------------------------------------------------
-PROCESS (brief, OP1out, OP1outbrief, cpu)
+PROCESS (brief, OP1out, OP1outbrief, cpu, reg_QX, QXbrief)
 	BEGIN
+		-- Base64 change 12: the same from the third read port
+		IF brief(11)='1' THEN
+			QXbrief <= reg_QX(31 downto 16);
+		ELSE
+			QXbrief <= (OTHERS=>reg_QX(15));
+		END IF;
+		briefdataX <= QXbrief&reg_QX(15 downto 0);
+		IF extAddr_Mode=1 OR (cpu(1)='1' AND extAddr_Mode=2) THEN
+			CASE brief(10 downto 9) IS
+				WHEN "00" => briefdataX <= QXbrief&reg_QX(15 downto 0);
+				WHEN "01" => briefdataX <= QXbrief(14 downto 0)&reg_QX(15 downto 0)&'0';
+				WHEN "10" => briefdataX <= QXbrief(13 downto 0)&reg_QX(15 downto 0)&"00";
+				WHEN "11" => briefdataX <= QXbrief(12 downto 0)&reg_QX(15 downto 0)&"000";
+				WHEN OTHERS => NULL;
+			END CASE;
+		END IF;
+
 		IF brief(11)='1' THEN
 			OP1outbrief <= OP1out(31 downto 16);
 		ELSE
@@ -1151,6 +1185,8 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 		-- Base64 change 11: the displacement, also for ea2
 		IF exec(briefext)='1' THEN
 			ea2_disp <= briefdata+memaddr_delta;
+		ELSIF idx1='1' THEN					-- Base64 change 12: Xn scaled + d8
+			ea2_disp <= briefdataX+((31 downto 8 => brief(7)) & brief(7 downto 0));
 		ELSIF setdispbyte='1' THEN
 			ea2_disp(31 downto 8) <= (OTHERS => last_data_read(7));
 			ea2_disp(7 downto 0) <= last_data_read(7 downto 0);
@@ -1161,7 +1197,7 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 			ea2_base <= ea_data;
 		ELSIF Suppress_Base='1' THEN
 			ea2_base <= (OTHERS => '0');
-		ELSIF micro_state=ld_AnXn2 THEN		-- An on the second read port there
+		ELSIF micro_state=ld_AnXn2 OR micro_state=ld_AnXn1 THEN	-- An on the second read port there
 			ea2_base <= reg_QB;
 		ELSE
 			ea2_base <= reg_QA;
@@ -3615,11 +3651,11 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					
 				WHEN ld_AnXn1 =>		-- d(An,Xn)=>, --d(PC,Xn)=>
 					IF brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2) THEN
-						setdisp <= '1';		--byte	
-						setdispbyte <= '1';
-						setstate <= "01";
-						set(briefext) <= '1';
-						next_micro_state <= ld_AnXn2;
+						-- Base64 change 12: was setdisp, setdispbyte, setstate "01",
+						-- set(briefext), next ld_AnXn2; now what ld_AnXn2 did
+						set(get_ea_now) <='1';
+						setdisp <= '1';		--brief (idx1)
+						setnextpass <= '1';
 					ELSE	
 						IF brief(7)='1'THEN		--suppress Base
 							set_suppress_base <= '1';
@@ -3707,11 +3743,12 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					
 				WHEN st_AnXn1 =>		-- =>d(An,Xn)
 					IF brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2) THEN
-						setdisp <= '1';		--byte	
-						setdispbyte <= '1';
-						setstate <= "01";
-						set(briefext) <= '1';
-						next_micro_state <= st_AnXn2;
+						-- Base64 change 12: was setdisp, setdispbyte, setstate "01",
+						-- set(briefext), next st_AnXn2; now what st_AnXn2 did
+						setstate <= "11";
+						setdisp <= '1';		--brief (idx1)
+						set(hold_dwr) <= '1';
+						next_micro_state <= nop;
 					ELSE	
 						IF brief(7)='1'THEN		--suppress Base
 							set_suppress_base <= '1';
