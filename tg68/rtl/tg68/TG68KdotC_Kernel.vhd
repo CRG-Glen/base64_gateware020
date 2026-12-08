@@ -574,9 +574,13 @@ ALU: TG68K_ALU
 	       opcode(5 downto 4)="00"))) ELSE '0';
 
 	-- Accepting both words skips the following operand-only bus step.
+	-- Base64 change 9 (step 38): at any even address, not only at 0 mod 4
+	-- (was addr(1 downto 0)="00"), as change 7 did for data: the bus side
+	-- takes a pair at 2 mod 4 from the instruction cache (odd word of row
+	-- r, even word of row r+1) and otherwise leaves long_ack low
 	ext32_cand <= '1' WHEN CPU="11" AND Reset='0' AND state="00" AND
 	                      decodeOPC='1' AND memmask="100111" AND
-	                      addr(1 downto 0)="00" AND
+	                      addr(0)='0' AND
 	                      ((DataPath32(1)='1' AND imm32_op='1') OR
 	                       (DataPath32(2)='1' AND abs32_op='1')) ELSE '0';
 
