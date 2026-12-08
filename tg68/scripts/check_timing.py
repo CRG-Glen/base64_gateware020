@@ -140,6 +140,13 @@ STATIC = re.compile(r'^(g_(fastmem|sd)\.u_\w+\.(maprom_active|maprom_load|config
                     # (...and inside the fast RAM instance: seen in the step
                     # 13 build, g_fastmem.u_fastmem.fm_cfg_match = addr_match)
                     r'|g_sdram\.u_sdram\.init_done'
+                    # step 26b: the kernel-option bit (turbomem_zii, key $5E
+                    # at +$F00E), written by a CPU cycle to the board's own
+                    # registers: the kernel decodes no instruction for >= 4
+                    # clocks after that write (its next decode step is the
+                    # adapter's STEP away), and nothing reads it but the
+                    # kernel's decode; names as for the MapROM bits
+                    r'|(g_fastmem\.u_turbomem\.)?kopt_br'
                     # step 13, the run-time speed settings: spd and what is
                     # registered from it (7M grid count and half point, 1 ms
                     # count, rt_ hold, SD clock stretch), clk_sel, and the
@@ -159,7 +166,14 @@ STATIC = re.compile(r'^(g_(fastmem|sd)\.u_\w+\.(maprom_active|maprom_load|config
 # listed separately because a cache hit loads k_din one clock after ic_qd,
 # so it must NOT get the 2T read-data-latch budget the slaves get.
 ICACHE = re.compile(r'^cpu\.(ic_|dc_|g_dcache\.|dp_q|pf_d)')
+# step 35: the two extra 7 MHz samplers are clocked by clkq, the system
+# clock a quarter period later (clkgen.v), and feed only 2-flop
+# synchronisers on clk (tb_top asserts that they change only on clkq's
+# edges and that only q7_s / q7n_s read them): an asynchronous crossing,
+# like the 7M pin itself, so their paths are not timed (class X, dropped).
+ASYNC7 = re.compile(r'^(q7_smp|q7n_smp)(_|\[|$)')
 def start_class(inst):
+    if ASYNC7.match(inst): return 'X'
     if ICACHE.match(inst): return 'I'
     if STATIC.match(inst): return 'S'
     if BUSOUT.match(inst): return 'A'
@@ -200,13 +214,41 @@ WINREG = re.compile(r'^g_fastmem\.u_fastmem\.(owns_r|cpu_win_r|mr_win_r|fm_win)(
 # SETTLE. Every kernel-started path into these cells gets that shorter budget
 # (address, and conservatively every other pin); paths from anything else are
 # ordinary 1T logic, as before.
-CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag)(\.|_|\[|$)')
+CRAM = re.compile(r'^cpu\.(ic_data|ic_tag|g_dcache\.dc_data|g_dcache\.dc_tag'
+                  # step 27: the data-read predictor's go registers are
+                  # loaded from the kernel's outputs (bus state, pair offer,
+                  # address) on the same edge, two clocks after the kernel's
+                  # registers moved (fp_s2; tb_top asserts that k_long_ack_p
+                  # and dp_sgo rise and dp_am changes on no other edge), so
+                  # their kernel-started paths get the same SETTLE-1.
+                  # k_long_ack_p as a start is adapter -> kernel ('M', KIN).
+                  # step 30: k_long_ack_w, a posted pair write's ack, loaded on
+                  # that edge in the same way (the same tb assertion)
+                  # step 34: ef_am (step 31's early-fetch address match) is
+                  # loaded on that same fp_s2 edge from the kernel's address,
+                  # so it is the same 2-clock case; it had been left out (the
+                  # path then had 5-6 ns of slack at 2T, so no build passed on
+                  # the 3T budget it got). ef_ok, step 34's fold of ef_hit0's
+                  # register terms, loads on that edge too (tb_top asserts
+                  # ef_am and ef_ok change on no other edge).
+                  r'|k_long_ack_p|k_long_ack_w|dp_am|dp_sgo|ef_am|ef_ok)(\.|_|\[|$)')
 # k_din_dw / k_din_dsel (step 11) are loaded at the SDRAM controller's ack
 # from its read data, in the clock the data arrives: single-cycle endpoints,
 # not read-data latches (whose 2T budget is for slaves that hold their data
 # from DTACK on). As starts they stay adapter -> kernel (KDIN, 'M').
 KDW = re.compile(r'^cpu\.(k_din_dw|k_din_dsel)(_|\[|$)')
+# step 32: an early SDRAM request (tg68_bus REQ0) uses the controller's
+# open-row decision registered from saddr_r one clock after saddr_r loads
+# the final address, and saddr_r loads it 2 clocks after the kernel moved.
+# So kernel -> saddr_r gets SETTLE-1 (class R), and saddr_r -> pre_open /
+# pre_hit / pre_ras 1T ('P'). saddr_r -> the command registers keeps its
+# 2T (the early request is only made when saddr_r does not change on its
+# edge; tb_top asserts both).
+SADDR_END = re.compile(r'^g_fastmem\.u_fastmem\.saddr_r(_|\[|$)')
+PRE_END = re.compile(r'^g_sdram\.u_sdram\.pre_(open|hit|ras)(_|\[|$)')
 def end_class(inst):
+    if SADDR_END.match(inst): return 'R'
+    if PRE_END.match(inst): return 'P'
     if KDW.match(inst): return 'O'
     if KDIN.match(inst): return 'D'
     if CRAM.match(inst): return 'R'
@@ -232,6 +274,9 @@ BUDGET = {('O','O'): 1, ('O','K'): 1, ('C','O'): 1, ('C','K'): 1,
 for _c in 'OCMKASIQ':                     # cache RAM endpoints: as 'logic' ...
     BUDGET[(_c, 'R')] = BUDGET[(_c, 'O')]
 BUDGET[('K', 'R')] = args.settle - 1      # ... except the early read
+for _c in 'OCMKASIQ':                     # step 32: saddr_r -> pre_*: 1T
+    BUDGET[(_c, 'P')] = BUDGET[(_c, 'O')]
+BUDGET[('A', 'P')] = 1
 
 # ---- longest paths, one arrival per start class ------------------------------
 indeg = collections.Counter()
@@ -242,6 +287,7 @@ for a, succ in edges.items():
 arr = {}                                  # node -> {cls: (time, pred, startinst)}
 for node, (inst, d) in clk2q.items():
     c = start_class(inst)
+    if c == 'X': continue                 # step 35: asynchronous starts
     arr.setdefault(node, {})[c] = (clkpin_delay.get(inst, 0.0) + d, None, inst)
 order = collections.deque(n for n in nodes if indeg[n] == 0)
 seen = 0
@@ -279,7 +325,7 @@ def trace(node, c):
 names = {'O': 'logic', 'C': 'clkena', 'M': 'adapter->kernel', 'K': 'kernel',
          'D': 'read-data latch', 'A': 'bus outputs', 'S': 'config regs',
          'I': 'icache/direct', 'W': 'window decode', 'Q': 'adapter ctrl',
-         'R': 'cache RAM'}
+         'R': 'cache RAM', 'P': 'SDRAM open-row decision'}
 fail = False
 print('Multicycle timing check at %.2f MHz (T = %.2f ns), STEP=%d SETTLE=%d DIN=%d DATA=%d'
       % (args.freq, T / 1000, args.step, args.settle, args.din, args.data))
@@ -292,6 +338,49 @@ for key in sorted(worst, key=lambda k: min(x[0] for x in worst[k])):
     print('%-34s %5dT %9.2f %9.2f %6d%s' % (names[key[0]] + ' -> ' + names[key[1]],
           BUDGET[key], s0[1] / 1000, s0[0] / 1000, len(lst),
           ('   <-- %d FAIL' % bad) if bad else ''))
+
+# ---- early fetch address (step 31) ---------------------------------------------
+# The kernel's memaddr_delta_rega (kernel change 8, addr_early) moves on the
+# kernel's step (T1) and the instruction cache reads it at T2 (ef_rsel), and
+# ef_a / ef_t / ef_kill load from it at T2: ONE clock. The same register also
+# reaches the cache RAMs through the kernel's address adders (addr_out ->
+# k_addr), a 2-clock path ('K' -> 'R'), and the class table cannot tell the
+# two apart at the RAM pins. So this row times the paths from those registers
+# that use no carry-chain cell (CCU2: the adders) into the cache RAMs and the
+# ef_ registers, at 1T. tb_top asserts ef_rsel == fp_s1 and that ef_a only
+# loads on the fp_s1 edge.
+EARLY = re.compile(r'^cpu\.core\.(cpu\.)?(memaddr_delta_rega|addr_early)(_|\[|$)')
+EF_END = re.compile(r'^cpu\.(ic_data|ic_tag|ef_a|ef_t|ef_kill)(\.|_|\[|$)')
+ef_arr = {}
+for node, (inst, d) in clk2q.items():
+    if EARLY.match(inst):
+        ef_arr[node] = clkpin_delay.get(inst, 0.0) + d
+ef_front = list(ef_arr)
+for _ in range(64):
+    nxt = []
+    for n in ef_front:
+        for b, d in edges.get(n, ()):
+            if 'CCU2' in b:
+                continue
+            if ef_arr[n] + d > ef_arr.get(b, -1.0):
+                ef_arr[b] = ef_arr[n] + d; nxt.append(b)
+    ef_front = nxt
+    if not ef_front:
+        break
+ef_worst = None
+for node, (inst, su) in setup.items():
+    if node in ef_arr and EF_END.match(inst):
+        sl = T + clkpin_delay.get(inst, 0.0) - su - ef_arr[node]
+        if ef_worst is None or sl < ef_worst[0]:
+            ef_worst = (sl, ef_arr[node], node)
+if not any(EARLY.match(i) for i, _ in clk2q.values()):
+    print('early fetch address: no memaddr_delta_rega registers found  <-- FAIL')
+    fail = True
+elif ef_worst is not None:
+    bad = ef_worst[0] < 0
+    fail |= bad
+    print('%-34s %5dT %9.2f %9.2f %6d%s' % ('early fetch addr -> icache (1T)', 1, ef_worst[1] / 1000,
+          ef_worst[0] / 1000, 1, '   <-- 1 FAIL' if bad else ''))
 
 # ---- SDRAM data pins (step 24) ------------------------------------------------
 # The read data goes from the sdram_dq pads straight into fabric registers

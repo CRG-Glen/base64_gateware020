@@ -61,6 +61,24 @@
 `define FPAIR_DEFAULT 1
 `endif
 
+`ifndef RPAIR2_DEFAULT
+`define RPAIR2_DEFAULT 1
+`endif
+`ifndef WPAIR2_DEFAULT
+`define WPAIR2_DEFAULT 1
+`endif
+`ifndef DPRED_DEFAULT
+`define DPRED_DEFAULT 1
+`endif
+`ifndef WPA4_DEFAULT
+`define WPA4_DEFAULT 1
+`endif
+`ifndef EFETCH_DEFAULT
+`define EFETCH_DEFAULT 1
+`endif
+`ifndef REQ0_DEFAULT
+`define REQ0_DEFAULT 1
+`endif
 module tg68_bus #(
     parameter integer STEP       = 4,  // min clocks between clkena pulses
     parameter integer SETTLE     = 3,  // clocks after clkena before sampling
@@ -83,6 +101,13 @@ module tg68_bus #(
                                        // as one pair (32-BIT SDRAM, step 8)
     parameter integer DP32_RD    = 1,  // read aligned longwords from fast RAM as
                                        // one pair on a cache miss (step 9)
+    // step 26c: 32-bit pair writes at 2 mod 4 as well (kernel change 7)
+    parameter integer WPAIR2     = `WPAIR2_DEFAULT,
+    parameter integer RPAIR2     = `RPAIR2_DEFAULT,   // step 26c: data-cache pair hits at 2 mod 4
+    parameter integer DPRED      = `DPRED_DEFAULT,    // step 27: DATA-READ PREDICTOR, a predicted data-cache hit in 4 clocks
+    parameter integer WPA4       = `WPA4_DEFAULT,     // step 30: a posted pair write steps at DECIDE (4 clocks)
+    parameter integer EFETCH     = `EFETCH_DEFAULT,   // step 31: EARLY FETCH, an unpredicted fetch hit in 4 clocks
+    parameter integer REQ0       = `REQ0_DEFAULT,     // step 32: the SDRAM request without the copy register (a clock sooner)
     parameter integer IC_AW      = 12, // log2(cache words): 12 = 4096 = 8 KB
     // Step 11 switches (1 = on; 0 = as step 10), for bisecting on hardware:
     parameter integer CHIP_IC    = 1,  // instruction cache holds chip RAM code
@@ -111,6 +136,7 @@ module tg68_bus #(
     input  wire        enPhi1,     // unused, kept for drop-in compatibility
     input  wire        enPhi2,     // unused
     input  wire        HALTn,      // external HALT: holds off new cycles
+    input  wire        brspec_en,  // step 26b: kernel change 6 on (a config register, static)
     input  wire        extReset,   // core reset (RESET+HALT, power-up)
     // TG68 step 13: cyc_idle = no cycle in progress and the SDRAM port
     // free, for the speed switch (which holds the CPU through HALTn)
@@ -146,7 +172,7 @@ module tg68_bus #(
     input  wire        cpu_win_en, // the $08000000 window exists
     input  wire        mr_load,    // MapROM: writes to the ROM banks -> SDRAM
     input  wire        mr_active,  // MapROM: reads from the ROM banks <- SDRAM
-    output reg         dp_req,
+    output wire        dp_req,
     output reg         dp_inc,     // a prefetch of the next word is about to
                                    // be requested (see DIRECT)
     output wire [31:1] eab_early,  // the kernel's address, final at DECIDE
@@ -230,7 +256,7 @@ module tg68_bus #(
     // (DWAIT), so the kernel steps at the end of DDATA instead of FINISH.
     // An adapter -> kernel register like k_din: set two clocks before the
     // kernel samples; k_din_dsel picks it and is cleared after the step.
-    reg  [15:0] k_din_dw = 16'hFFFF;
+    wire [15:0] k_din_dw;          // step 26d: a placed flip-flop (powers up FFFF), see the SDRAM read capture
     reg         k_din_dsel = 1'b0;
     // FETCH PREDICTOR (step 15, see below): the predicted word, in its own
     // adapter -> kernel register like k_din_ce; k_din_psel picks it. Both
@@ -240,12 +266,39 @@ module tg68_bus #(
     // step). The selects above it in k_dat's mux take priority.
     reg  [15:0] k_din_fp = 16'hFFFF;
     reg         k_din_psel = 1'b0;
+    // EARLY FETCH (step 31, see below): the word at the kernel's early
+    // address; k_dat takes it instead of k_din_fp under k_din_esel (both set
+    // at T3, two clocks before the earliest sample)
+    reg  [15:0] k_din_ef = 16'hFFFF;
+    // (named k_din_* so check_timing.py classes it adapter -> kernel, 2T, as
+    // k_din_psel: it changes only on the fp_s2 edge, two clocks before the
+    // earliest sample, which tb_top asserts with k_din_ef; as ef_sel the
+    // first build timed it 1T and failed by 4-6 ns)
+    reg         k_din_esel = 1'b0;
+    // DATA-READ PREDICTOR (step 27, see below): the words at the predicted
+    // data address (q1) and the next one (q2), loaded with k_din_fp, under
+    // the same select; k_dat picks them for a data read (the kernel's bus
+    // state, a kernel output: kernel -> kernel). k_long_ack_p is a
+    // predicted pair's long_ack, set two clocks before DECIDE can step it.
+    reg  [15:0] k_din_q1 = 16'hFFFF, k_din_q2 = 16'hFFFF;
+    reg         k_long_ack_p = 1'b0;
+    // PAIR WRITES IN 4 CLOCKS (step 30): a posted pair write's long_ack,
+    // set two clocks before DECIDE as k_long_ack_p is, so that the write
+    // can step at DECIDE as WR4's single words do (a pair's ack must be 2
+    // clocks old when the kernel samples it; set at DECIDE, it made the
+    // pair wait for FINISH: 5 clocks)
+    reg         k_long_ack_w = 1'b0;
+    wire        k_lack;                // the kernel's long_ack: k_long_ack | k_long_ack_p | k_long_ack_w
     wire [15:0] k_dat;                 // assigned below a_r
     wire [15:0] k_din_hmux;            // data_in_hi: k_din_ce, or k_din (step 9)
     reg  [2:0]  k_ipl    = 3'b111;
     reg         k_berr   = 1'b0;
 
     wire [31:0] k_addr;
+    wire [31:0] k_addr_e;              // step 31: the kernel's memaddr_delta_rega (kernel change 8)
+`ifdef ISA_V21
+    assign k_addr_e = 32'd0;           // (the v2.1 core has no such port; never equals a fetch's ef_am)
+`endif
     wire [15:0] k_dout;
     wire        k_nwr, k_nuds, k_nlds, k_nresetout, k_skip;
     // 32-BIT DATA PATH (step 7, m1nl's TG68K.C fork): the kernel offers an
@@ -276,10 +329,16 @@ module tg68_bus #(
         .clkena_lw3_in (k_clkena_lw3),
         .data_in    (k_dat),
         .data_in_hi (k_din_hmux),
-        .long_ack   (k_long_ack),
+        .long_ack   (k_lack),
+`ifndef ISA_V21
+        .brspec_en  (brspec_en),     // (the v2.1 core has no such port: sims of it set ISA_V21)
+`endif
         .ipl        (k_ipl),
         .berr       (k_berr),
         .addr_out   (k_addr),
+`ifndef ISA_V21
+        .addr_early (k_addr_e),      // (step 31; the v2.1 core has none: k_addr_e is 0 there)
+`endif
         .data_write (k_dout),
         .data_write_lo (k_dout_lo),
         .long_cand  (k_long_cand),
@@ -301,9 +360,18 @@ module tg68_bus #(
     reg [2:0]  fc_r = 3'b110;
     reg        uds_want = 1'b1, lds_want = 1'b1;
     assign eab = a_r;
-    assign k_dat = !k_din_sel ? (k_din_hsel ? k_din_lo : (k_din_dsel ? k_din_dw : (k_din_psel ? k_din_fp : k_din)))
-                              : ((a_r[1] | k_long_ack) ? k_din_co : k_din_ce);
-    assign k_din_hmux = k_din_hsel ? k_din : k_din_ce;
+    // (step 26c: a pair's second word is the odd bank's at 0 mod 4 and the
+    // even bank's, one row on, at 2 mod 4: a_r[1] XOR long_ack; was OR)
+    assign k_lack = k_long_ack || k_long_ack_p || k_long_ack_w;
+    // (step 27: under k_din_psel a data read takes the predicted words)
+    assign k_dat = !k_din_sel ? (k_din_hsel ? k_din_lo : (k_din_dsel ? k_din_dw
+                                 : (k_din_psel ? (((DPRED != 0) && k_bs[1]) ? (k_long_ack_p ? k_din_q2 : k_din_q1)
+                                                  : (((EFETCH != 0) && k_din_esel) ? k_din_ef : k_din_fp))
+                                 : k_din)))
+                              : ((a_r[1] ^ k_long_ack) ? k_din_co : k_din_ce);
+    // step 26c: a pair hit at 2 mod 4 has its first word in the odd bank
+    // (step 27: a predicted pair's first word is k_din_q1: neither select)
+    assign k_din_hmux = k_din_hsel ? k_din : ((k_din_sel || (DPRED == 0)) ? (a_r[1] ? k_din_co : k_din_ce) : k_din_q1);
     assign {FC2, FC1, FC0} = fc_r;
 
     // ------------------------------------------------------------------
@@ -392,8 +460,29 @@ module tg68_bus #(
     // pins); stored inverted so that yosys does not merge it with k_step
     reg  [31:1]      fp_a = 31'd0;
     (* keep *) reg   fp_rsel_n = 1'b1;
+    // step 31: in the clock after that (T1-T2: ef_rsel, a copy of fp_s1
+    // that powers on high, so yosys keeps it) the instruction cache reads
+    // the kernel's early address (k_addr_e, a kernel register: 1T, its own
+    // check_timing row), so that an unpredicted fetch is looked up a clock
+    // before DECIDE
+    (* keep *) reg   ef_rsel = 1'b1;
     wire [IC_AW-2:0] ic_ra = ((FPRED != 0) && !fp_rsel_n) ? fp_a[IC_AW:2]
+                           : ((EFETCH != 0) && ef_rsel)   ? k_addr_e[IC_AW:2]
                                                           : k_addr[IC_AW:2];   // row: both banks
+    // step 26c: the data cache's even bank reads the next row for an address
+    // at 2 mod 4, so that a longword there (odd word of row r, even word of
+    // row r+1) is one lookup. (A single word at 2 mod 4 uses the odd bank.)
+    // step 27: in the clock after a step the data cache reads the
+    // predicted data address instead (dp_ro / dp_re, both banks; its odd
+    // bank gets its own multiplexer, dc_ra_o), under dp_rsel, a third copy
+    // of the step-clock select (high, so not merged with fp_rsel_n; powers
+    // on high, so not merged with k_step)
+    reg  [IC_AW-2:0] dp_ro = {(IC_AW-1){1'b0}}, dp_re = {(IC_AW-1){1'b0}};
+    (* keep *) reg   dp_rsel = 1'b1;
+    wire [IC_AW-2:0] dc_ra_ke = k_addr[IC_AW:2] + {{(IC_AW-2){1'b0}}, (RPAIR2 != 0) && k_addr[1]};
+    wire [IC_AW-2:0] dc_ra_e = (DPRED != 0) ? (dp_rsel ? dp_re : dc_ra_ke)
+                             : (((FPRED != 0) && !fp_rsel_n) ? fp_a[IC_AW:2] : dc_ra_ke);
+    wire [IC_AW-2:0] dc_ra_o = (DPRED != 0) ? (dp_rsel ? dp_ro : k_addr[IC_AW:2]) : ic_ra;
     reg  [15:0]      ic_dq_e, ic_dq_o;
     reg  [TAGW-1:0]  ic_tq_e, ic_tq_o;
     reg              ic_we = 1'b0;
@@ -511,8 +600,10 @@ module tg68_bus #(
             dc_tag_e[i]  = {TAGW{1'b0}}; dc_tag_o[i] = {TAGW{1'b0}};
         end
         always @(posedge clk) begin
-            dq_e <= dc_data_e[ic_ra]; dq_o <= dc_data_o[ic_ra];
-            tq_e <= dc_tag_e[ic_ra];  tq_o <= dc_tag_o[ic_ra];
+            // step 26c: the even bank one row on for an address at 2 mod 4
+            // (a pair's second word), from the kernel's address only
+            dq_e <= dc_data_e[dc_ra_e]; dq_o <= dc_data_o[dc_ra_o];   // (step 27: dc_ra_o, was ic_ra)
+            tq_e <= dc_tag_e[dc_ra_e];  tq_o <= dc_tag_o[dc_ra_o];
             if (dc_we && !dc_wa[0]) begin
                 dc_data_e[dc_wa[IC_AW-1:1]] <= dc_wd;
                 dc_tag_e[dc_wa[IC_AW-1:1]]  <= dc_wt;
@@ -555,6 +646,16 @@ module tg68_bus #(
     // one clock after the first (pw_upd2, from dp_wdata_lo); still >= 1
     // clock before the next lookup's early read.
     reg  pw_upd2 = 1'b0;
+    // step 30: a pair write that steps at DECIDE (k_long_ack_w) sets pw_upd
+    // on the step edge, a clock later against the next cycle than FINISH
+    // did, so the second word's update lands ON the next DECIDE edge, where
+    // the RAMs read the lookup's row (they return the old entry). pw2_land
+    // is high in that DECIDE clock: a cache lookup waits one clock (the
+    // RAMs read again). The predictors are covered by fp_bad / dp_bad.
+    reg  pw2_d1 = 1'b0, pw2_land = 1'b0;
+    // step 26c: the pair's second word's cache index (a_r + 1), loaded with
+    // pw_upd2 (a_r is stable from DECIDE on)
+    reg  [IC_AW-1:0] pw2_a = {IC_AW{1'b0}};
     //
     // IC KEEP (step 17). Up to v2.0 every CPU write dropped the instruction-
     // cache entry at its index whatever that entry held, so a write to X
@@ -730,6 +831,7 @@ module tg68_bus #(
     reg  [TAGW-1:0] fp_tq;
     reg         fp_s1 = 1'b0, fp_s2 = 1'b0;   // k_step, one and two clocks on
     reg         fp_v = 1'b0, fp_kill = 1'b0;
+    reg         fp_ok = 1'b0;   // step 34: fp_v && ic_on && !k_din_esel, see fp_hit0
     wire        fp_bad  = ic_we && (ic_wa == fp_a[IC_AW:1]);
     (* keep *) reg [31:1] fp_ac = 31'h7FFFFFFF;
     // fp_hit0: the fetch is the predicted one. A new cycle of any kind
@@ -747,7 +849,50 @@ module tg68_bus #(
     // branch sees fp_hit0, and router1 (exp-router1) gave every build more
     // margin, so step 21 puts it back (FPAIR; -DFPAIR_DEFAULT=0 for 15b's).
     wire        k_pcand = (FPAIR != 0) && (DP32_ACK != 0) && k_long_cand && !k_addr[1];
-    wire        fp_hit0 = (FPRED != 0) && fp_v && ic_on && (k_bs == 2'b00) && !k_skip
+    // ------------------------------------------------------------------
+    // EARLY FETCH (step 31). For a fetch the kernel's address is its
+    // register memaddr_delta_rega (use_base and memaddr_delta_regb are 0;
+    // addr_out is that through two 32-bit adders, final up to 14.5 ns
+    // later): kernel change 8 brings it out (k_addr_e), and it was the
+    // fetch's address on all 9,254 fetches of bench c (step 31's
+    // EARLYMEAS). So the instruction cache reads it a clock early:
+    //   T1-T2 (ef_rsel)  ic_ra = k_addr_e's row; the RAMs read it at T2
+    //   T2 (fp_s1)       ef_a / ef_t <= k_addr_e / its tag (1T)
+    //   T3 (fp_s2)       k_din_ef / ef_tq <= the word / tag; k_din_esel = the
+    //                    address is not the fetch predictor's (a jump);
+    //                    ef_am = the kernel's address is ef_a (2T, class R)
+    //   DECIDE           ef_hit0: k_din_esel, ef_am, the tag compare (registers,
+    //                    as CCMP's), no instruction-cache write to the
+    //                    entry since the read (ef_kill), not a pair
+    // fp_hit0 needs !k_din_esel (fp_a is not the address then; the word on
+    // k_dat is k_din_ef). Sim-only check: ef_chk_bad.
+    reg  [31:1]     ef_a = 31'd0;
+    reg  [TAGW-1:0] ef_t = {TAGW{1'b0}}, ef_tq = {TAGW{1'b0}};
+    reg             ef_am = 1'b0, ef_kill = 1'b0;
+    // Step 34: ef_hit0's register terms k_din_esel and ef_am, and ic_on,
+    // folded into ef_ok on the T3 edge (fp_s2), where the first two load:
+    // ic_on_r was the head of most of the paths that set the 22x ratio
+    // (ic_on_r -> the fetch-hit terms -> k_skip -> DECIDE's next-state mux
+    // -> dp_fast / bus_berr / k_din / core_fc, 8-12 cells). ic_on a clock
+    // early is safe as for cc_on_k (step 14): every flush trigger and CACR
+    // change is >= SETTLE clocks before a DECIDE, and at the end of a flush
+    // sweep the early value can only say "off" (a miss, never a false hit).
+    // The tag compare stays here (ef_tq loads from the RAM on that edge: a
+    // compare behind the RAM in the same clock missed 1T by 3 ns), and so
+    // does ef_kill (a cache write can set it while DECIDE waits).
+    // Sim-only check: ef_ok_bad.
+    reg             ef_ok = 1'b0;
+    wire            ef_bad1 = ic_we && (ic_wa == k_addr_e[IC_AW:1]);   // landing at T2, the read's edge
+    wire            ef_bad2 = ic_we && (ic_wa == ef_a[IC_AW:1]);       // from T2 on
+    // (ef_kill covers instruction-cache writes landing from T2 to T3: a
+    // store just before the jump lands at T2 / T3; one landing on the
+    // DECIDE edge can only be a fill, which writes the same word)
+    wire            ef_hit0 = (EFETCH != 0) && ef_ok && (ef_tq == ef_t) && !ef_kill
+                              && (k_bs == 2'b00) && !k_skip && !k_pcand;
+    // Step 34: fp_ok is fp_v with ic_on (a clock early, as ef_ok) and "not
+    // a jump" (!k_din_esel, loaded on the same edge) folded in: written
+    // wherever fp_v is, with the same values. Sim-only check: fp_ok_bad.
+    wire        fp_hit0 = (FPRED != 0) && fp_ok && (k_bs == 2'b00) && !k_skip
                           && (k_addr[31:1] == fp_ac) && !k_pcand;
     wire        fp_hit  = fp_hit0 && BGn && BGACKn && BRn && HALTn;
 
@@ -787,6 +932,59 @@ module tg68_bus #(
                    && (k_addr[23:19] == 5'b11111 || k_addr[23:19] == 5'b11100);
     wire k_mr    = k_mrwin && (k_nwr ? mr_active : mr_load);
     wire k_fast  = (DIRECT != 0) && (k_z2 || k_cpuw || k_mr);
+    // ------------------------------------------------------------------
+    // DATA-READ PREDICTOR (step 27): the fetch predictor's mechanism for
+    // data reads, on the data cache's own RAMs. The prediction is the last
+    // data read's byte address plus its size (a pair 4, a word 2, a byte
+    // 1: a byte at an even address predicts its own word), loaded on every
+    // DECIDE clock of a data read (the kernel's outputs are final there)
+    // with what the pipeline needs precomputed: dp_a (the word), dp_a1
+    // (the next word), the RAM rows dp_ro (odd bank: dp_a's row) and dp_re
+    // (even bank: dp_a1's row, which is dp_a's when dp_a is even), and the
+    // two tags dp_t1 / dp_t2.
+    //   step edge T0    (k_step, dp_rsel high T0-T1)
+    //   T1              both banks read dp_ro / dp_re
+    //   T2 (fp_s1)      k_din_q1 = word at dp_a, k_din_q2 = word at dp_a1
+    //                   (dp_a[1] picks the banks), tags dp_tq1 / dp_tq2;
+    //                   k_din_psel (shared with the fetch predictor)
+    //   T3 (fp_s2)      from the kernel's outputs 2 clocks after they moved
+    //                   (as the RAMs' read address: check_timing class 'R'):
+    //                   dp_am = the kernel's address is dp_a; k_long_ack_p =
+    //                   a data read offering the pair the lookup would take,
+    //                   both words valid; dp_sgo = a data read of one word
+    //                   (no such pair), dp_a's word valid
+    //   T3..T4 DECIDE   dp_am and k_long_ack_p or dp_sgo (registers only)
+    //                   step the kernel
+    // k_long_ack_p does not wait for the address compare: it reaches the
+    // kernel only through a step, and DECIDE steps here only with dp_am;
+    // otherwise it is cleared there, >= 2 clocks before any other step.
+    // (Step 27's first build compared the address in front of k_long_ack_p
+    // and in DECIDE: 23.4-25 ns against 2T, and the DECIDE compare in
+    // front of the whole data branch missed 1T by up to 2.2 ns.) The fast
+    // RAM / ROM decode stays, as in the lookup's k_look: the data cache
+    // fills on ic_ok (icache_win), which is not the same window
+    // (tb_tg68_bus predicted 638 reads without it).
+    // A write to either entry from the step on (dc_we: a posted write's
+    // update lands at T2 and its pair's second word at T3, a fill any
+    // time) drops it (dp_kill / dp_bad, as fp_kill). A fill after T3 is
+    // harmless: it writes memory's current word and the CPU is fast RAM's
+    // only writer. Sim-only check: dp_chk_bad.
+    reg  [31:1]      dp_a = 31'd0, dp_a1 = 31'd1;
+    reg  [TAGW-1:0]  dp_t1 = {TAGW{1'b0}}, dp_t2 = {TAGW{1'b0}}, dp_tq1, dp_tq2;
+    reg              dp_kill = 1'b0, dp_am = 1'b0, dp_sgo = 1'b0;
+    wire             dp_bad   = dc_we && (dc_wa == dp_a[IC_AW:1] || dc_wa == dp_a1[IC_AW:1]);
+    // the pair the cache lookup would take (DECIDE's k_long_ack guess)
+    wire             k_dpair_ok = (DP32_ACK != 0) && k_long_cand
+                                  && (!k_addr[1] || ((RPAIR2 != 0) && k_addr[9:2] != 8'hFF));
+    wire             k_dread  = (k_bs == 2'b10) && k_nwr && dc_on && (k_fast || k_rom);
+    wire             dp_ok1   = (DPRED != 0) && (dp_tq1 == dp_t1) && !dp_kill && !dp_bad;
+    wire             dp_lap   = dp_ok1 && (dp_tq2 == dp_t2) && k_dread && k_dpair_ok;
+    wire             dp_sg    = dp_ok1 && k_dread && !k_dpair_ok;
+    // DECIDE: registers only
+    wire             dp_go    = dp_am && (k_long_ack_p || dp_sgo);
+    // the next prediction, from this read
+    wire [31:0]      dp_nxt   = k_addr + (k_dpair_ok ? 32'd4 : (!k_nuds && !k_nlds) ? 32'd2 : 32'd1);
+    wire [31:0]      dp_nxt1  = k_addr + (k_dpair_ok ? 32'd6 : (!k_nuds && !k_nlds) ? 32'd4 : 32'd3);
     //
     // Two things keep the CPU from waiting on the SDRAM at all:
     //   * POSTED WRITES. A fast RAM write is handed to the controller and
@@ -803,17 +1001,171 @@ module tg68_bus #(
     // on any write to its word, and on reset.
     reg         dp_req_i = 1'b0;
     reg         dp_fast  = 1'b0;   // current cycle is a fast RAM cycle
-    reg  [15:0] dp_q;
+    // (step 36: loaded on every DECIDE clock, below, not in cyc_begin. It is
+    // read only in CCMP and CFREE, both entered only from DECIDE's cycle
+    // start, on the edge that loads it; on a hit nothing reads it before
+    // the next DECIDE. In cyc_begin its enable carried the hit compares.)
+    wire [15:0] dp_q;              // step 26d: placed flip-flops, see the SDRAM read capture
     reg         dp_busy  = 1'b0;   // a request is in flight
     reg  [1:0]  dp_kind  = 2'd0;   // 1 read (sequencer), 2 posted write, 3 prefetch
     reg         pf_valid = 1'b0;
     reg  [31:1] pf_a;      // written only when a prefetch is issued (DDATA);
                            // every use is >= 4 clocks later (next DECIDE,
                            // or the fill after its ack): a 2T source
-    reg  [15:0] pf_d;
+    wire [15:0] pf_d;              // step 26d: placed flip-flops, see the SDRAM read capture
+    // step 32: with REQ0 the request goes out on the edge the adapter makes
+    // it (dp_req_i), a clock sooner than the copy (dp_req_q). The
+    // controller's open-row decision (pre_hit / pre_open / pre_ras) is
+    // registered from fastmem_zii's saddr_r a clock ahead, so it is right
+    // for an early request only if saddr_r loaded the final address on the
+    // edge BEFORE the request's, i.e. dp_hold (dp_busy) was low two clocks
+    // before (dp_bsy2). Otherwise the request goes out through the copy,
+    // as before. (Without this, fastmem: a stale open-row decision and a
+    // WRITE to a closed bank.) The kernel's address must then be final
+    // at saddr_r 2 clocks after the kernel moved: check_timing class R.
+    // A prefetch's dp_inc rises the clock before its request and saddr_r
+    // takes the next word on the request's edge: its column would then be
+    // one clock old at the controller, so a prefetch whose dp_inc has just
+    // risen (dp_inc_r) goes through the copy too. tb_top asserts that an
+    // early request never sees saddr_r change on its edge.
+    reg dp_req_q = 1'b0, dp_bsy1 = 1'b1, dp_bsy2 = 1'b1, dp_inc_q = 1'b0, dp_inc_r = 1'b0;
+    // step 36: the early-request gate as one register (dp_bsy2 and dp_inc_r
+    // folded from their own inputs a clock earlier): it was two terms at
+    // the head of the request into sdram_ctrl's open-row / RAS logic, the
+    // near-failing paths' first head once the hit compares had moved.
+    // Sim-only check: dp_eok_bad.
+    reg dp_eok = 1'b0;
     always @(posedge clk) begin
-        dp_req <= dp_req_i;
+        dp_req_q <= dp_req_i;
+        dp_bsy1  <= dp_busy;
+        dp_bsy2  <= dp_bsy1;
+        dp_inc_q <= dp_inc;
+        dp_inc_r <= dp_inc && !dp_inc_q;
+        dp_eok   <= !dp_bsy1 && !(dp_inc && !dp_inc_q);   // step 36: = !dp_bsy2 && !dp_inc_r
     end
+    wire   dp_req_e = dp_req_i && !dp_req_q && !dp_bsy2 && !dp_inc_r;   // (sim: an early request)
+    assign dp_req = (REQ0 != 0) ? (dp_req_i && (dp_eok || dp_req_q)) : dp_req_q;
+`ifndef YOSYS
+    integer dp_eok_bad = 0;
+    always @(posedge clk) if (dp_eok != (!dp_bsy2 && !dp_inc_r)) begin
+        dp_eok_bad = dp_eok_bad + 1;
+        if (dp_eok_bad <= 3) $display("%0t: tg68_bus: dp_eok differs from !dp_bsy2 && !dp_inc_r", $time);
+    end
+`endif
+
+    // SDRAM READ CAPTURE (step 26d). k_din_dw, dp_q and pf_d load only from
+    // dp_rdata (the SDRAM pins through fastmem_zii's multiplexer), so each
+    // is one flip-flop per bit with one enable, and the flip-flops are
+    // placed instances (scripts/gen_dq_cap.py) a fixed distance from their
+    // pins: the pin paths must stay between 1.55 and 4.50 ns (step 24) and
+    // the placer left the high byte 4-6 ns away. The enables are the loads
+    // the sequencer below had (all in its non-reset branch):
+    //   k_din_dw: DWAIT on dp_ack
+    //   dp_q:     DWAIT on dp_ack, every DDATA (a pair's second word), a
+    //             prefetch's ack (for its data-cache fill)
+    //   pf_d:     every DDATA, every clock of a prefetch (pf_valid is 0
+    //             until its ack, the last load)
+    wire kdw_ce = !extReset && (q == Q_DWAIT) && dp_ack;
+    wire dpq_ce = !extReset && (((q == Q_DWAIT) && dp_ack) || (q == Q_DDATA) || (dp_ack && dp_kind == 2'd3));
+    wire pfd_ce = !extReset && ((q == Q_DDATA) || (dp_kind == 2'd3));
+    // ---- SDRAM read capture: generated by scripts/gen_dq_cap.py --x 50, do not edit ----
+    (* BEL="X50/Y14/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff0 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[0]), .Q(k_din_dw[0]));
+    (* BEL="X50/Y8/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff1 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[1]), .Q(k_din_dw[1]));
+    (* BEL="X50/Y11/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff2 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[2]), .Q(k_din_dw[2]));
+    (* BEL="X50/Y2/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff3 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[3]), .Q(k_din_dw[3]));
+    (* BEL="X49/Y11/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff4 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[4]), .Q(k_din_dw[4]));
+    (* BEL="X50/Y5/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff5 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[5]), .Q(k_din_dw[5]));
+    (* BEL="X49/Y8/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff6 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[6]), .Q(k_din_dw[6]));
+    (* BEL="X49/Y2/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff7 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[7]), .Q(k_din_dw[7]));
+    (* BEL="X50/Y35/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff8 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[8]), .Q(k_din_dw[8]));
+    (* BEL="X49/Y35/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff9 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[9]), .Q(k_din_dw[9]));
+    (* BEL="X50/Y32/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff10 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[10]), .Q(k_din_dw[10]));
+    (* BEL="X49/Y32/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff11 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[11]), .Q(k_din_dw[11]));
+    (* BEL="X48/Y35/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff12 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[12]), .Q(k_din_dw[12]));
+    (* BEL="X50/Y26/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff13 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[13]), .Q(k_din_dw[13]));
+    (* BEL="X49/Y26/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff14 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[14]), .Q(k_din_dw[14]));
+    (* BEL="X48/Y26/SLICEA.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("SET"), .SRMODE("LSR_OVER_CE"))
+        k_din_dw_ff15 (.CLK(clk), .LSR(1'b0), .CE(kdw_ce), .DI(dp_rdata[15]), .Q(k_din_dw[15]));
+    (* BEL="X50/Y14/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff0 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[0]), .Q(dp_q[0]));
+    (* BEL="X50/Y8/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff1 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[1]), .Q(dp_q[1]));
+    (* BEL="X50/Y11/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff2 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[2]), .Q(dp_q[2]));
+    (* BEL="X50/Y2/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff3 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[3]), .Q(dp_q[3]));
+    (* BEL="X49/Y11/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff4 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[4]), .Q(dp_q[4]));
+    (* BEL="X50/Y5/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff5 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[5]), .Q(dp_q[5]));
+    (* BEL="X49/Y8/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff6 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[6]), .Q(dp_q[6]));
+    (* BEL="X49/Y2/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff7 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[7]), .Q(dp_q[7]));
+    (* BEL="X50/Y35/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff8 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[8]), .Q(dp_q[8]));
+    (* BEL="X49/Y35/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff9 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[9]), .Q(dp_q[9]));
+    (* BEL="X50/Y32/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff10 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[10]), .Q(dp_q[10]));
+    (* BEL="X49/Y32/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff11 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[11]), .Q(dp_q[11]));
+    (* BEL="X48/Y35/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff12 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[12]), .Q(dp_q[12]));
+    (* BEL="X50/Y26/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff13 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[13]), .Q(dp_q[13]));
+    (* BEL="X49/Y26/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff14 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[14]), .Q(dp_q[14]));
+    (* BEL="X48/Y26/SLICEB.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        dp_q_ff15 (.CLK(clk), .LSR(1'b0), .CE(dpq_ce), .DI(dp_rdata[15]), .Q(dp_q[15]));
+    (* BEL="X50/Y14/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff0 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[0]), .Q(pf_d[0]));
+    (* BEL="X50/Y8/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff1 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[1]), .Q(pf_d[1]));
+    (* BEL="X50/Y11/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff2 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[2]), .Q(pf_d[2]));
+    (* BEL="X50/Y2/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff3 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[3]), .Q(pf_d[3]));
+    (* BEL="X49/Y11/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff4 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[4]), .Q(pf_d[4]));
+    (* BEL="X50/Y5/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff5 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[5]), .Q(pf_d[5]));
+    (* BEL="X49/Y8/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff6 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[6]), .Q(pf_d[6]));
+    (* BEL="X49/Y2/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff7 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[7]), .Q(pf_d[7]));
+    (* BEL="X50/Y35/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff8 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[8]), .Q(pf_d[8]));
+    (* BEL="X49/Y35/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff9 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[9]), .Q(pf_d[9]));
+    (* BEL="X50/Y32/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff10 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[10]), .Q(pf_d[10]));
+    (* BEL="X49/Y32/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff11 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[11]), .Q(pf_d[11]));
+    (* BEL="X48/Y35/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff12 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[12]), .Q(pf_d[12]));
+    (* BEL="X50/Y26/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff13 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[13]), .Q(pf_d[13]));
+    (* BEL="X49/Y26/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff14 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[14]), .Q(pf_d[14]));
+    (* BEL="X48/Y26/SLICEC.FF0" *) TRELLIS_FF #(.GSR("DISABLED"), .CEMUX("CE"), .CLKMUX("CLK"), .LSRMUX("LSR"), .REGSET("RESET"), .SRMODE("LSR_OVER_CE"))
+        pf_d_ff15 (.CLK(clk), .LSR(1'b0), .CE(pfd_ce), .DI(dp_rdata[15]), .Q(pf_d[15]));
+    // ---- end of SDRAM read capture ----
     // dp_inc is raised the clock BEFORE dp_req_i for a prefetch (at the
     // read's ack), so fastmem_zii's SDRAM address register holds the next
     // word for two clocks before the controller samples it; it drops when
@@ -833,7 +1185,12 @@ module tg68_bus #(
     wire k_pf_ok  = k_pf_hit && !dp_busy;
     // 32-BIT SDRAM (step 8): a longword write the kernel offers as an aligned
     // pair, both bytes of the word strobed (a pair is always a whole longword)
-    wire k_wpair  = (DP32_WR != 0) && k_long_cand && !k_addr[1] && !k_nuds && !k_nlds;
+    // step 26c: also at 2 mod 4 (the kernel offers it at any even address,
+    // change 7): the second word is in the next SDRAM column and the next
+    // cache row; not in a 1 KB block's last longword, where the next word
+    // is in another SDRAM row (and, every 8 KB, another cache tag)
+    wire k_wpair  = (DP32_WR != 0) && k_long_cand && (!k_addr[1] || (WPAIR2 != 0 && k_addr[9:2] != 8'hFF))
+                    && !k_nuds && !k_nlds;
     // 32-BIT SDRAM READS (step 9): the same for a read. dp_pair carries
     // either to the controller (it latches pair with the request).
     wire k_rpair  = (DP32_RD != 0) && k_long_cand && !k_addr[1] && !k_nuds && !k_nlds;
@@ -875,6 +1232,12 @@ module tg68_bus #(
     // nothing steps (tb-asserted).
     reg       cnt_ok = 1'b0;
     reg [5:0] tmr  = 6'd0;   // per-state timer
+    // Step 36: bus_berr is written in WAIT and read only in LATCH, and the
+    // only way into LATCH is from WAIT on the edge that writes it, so it is
+    // never read stale: the clears it had in CCMP, DECIDE, pf_take, DDATA
+    // were redundant, and put the cache-hit compares at the head of its
+    // logic (34 of the 118 near-failing paths over step 33's seeds ended
+    // here).
     reg       bus_berr = 1'b0;
     // dec_r is 1 exactly while q is Q_DECIDE: set on the way in (SETTLE),
     // cleared on every way out. It enables DECIDE's bulk data loads from a
@@ -908,6 +1271,7 @@ module tg68_bus #(
         k_step   <= 1'b0;
         k_clkena_lw <= 1'b0; k_clkena_lw2_n <= 1'b1; k_clkena_lw3 <= 1'b0;
         fp_rsel_n <= 1'b1;
+        dp_rsel   <= 1'b0;
         ic_we    <= 1'b0;
         dc_we    <= 1'b0;
         cyc_start <= 1'b0;
@@ -928,7 +1292,7 @@ module tg68_bus #(
         end
         // The kernel samples data_in at the end of the clkena clock; the
         // select goes back to k_din on that same edge.
-        if (k_step) begin k_din_sel <= 1'b0; k_long_ack <= 1'b0; k_din_hsel <= 1'b0; k_din_dsel <= 1'b0; end
+        if (k_step) begin k_din_sel <= 1'b0; k_long_ack <= 1'b0; k_long_ack_p <= 1'b0; k_long_ack_w <= 1'b0; k_din_hsel <= 1'b0; k_din_dsel <= 1'b0; end
         // (step 11: chip RAM too; only fetches look it up, k_look)
         ic_ok_d  <= (ICACHE != 0) && (k_rom || k_z2 || k_cpuw || icache_win_k
                                       || ((CHIP_IC != 0) && (k_addr[31:21] == 11'd0)));
@@ -964,19 +1328,60 @@ module tg68_bus #(
         // (never by the step decision: with it there the cache-hit step
         // missed 1T on every seed). Between a step and E3 it is stale, and
         // nothing reads it: DECIDE starts at E3, on the edge this loads it.
+        if (q == Q_DECIDE) dp_fast <= k_fast;   // step 36
         if (fp_s2) fp_v <= (fp_tq == tag_of(fp_a)) && !fp_kill;
+        if (fp_s2) fp_ok <= (fp_tq == tag_of(fp_a)) && !fp_kill && ic_on
+                            && !((EFETCH != 0) && (ef_a != fp_a));   // step 34
+        // EARLY FETCH pipeline (step 31, see above)
+        ef_rsel <= k_step;
+        if (fp_s1) begin
+            ef_a    <= k_addr_e[31:1];
+            ef_t    <= tag_of(k_addr_e[31:1]);
+            ef_kill <= ef_bad1;
+        end else if (ef_bad2) ef_kill <= 1'b1;
+        if (fp_s2) begin
+            k_din_ef <= ef_a[1] ? ic_dq_o : ic_dq_e;
+            ef_tq    <= ef_a[1] ? ic_tq_o : ic_tq_e;
+            k_din_esel   <= (EFETCH != 0) && (ef_a != fp_a);
+            ef_am    <= (k_addr[31:1] == ef_a);
+            ef_ok    <= (EFETCH != 0) && (ef_a != fp_a) && (k_addr[31:1] == ef_a) && ic_on;   // step 34
+        end
+        // DATA-READ PREDICTOR pipeline (step 27, see above)
+        if (fp_s1) begin
+            k_din_q1 <= dp_a[1] ? dc_dq_o : dc_dq_e;
+            k_din_q2 <= dp_a[1] ? dc_dq_e : dc_dq_o;
+            dp_tq1   <= dp_a[1] ? dc_tq_o : dc_tq_e;
+            dp_tq2   <= dp_a[1] ? dc_tq_e : dc_tq_o;
+            if (DPRED != 0) k_din_psel <= 1'b1;
+        end
+        if (fp_s2) begin
+            dp_am        <= (k_addr[31:1] == dp_a);
+            k_long_ack_p <= dp_lap;
+            dp_sgo       <= dp_sg;
+            // step 30: a pair write DECIDE will post (fast RAM, the pair
+            // rule k_wpair); the rest of the posting decision is registers
+            k_long_ack_w <= (WPA4 != 0) && (WR4 != 0) && (k_bs == 2'b11) && !k_nwr && k_fast && k_wpair;
+        end
+        if (k_step)      dp_kill <= dp_bad;
+        else if (dp_bad) dp_kill <= 1'b1;
+        if (k_step) dp_sgo <= 1'b0;
+        if (dec_r && k_bs == 2'b10 && k_nwr) begin
+            dp_a  <= dp_nxt[31:1];   dp_a1 <= dp_nxt1[31:1];
+            dp_ro <= dp_nxt[IC_AW:2]; dp_re <= dp_nxt1[IC_AW:2];
+            dp_t1 <= tag_of(dp_nxt[31:1]); dp_t2 <= tag_of(dp_nxt1[31:1]);
+        end
         // fp_kill covers the clocks from the step to E3: an instruction-
         // cache write to the predicted entry in the clock after the step
         // (it lands on the edge the RAMs read) or later
         if (k_step)      fp_kill <= fp_bad;
         else if (fp_bad) fp_kill <= 1'b1;
-        if (fp_bad) fp_v <= 1'b0;
+        if (fp_bad) begin fp_v <= 1'b0; fp_ok <= 1'b0; end
         // the next fetch address, from every DECIDE clock of a fetch (the
         // kernel's outputs are final there); fp_v goes with it
         if (dec_r && k_bs == 2'b00 && !k_skip) begin
             fp_a  <= k_addr[31:1] + (k_pcand ? 31'd2 : 31'd1);   // step 21: + 2 after a pair
             fp_ac <= k_addr[31:1] + (k_pcand ? 31'd2 : 31'd1);
-            fp_v  <= 1'b0;
+            fp_v  <= 1'b0; fp_ok <= 1'b0;
         end
 
         // ---- bus arbitration (68000 rules, between cycles only) ------
@@ -1001,14 +1406,15 @@ module tg68_bus #(
             pw_upd   <= 1'b0; pw_upd2 <= 1'b0; iw_k2 <= 1'b0;
             dp_pair  <= 1'b0;
             dp_spec  <= 1'b0;
-            fp_v <= 1'b0; k_din_psel <= 1'b0;
+            fp_v <= 1'b0; fp_ok <= 1'b0; k_din_psel <= 1'b0;
+            dp_sgo <= 1'b0; k_long_ack_p <= 1'b0; k_long_ack_w <= 1'b0;
             stalled  <= 1'b0;
             wd       <= 24'd0;
             q        <= Q_SETTLE;
             if (cnt >= STEP - 1) begin
                 k_clkena <= 1'b1;
-                k_step   <= 1'b1; fp_rsel_n <= 1'b0;
-                k_clkena_lw <= !k_longword || k_long_ack; k_clkena_lw2_n <= !(!k_longword || k_long_ack); k_clkena_lw3 <= !k_longword || k_long_ack;
+                k_step   <= 1'b1; fp_rsel_n <= 1'b0; dp_rsel <= 1'b1;
+                k_clkena_lw <= !k_longword || k_lack; k_clkena_lw2_n <= !(!k_longword || k_lack); k_clkena_lw3 <= !k_longword || k_lack;
                 cnt      <= 6'd0;
             end
         end else begin
@@ -1038,6 +1444,7 @@ module tg68_bus #(
                 // dp_pair still holds this write's flag: the port is busy
                 // with it, so DECIDE has not reloaded it
                 pw_upd2 <= dp_pair;
+                pw2_a   <= a_r[IC_AW:1] + {{(IC_AW-1){1'b0}}, 1'b1};   // step 26c
                 // (step 17: no drop if the entry holds another address;
                 // the second word's keep is worked out now, iw_k2)
                 iw_k2   <= iw_ok && iw_other_o;
@@ -1054,19 +1461,23 @@ module tg68_bus #(
                     dc_wd <= dp_wdata;
                 end
             end
+            pw2_d1 <= pw_upd2; pw2_land <= pw2_d1;   // step 30 (see pw2_land)
             if (pw_upd2) begin
-                // the pair's second word (a_r is the first, an even word; the
-                // same tag; a pair is always a whole longword)
+                // the pair's second word: a_r + 1 (the odd word of a_r's row
+                // for an aligned pair; step 26c: the even word of the next
+                // row at 2 mod 4, whose entry DECIDE did not look up, so it
+                // is always dropped from the instruction cache); the same
+                // tag (no 2 mod 4 pair at an 8 KB wrap: k_wpair)
                 pw_upd2 <= 1'b0;
                 if (ICACHE != 0 && !ic_flush) begin
-                    ic_wa <= {a_r[IC_AW:2], 1'b1}; ic_wt <= {TAGW{1'b0}};
-                    if (!iw_keep2) ic_we <= 1'b1;
+                    ic_wa <= pw2_a; ic_wt <= {TAGW{1'b0}};
+                    if (!(iw_keep2 && !a_r[1])) ic_we <= 1'b1;
 `ifdef TG68_PERF
-                    pv_dv <= !iw_keep2 && iw_t_o[TAGW-1];
+                    pv_dv <= !(iw_keep2 && !a_r[1]) && !a_r[1] && iw_t_o[TAGW-1];   // (2 mod 4: not known, not counted)
 `endif
                 end
                 if (DCACHE != 0) begin
-                    dc_we <= 1'b1; dc_wa <= {a_r[IC_AW:2], 1'b1};
+                    dc_we <= 1'b1; dc_wa <= pw2_a;
                     dc_wt <= ic_want; dc_wt[TAGW-1] <= pw_dc;
                     dc_wd <= dp_wdata_lo;
                 end
@@ -1109,7 +1520,8 @@ module tg68_bus #(
                     // ---- instruction fetch (step 15b: its own branch, so
                     // the data-cycle registers below never wait for fp_hit0,
                     // and a fetch carries no data-only terms) ----
-                    if (fp_hit0) begin
+                    if (fp_hit0 || ef_hit0) begin
+                        // (step 31: or EARLY FETCH, the word in k_din_ef)
                         // FETCH PREDICTOR: the word is in k_din_fp, selected
                         // since two clocks after the last step. (If the bus
                         // is not free this waits; fp_v drops on this edge,
@@ -1117,7 +1529,7 @@ module tg68_bus #(
                         if (bus_free && cnt_ok) step();
                     end else if (k_pf_ok) begin
                         pf_take();
-                    end else if (bus_free && ack_idle && (!dp_busy || (k_look && !pf_wait))) begin
+                    end else if (bus_free && ack_idle && !(pw2_land && k_look) && (!dp_busy || (k_look && !pf_wait))) begin
                         cyc_begin();
                         // (a fetch is never a write: no WR4 step here)
                         k_din_psel <= 1'b0;
@@ -1141,9 +1553,23 @@ module tg68_bus #(
                     end
                 end else begin
                     // ---- data read or write ----
-                    if (k_pf_ok) begin
+                    // (step 27: a pair's ack set at T3 for another address
+                    // drops here, >= 2 clocks before any other step)
+                    if (!(dp_go && bus_free && cnt_ok)) begin k_long_ack_p <= 1'b0; dp_sgo <= 1'b0; end
+                    // (step 30: likewise a pair write's ack, unless it is
+                    // posted and steps now: the posting conditions below,
+                    // for a write, are these registers)
+                    if (!(bus_free && ack_idle && !dp_busy && cnt_ok)) k_long_ack_w <= 1'b0;
+                    if (dp_go) begin
+                        // DATA-READ PREDICTOR (step 27): the words are in
+                        // k_din_q1/q2 and selected since T2, a pair's
+                        // long_ack since T3. If the bus is not free this
+                        // waits: both go registers drop (above) and the read
+                        // goes on as a normal lookup next clock.
+                        if (bus_free && cnt_ok) step();
+                    end else if (k_pf_ok) begin
                         pf_take();
-                    end else if (bus_free && ack_idle && (!dp_busy || (k_look && !pf_wait))) begin
+                    end else if (bus_free && ack_idle && !(pw2_land && k_look) && (!dp_busy || (k_look && !pf_wait))) begin
                         cyc_begin();
                         // step 15: a bus or data cycle may hand the kernel
                         // k_din: the predictor's select goes here, >= 2
@@ -1151,13 +1577,16 @@ module tg68_bus #(
                         // the prediction again. (A WR4 write that steps on
                         // this edge keeps the select: nothing may change in
                         // the clock before a step, and a write takes no data.)
-                        if (!((WR4 != 0) && !k_look && k_fast && !k_nwr && !k_wpair && cnt_ok))
+                        if (!((WR4 != 0) && !k_look && k_fast && !k_nwr && (!k_wpair || k_long_ack_w) && cnt_ok))
                             k_din_psel <= 1'b0;
                         // The cache RAMs read on this edge used k_addr already.
                         if (k_look) begin
                             q <= Q_CCMP;             // look in the cache first
                             k_din_sel <= 1'b1;       // (EARLY LOOKUP, as above)
-                            k_long_ack <= (DP32_ACK != 0) && k_long_cand && !k_addr[1];
+                            // step 26c: a data read's pair at 2 mod 4 too (not a
+                            // 1 KB block's last longword: the same rule as writes)
+                            k_long_ack <= (DP32_ACK != 0) && k_long_cand
+                                          && (!k_addr[1] || ((RPAIR2 != 0) && k_addr[9:2] != 8'hFF));
                             if (k_bs == 2'b10 && k_fast && !dp_busy) begin
                                 dp_req_i <= 1'b1;    // speculative read
                                 dp_busy  <= 1'b1; dp_kind <= 2'd1;
@@ -1173,21 +1602,21 @@ module tg68_bus #(
                             // pair.
                             dp_req_i <= 1'b1;
                             dp_busy  <= 1'b1; dp_kind  <= 2'd2;
-                            k_long_ack <= k_wpair;   // (dp_pair: loaded under dec_r)
+                            k_long_ack <= k_wpair && !k_long_ack_w;   // (dp_pair: loaded under dec_r; step 30: the pair's ack is k_long_ack_w)
                             // drop the prefetched word if this writes it:
                             // compared by longword, which covers a pair's
                             // second word too
-                            if (pf_valid && k_addr[31:2] == pf_a[31:2])
-                                pf_valid <= 1'b0;
+                            if (pf_valid && (k_addr[31:2] == pf_a[31:2] || (k_wpair && k_addr[1])))
+                                pf_valid <= 1'b0;   // (step 26c: a pair at 2 mod 4 reaches the next longword: drop it)
                             // the caches are updated on the next clock (pw_upd)
                             pw_upd <= 1'b1;
                             pw_dc  <= dc_on && !k_nuds && !k_nlds && (k_z2 || k_cpuw);
-                            bus_berr <= 1'b0;
                             tmr      <= 6'd0;
                             // step 15: a write that is not a pair needs nothing
                             // back and leaves k_long_ack alone, so the kernel
                             // steps now (a pair's k_long_ack must be 2 clocks old)
-                            if ((WR4 != 0) && !k_wpair && cnt_ok) step();
+                            // step 30: a pair whose ack was set at T3 too
+                            if ((WR4 != 0) && (!k_wpair || k_long_ack_w) && cnt_ok) step();
                             else q   <= Q_FINISH;
                         end else if (k_fast) begin
                             dp_req_i <= 1'b1;   // direct read
@@ -1212,7 +1641,6 @@ module tg68_bus #(
                 // loads before the kernel steps.
                 if (cc_long || (cc_hit && !k_long_ack)) begin
                     // hit (a pair hit if k_long_ack): no bus cycle at all
-                    bus_berr <= 1'b0;
                     if (cnt_ok && DIN_SETUP <= 1) step();
                     else q   <= Q_FINISH;
                     if (dp_spec) dp_kind <= 2'd2;   // drop the speculative read
@@ -1220,7 +1648,6 @@ module tg68_bus #(
                     // the asked word hit but not its pair partner: take it
                     // as a narrow access, a clock later, so that dropping
                     // k_long_ack also reaches the kernel >= 2 clocks early
-                    bus_berr   <= 1'b0;
                     k_long_ack <= 1'b0;
                     q          <= Q_FINISH;
                     if (dp_spec) dp_kind <= 2'd2;
@@ -1264,8 +1691,7 @@ module tg68_bus #(
             end
             // ----------------------------------------------------------
             Q_DWAIT: if (dp_ack) begin
-                dp_q     <= dp_rdata;
-                k_din_dw   <= dp_rdata;            // step 11 (not for a kernel pair)
+                // dp_q, k_din_dw <= dp_rdata (step 11: not for a kernel pair): kdw_ce, dpq_ce
                 k_din_dsel <= (RD11 != 0) && !k_long_ack;
                 dp_req_i <= 1'b0;
                 dp_busy  <= 1'b0; dp_kind <= 2'd0;
@@ -1288,11 +1714,10 @@ module tg68_bus #(
                 if (DCACHE != 0 && ic_ok && eRWn && !cyc_fetch && dc_on)
                     dc_we <= 1'b1;
                 k_din    <= dp_q;
-                bus_berr <= 1'b0;
                 tmr      <= 6'd0;
                 // 32-BIT SDRAM READS (step 9): a pair read's second word is
                 // on dp_rdata now (the controller's second ack clock)
-                dp_q     <= dp_rdata;
+                // dp_q <= dp_rdata (dpq_ce)
                 // step 11: a plain direct read steps the kernel now (its
                 // word is in k_din_dw since DWAIT), FINISH if cnt says wait
                 if ((RD11 != 0) && !k_long_ack && cnt_ok && DIN_SETUP <= 1) step();
@@ -1317,7 +1742,7 @@ module tg68_bus #(
                 // the old enable failed 1T by 0.1 ns (rule 3: conditions on
                 // the valid bit, not the data register).
                 pf_valid <= dp_pair && !k_long_ack;
-                pf_d     <= dp_rdata;
+                // pf_d <= dp_rdata (pfd_ce)
                 if (a_r[9:1] != 9'h1FF) begin
                     pf_a     <= a_r + 31'd1;
                     pf_fill_d <= dp_pair && !k_long_ack;
@@ -1426,12 +1851,12 @@ module tg68_bus #(
             end
             // pf_d follows the SDRAM data all through a prefetch (pf_valid
             // is 0 until its ack, the last load); DDATA loads it as well
-            if (dp_kind == 2'd3) pf_d <= dp_rdata;
+            // (pf_d <= dp_rdata here: pfd_ce)
             if (dp_ack && dp_kind == 2'd3) begin
                 dp_req_i <= 1'b0; dp_busy <= 1'b0; dp_kind <= 2'd0;
                 dp_inc   <= 1'b0;
                 pf_valid <= 1'b1;
-                dp_q <= dp_rdata;          // for the data-cache fill
+                // dp_q <= dp_rdata for the data-cache fill (dpq_ce)
                 pf_fill <= pf_dc;
             end
 
@@ -1480,7 +1905,6 @@ module tg68_bus #(
             dec_r      <= 1'b0;
             k_din_psel <= 1'b0;
             k_din      <= pf_d;
-            bus_berr   <= 1'b0;
             tmr        <= 6'd0;
             q          <= Q_FINISH;
         end
@@ -1493,7 +1917,6 @@ module tg68_bus #(
             fc_r      <= k_fc;
             eRWn      <= k_nwr;          // RW valid before AS, like S1
             tmr       <= 6'd0;
-            dp_fast   <= k_fast;
             cyc_start <= 1'b1;
             dec_r     <= 1'b0;
             dp_spec   <= 1'b0;
@@ -1506,8 +1929,8 @@ module tg68_bus #(
     task step;
         begin
             k_clkena <= 1'b1;
-            k_step   <= 1'b1; fp_rsel_n <= 1'b0;
-            k_clkena_lw <= !k_longword || k_long_ack; k_clkena_lw2_n <= !(!k_longword || k_long_ack); k_clkena_lw3 <= !k_longword || k_long_ack;
+            k_step   <= 1'b1; fp_rsel_n <= 1'b0; dp_rsel <= 1'b1;
+            k_clkena_lw <= !k_longword || k_lack; k_clkena_lw2_n <= !(!k_longword || k_lack); k_clkena_lw3 <= !k_longword || k_lack;
             cnt      <= 6'd0;
             k_berr   <= 1'b0;     // the kernel samples the old value here
             q        <= Q_SETTLE;
@@ -1566,6 +1989,27 @@ module tg68_bus #(
 `endif
 
 `ifndef YOSYS
+`ifdef DPMEAS
+    // step 27 measurement (sim only, -DDPMEAS): data-cache hits whose
+    // address is the one a predictor would have read. pr_b: the last data
+    // read's byte address + its size (byte 1, word 2, pair 4); pr_w: step
+    // 22's word predictor (the last read's word + 1, + 2 after a pair).
+    reg [31:0] pr_b = 0; reg [31:1] pr_w = 0;
+    integer m_h1 = 0, m_h1b = 0, m_h1w = 0, m_h2 = 0, m_h2b = 0, m_h2w = 0, m_rd = 0;
+    always @(posedge clk) begin
+        if (k_clkena && k_bs == 2'b10 && k_nwr) begin
+            m_rd = m_rd + 1;
+            pr_b <= k_addr + (k_long_ack ? 32'd4 : (!k_nuds && !k_nlds) ? 32'd2 : 32'd1);
+            pr_w <= k_addr[31:1] + (k_long_ack ? 31'd2 : 31'd1);
+        end
+        if (!extReset && q == Q_CCMP && !cyc_fetch && eRWn && (cc_long || (cc_hit && !k_long_ack))) begin
+            if (k_long_ack) begin m_h2 = m_h2 + 1; if (a_r == pr_b[31:1]) m_h2b = m_h2b + 1; if (a_r == pr_w) m_h2w = m_h2w + 1; end
+            else            begin m_h1 = m_h1 + 1; if (a_r == pr_b[31:1]) m_h1b = m_h1b + 1; if (a_r == pr_w) m_h1w = m_h1w + 1; end
+        end
+    end
+    final $display("DPMEAS reads %0d; single hits %0d (byte-size predictor %0d, word predictor %0d); pair hits %0d (%0d, %0d)",
+                   m_rd, m_h1, m_h1b, m_h1w, m_h2, m_h2b, m_h2w);
+`endif
     // step 15, sim only: on a predicted fetch, the RAMs' own read of the
     // kernel's address (on the edge into DECIDE, as for a normal lookup)
     // must show a matching tag and the same word, in a cacheable window
@@ -1579,6 +2023,38 @@ module tg68_bus #(
                 || k_din_sel || k_din_hsel || k_din_dsel || k_long_ack) begin
                 fp_chk_bad = fp_chk_bad + 1;
                 if (fp_chk_bad <= 5) $display("%0t: tg68_bus: predicted fetch at %h differs from the cache", $time, {k_addr[31:1], 1'b0});
+            end
+        end
+    // step 31, sim only: on an early-fetch step, the RAMs' own read of the
+    // kernel's address on the edge into DECIDE must show a matching tag and
+    // the same word, and the early select must be the one in use
+    integer ef_chk_bad = 0, ef_hits = 0;
+    always @(posedge clk)
+        if (!extReset && q == Q_DECIDE && !internal_step && k_bs == 2'b00 && ef_hit0 && !fp_hit0 && bus_free && cnt_ok) begin
+            ef_hits = ef_hits + 1;
+            if ((k_addr[1] ? ic_tq_o : ic_tq_e) != tag_of(k_addr[31:1])
+                || (k_addr[1] ? ic_dq_o : ic_dq_e) != k_din_ef || !k_din_psel || !k_din_esel
+                || k_din_sel || k_din_hsel || k_din_dsel || k_lack) begin
+                ef_chk_bad = ef_chk_bad + 1;
+                if (ef_chk_bad <= 5) $display("%0t: tg68_bus: early fetch at %h differs from the cache", $time, {k_addr[31:1], 1'b0});
+            end
+        end
+    // step 27, sim only: on a predicted data read, the data cache's own
+    // read of the kernel's address on the edge into DECIDE (the normal
+    // lookup's) must show valid tags and the same words, and no other
+    // select may be set
+    integer dp_chk_bad = 0, dp_hits1 = 0, dp_hits2 = 0;
+    wire    dp_step = !extReset && q == Q_DECIDE && !internal_step && k_bs != 2'b00 && dp_go && bus_free && cnt_ok;
+    always @(posedge clk)
+        if (dp_step) begin
+            if (k_long_ack_p) dp_hits2 = dp_hits2 + 1; else dp_hits1 = dp_hits1 + 1;
+            if ((k_addr[1] ? dc_tq_o : dc_tq_e) != tag_of(k_addr[31:1])
+                || (k_addr[1] ? dc_dq_o : dc_dq_e) != k_din_q1
+                || (k_long_ack_p && ((k_addr[1] ? dc_tq_e : dc_tq_o) != tag_of(k_addr[31:1] + 31'd1)
+                                     || (k_addr[1] ? dc_dq_e : dc_dq_o) != k_din_q2))
+                || !k_din_psel || k_din_sel || k_din_hsel || k_din_dsel || k_long_ack) begin
+                dp_chk_bad = dp_chk_bad + 1;
+                if (dp_chk_bad <= 5) $display("%0t: tg68_bus: predicted data read at %h differs from the cache", $time, {k_addr[31:1], 1'b0});
             end
         end
     // step 17, sim only. iw_ra_bad: the RAMs' read on the edge into every
@@ -1595,7 +2071,7 @@ module tg68_bus #(
     wire             iw_dec_l = (q == Q_LATCH) && (tmr >= DATA_DELAY - 1) && ic_okf && !ic_flush && !eRWn;
     wire             iw_dec_1 = pw_upd && (ICACHE != 0) && !ic_flush;
     wire             iw_dec_2 = pw_upd2 && (ICACHE != 0) && !ic_flush;
-    wire             iw_sk    = !extReset && ((iw_dec_l || iw_dec_1) ? iw_keep : (iw_dec_2 && iw_keep2));
+    wire             iw_sk    = !extReset && ((iw_dec_l || iw_dec_1) ? iw_keep : (iw_dec_2 && iw_keep2 && !a_r[1]));   // step 26c: never kept at 2 mod 4
     wire [IC_AW-1:0] iw_ska   = iw_dec_2 ? {a_r[IC_AW:2], 1'b1} : a_r[IC_AW:1];
     wire [TAGW-1:0]  iw_now   = iw_sa1[0] ? ic_tag_o[iw_sa1[IC_AW-1:1]] : ic_tag_e[iw_sa1[IC_AW-1:1]];
     always @(posedge clk) begin
@@ -1620,6 +2096,29 @@ module tg68_bus #(
     // what a_r and the cache-on registers give (cc_on_k may only be 0 where
     // the live term is 1); the benches fail if cc_bad is not 0
     integer cc_bad = 0;
+    // step 34, sim only: ef_hit0 must be the old expression of the registers
+    // it replaced, except "off" where ic_on rose since T3 (counted)
+    integer ef_ok_bad = 0, ef_ok_late = 0, fp_ok_bad = 0, fp_ok_late = 0;
+    wire    fp_hit0_old = (FPRED != 0) && fp_v && ic_on && (k_bs == 2'b00) && !k_skip
+                          && (k_addr[31:1] == fp_ac) && !k_pcand && !((EFETCH != 0) && k_din_esel);
+    always @(posedge clk)
+        if (q == Q_DECIDE && fp_hit0 != fp_hit0_old) begin
+            if (fp_hit0_old && !fp_hit0) fp_ok_late = fp_ok_late + 1;
+            else begin
+                fp_ok_bad = fp_ok_bad + 1;
+                if (fp_ok_bad <= 5) $display("%0t: tg68_bus: fp_hit0 differs from the unfolded terms", $time);
+            end
+        end
+    wire    ef_hit0_old = (EFETCH != 0) && k_din_esel && ef_am && (ef_tq == ef_t) && !ef_kill
+                          && ic_on && (k_bs == 2'b00) && !k_skip && !k_pcand;
+    always @(posedge clk)
+        if (q == Q_DECIDE && ef_hit0 != ef_hit0_old) begin
+            if (ef_hit0_old && !ef_hit0) ef_ok_late = ef_ok_late + 1;
+            else begin
+                ef_ok_bad = ef_ok_bad + 1;
+                if (ef_ok_bad <= 5) $display("%0t: tg68_bus: ef_hit0 differs from the unfolded terms", $time);
+            end
+        end
     wire    cc_on_live = ic_ok_d && (cyc_fetch ? ic_on : dc_on);
     always @(posedge clk)
         if (q == Q_CCMP && (cc_want_k != ic_want || cc_sel_k != a_r[1]

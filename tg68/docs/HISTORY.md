@@ -467,6 +467,19 @@ style. `README.md` is the user-facing version of the same material.
 | exp-22x 7 MHz-fed at 20x | 19238 / 8145 | 26.32 / 12.94 |
 | exp-22x 7 MHz-fed at 22x (experiment) | 21165 / 9032 | 28.90 / 13.86 |
 | **v2.1** (step 24, seed 26) at 12x / 16x / 20x / 22x | as exp-22x (Glen) | as exp-22x |
+| step 26b (fast branches, seed 4) at 12x / 22x | 11527 / 21168 (Frontier CPU timedemo 34.5 / 62.7 fps, +2.1%) | - |
+| step 26c (pairs at 4n+2, placed SDRAM capture, seed 4) at 12x | 11536 / 4513 (Frontier CPU 36.0 fps, xSysInfo 20072) | 16.69 / 8.31 |
+| step 26c at 16x | 15394 / 5986 (Frontier CPU 47.6) | 21.13 / 10.39 |
+| step 26c at 20x | 19247 / 6974-7471 (Frontier CPU 59.6) | 26.32 / 12.94 |
+| step 26c at 22x | 21179 / 7494 (Frontier CPU 65.3, xSysInfo 36500) | 28.90 / 13.86 |
+| step 27 (data-read predictor, seed 11) at 12x / 16x / 20x / 22x | 11665 / 15567 / 19476 / 21433 (Frontier CPU 36.2 / 47.8 / 60.0 / 65.7) | 17.18 / 22.01 / 27.42 / 30.11 |
+| step 30 (pair writes in 4 clocks, seed 1) at 12x / 22x | 11672 / 21435 (Frontier CPU 36.2 / 65.7, xSysInfo 20711 / 37701) | 17.88 / 31.27 |
+| step 31 (early fetch, build 2 seed 8) at 12x / 22x | 11947 / 21943 (Frontier CPU 36.8 / 66.7, xSysInfo 21233 / 38713) | 17.94 / 31.38 |
+| step 32 (SDRAM requests a clock sooner, seed 21) at 12x / 22x | 11946 / 21944, off 5310 / 8766 (Frontier CPU 37.3 / 67.7) | 19.08 / 32.77, off 8.69 / 15.15 |
+| step 34 (shorter step-decision heads, seed 7) | as step 32 (the same clocks in every sim); runs at 22x, Frontier CPU 5 times. Step 33b's build (the same CPU) at 12x / 16x / 20x: 11942 / 15742 / 19936, off 5898 / 6665 / 8211 (Frontier CPU 37.3 / 49.3 / 61.9) | 19.08 / 23.92 / 29.83, off 8.69 / 11.07 / 14.08 |
+| steps 35a-37 (7 MHz counts, step 36 restructure, slip tolerance; seed 9) | as step 32 (the same clocks in every sim); 22x Frontier CPU 5 times (~8.6 min): no slip, no swap, the 7M sample in use never moved | as step 32 |
+| **v2.2 release** (seed 4) at 12x / 16x / 20x / 22x | 11941 / 15946 / 19946 / 21941, off 5745 / 6493 / 8052 / 8766 (Frontier CPU 37.3 / 49.4 / 61.8 / 67.8, xSysInfo 21374 / 28263 / 35297 / 38423) | 19.08 / 23.92 / 29.83 / 32.76, off 8.69 / 11.07 / 13.79 / 14.76 |
+| v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
   cache hits; MemTest's reads miss and its writes are 16-bit). Step 8's
@@ -531,6 +544,167 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **v2.2 release (8 December 2026, branch release-v2.2):** step 37 with
+  the 7 MHz diagnostics off (`DIAG7M_DEFAULT` 0: the move counters'
+  and quarter samples' report tied off, synthesis drops them;
+  `QUARTER_DEFAULT` 0: no quarter-phase clock) and `speed` 2.1 (the
+  clock, the speeds offered, and whether the 7 MHz timing slipped). 7 of
+  8 seeds; seed 4 1.170x / 1.463x / 1.609x. On Glen's A500+ at all four
+  speeds, no slips: against v2.1 (caches on) SysInfo +3.7%, AIBB +13%,
+  xSysInfo +12%, fast RAM +7.5%, Frontier CPU timedemo +10%.
+- **The 7 MHz capture, measured and settled (steps 33-37):** step 33's
+  DELAYF input delay could not work (Trellis cannot drive its MOVE /
+  DIRECTION) and the build with it crashed at 22x. Step 35a added two more
+  7M samples on a quarter-phase clock (spare PLL outputs, a second DCCA)
+  and per-sample move counters (+$F010-$F01A, speed 1.9 / 2.0). Glen's
+  counts: at 12x the clean samples never move; at 22x the edge sits still
+  (no drift) with a long noise tail on the raw pin: 1 in ~90,000 edges
+  1.6 ns away, 1 in 47 million 3.2 ns away (60 hits in 6.7 minutes on the
+  sample in use, isolated). The ECP5 input already has hysteresis on
+  (nextpnr's default). Step 37: the aligner (a divider of the clean,
+  PLL-locked clock) re-locks only after 16 disagreeing edges in a row
+  (was 4), and the automatic swap needs 4 moves within 4096 edges (was 4
+  in all). Step 36 first made the build robust enough to carry the extra
+  logic: bus_berr's redundant clears removed (written in WAIT, read only
+  in LATCH), dp_fast loaded every DECIDE clock, the early SDRAM request
+  gate as one register (dp_eok); sims identical. With step 36, step 35a's
+  additions went from 1 of 8 seeds (1.746x) to 7 of 8 (1.652x); step 37's
+  build 20 of 24, seed 9 1.616x at 22x. On hardware: 22x Frontier CPU 5
+  runs, the sample in use 0 moves in 3.6 billion edges, no slip, no swap.
+- **Shorter heads for the step decision (step 34, branch step34-decide):**
+  step 33's slow top-level logic cost the build its 22x margin (19 of 32
+  seeds, 1.698x, against step 32's 30 of 32, 1.623x): synthesis
+  re-optimises the flattened design, and the adapter's deepest 1T paths
+  (cache-on bit / early-fetch terms -> the fetch hits -> DECIDE's
+  next-state mux -> dp_fast, bus_berr, k_din, core_fc; 8-12 cells) had
+  nothing to spare. Pinning the cache RAMs and 614 adapter registers at a
+  good seed's sites did not fix it (6 of 8, 1.710x): the paths are deep,
+  not just long. Fix: the fetch hits' register terms are folded a clock
+  earlier, on the T3 edge: `ef_ok` (k_din_esel, ef_am, ic_on) and `fp_ok`
+  (fp_v, ic_on, not a jump; written wherever fp_v is). ic_on a clock
+  early can only say "off" at the end of a flush sweep (as cc_on_k, step
+  14). A registered tag compare behind the cache RAM was tried first and
+  missed 1T by 3 ns (the RAM's output is slow): the compares stay. Sims
+  identical to step 32, clock for clock; sim checks compare the folded
+  hits with the old expressions every DECIDE. check_timing: ef_am and
+  ef_ok are 2T kernel endpoints (class R; ef_am had been left at 3T, 5-6
+  ns of slack at 2T, no fake pass). 8 of 8 seeds, 1.638x; with step 33
+  on top 32 of 32, 1.613x. Runs at 22x on hardware. Also found: this
+  patched nextpnr is not reproducible run to run (one seed 1.688x, then
+  1.638x), so scores belong to the run that made the bitstream.
+- **SDRAM requests a clock sooner (step 32, branch step32-sdram-req):**
+  the direct port's request (`dp_req`) was a copy of the decision
+  (`dp_req_i`) a clock later; now it is the decision itself whenever
+  fastmem_zii's `saddr_r` already holds the final address from the edge
+  before (dp_busy low two clocks back, `dp_bsy2`; not a just-incremented
+  prefetch), so sdram_ctrl's open-row decision, registered from it a
+  clock ahead (step 14), is right; otherwise the copy, as before. Without
+  that gate the fastmem bench caught a stale open-row decision and a
+  WRITE to a closed bank. check_timing: kernel -> saddr_r 2T (class R),
+  saddr_r -> pre_* 1T (class P); tb asserts both. Sim: caches off -8.8%,
+  uncached reads -6.7%, copy -3%. 30 of 32 seeds pass; seed 21 1.180x /
+  1.475x / **1.623x**. On hardware: caches off SysInfo +8-9%, AIBB +7-12%;
+  caches on AIBB +4-6%, fast RAM +7.5%, Frontier CPU +1.5%. At 22x the
+  7 MHz aligner slipped once (red LED, $F716), as on step 27's build.
+- **Jump-target fetches in 4 clocks: the early fetch (step 31, branch
+  step31-early-fetch; kernel change 8):** the kernel's address output is
+  memaddr_reg + memaddr_delta_rega + memaddr_delta_regb, two 32-bit
+  adders after registers; for a fetch it is memaddr_delta_rega itself
+  (right on every fetch in every bench), final ~1 ns after the step
+  where addr_out takes up to 14.5 ns. Change 8 brings it out
+  (`addr_early`); the instruction cache reads it in the clock after the
+  step (`ef_rsel`), a clock before DECIDE's own read, and DECIDE steps a
+  fetch the predictor did not guess (taken branches 770, jsr / rts 109
+  each in bench c) from registers (`ef_am`, `k_din_esel`, the tag
+  compare as CCMP's). check_timing: a 1T row for the carry-free paths
+  from that register to the cache (8.0-9.3 ns). Builds: 1, the select
+  named ef_sel was timed 1T (renamed k_din_esel, adapter -> kernel, tb-
+  asserted); 2, 8 of 8 pass, 1.674x at best; 3 and 4 (per-bank early
+  registers) worse, dropped. bench c -2.0%, read / copy -4%. On hardware
+  (build 2 seed 8, 1.22x / 1.52x / 1.674x): SysInfo +2.4% (22.90 MIPS at
+  22x), xSysInfo +2.5%, Frontier CPU +1.6%; stable at 22x, no 7 MHz
+  slip.
+- **Pair writes in 4 clocks (step 30, branch step30-wpair4):** a 32-bit
+  pair write to fast RAM steps at DECIDE as WR4's single words do: its
+  long_ack (`k_long_ack_w`) is set at T3 from the kernel's outputs (step
+  27's method, class R); the posting needs only registers, so DECIDE
+  clears it when they do not hold. The step comes a clock earlier against
+  the pair's second-word cache update (pw_upd2), which then lands on the
+  next DECIDE edge: `pw2_land` makes a lookup there wait a clock (found by
+  fastmem's self-modifying "mc pair" test). Measured first (step 29: a
+  call's clocks are a 5-clock pair write and a 5-clock jump-target
+  fetch; untaken Bcc.s in 1 step was worth 0.6%, step 28, dropped).
+  bench c -0.8%, copy -1.9%; 8 of 8 seeds, seed 1 **1.567x** at 22x. On
+  hardware: AIBB MemTest +4%, xSysInfo +1%, the rest unchanged; stable
+  at 22x.
+- **Data-cache hits in 4 clocks: a data-read predictor (step 27, branch
+  step27-dpred):** a hit cannot be decided a clock sooner (the kernel's
+  address reaches the RAMs in up to 14.5 ns; RAM -> tag register 8.7 ns
+  and tag register -> step 10.3 ns), so, as the fetch predictor does,
+  the data cache reads ahead in the clock after every step: the last
+  data read's byte address plus its size (pair 4, word 2, byte 1, so a
+  byte loop predicts its own word), both banks through their own address
+  muxes (`dp_ro` / `dp_re`, `dp_rsel`). The words go to `k_din_q1/q2`
+  under the predictor's select (k_dat picks them by the kernel's bus
+  state); two clocks after the kernel moved, registers record the
+  address match (`dp_am`), a single-word go (`dp_sgo`) and a predicted
+  pair's own long_ack (`k_long_ack_p`; the kernel gets k_long_ack |
+  k_long_ack_p), check_timing class R (2T, tb-asserted); DECIDE steps
+  from registers only. The first build compared the address in DECIDE
+  and before the pair ack: 0 of 8 seeds (-0.5 to -2.2 ns); registered,
+  24 of 24 pass. bench c -1.7%, sequential long reads -4%. On hardware
+  (seed 11, 1.18x / 1.48x / 1.62x): SysInfo +1.1%, AIBB MemTest +2.9 to
+  +4.2%, xSysInfo +2.1 to +3.3%, Frontier CPU +0.5% on step 26c. At 22x
+  the 7 MHz aligner slipped once in a long run (red LED, $F716): the 7M
+  capture, which this step does not touch; plan for later:
+  `plans/later-7m-capture.md`.
+- **32-bit pairs at any even address, and the SDRAM read capture placed
+  (steps 26c and 26d, branch step26c-calls; kernel change 7):** the
+  kernel offered a 32-bit pair only at 4n addresses, like a real 020's
+  bus; fast RAM is 16-bit SDRAM, where 4n+2 is no boundary, so pairs now
+  go at any even address except a 1 KB row's last longword (`cand` at
+  `addr(0)='0'`, `addr_p2 = addr + 2`; posted pair writes `WPAIR2`, data
+  cache pair hits `RPAIR2`: the even bank reads row + 1 at 2 mod 4;
+  sdram_ctrl's second column `cur_col + 1`). The Amiga's stack and
+  structures are mostly only word-aligned, so this is common in real
+  code. bench c -4.6% (-9.3% from v2.1), caches off -3.4%. The first
+  build failed timing on 32 of 32 seeds, all on the SDRAM pins (high
+  byte 4-6 ns, registers placed far away): so **step 26d** pins the 64
+  read registers (k_din_dw, dp_q, pf_d, rdata) as TRELLIS_FF instances
+  with BEL attributes at X50 beside their pins' rows
+  (`scripts/gen_dq_cap.py`; sims through `sim/trellis_ff.v`). nextpnr
+  0.11.1 crashed on it (static placer: a BEL on a FF under its LUT's
+  cluster only fixed the FF, the cluster was moved and the refinement
+  asserted); a 47-line patch (`scripts/nextpnr-fixed-cluster.patch`,
+  nextpnr master 87109b99, `scripts/build_nextpnr.sh`) fixes it. Then
+  **4 of 4 seeds pass**, pins 3.00-3.26 / 1.97-2.19 ns; seed 4 1.17x /
+  1.46x / **1.61x**. rdata lost its reset (one LSR net per tile). On
+  hardware: Frontier CPU timedemo +6.3 to +6.5% on v2.1 at every speed
+  (65.3 fps at 22x; +4% on 26b), xSysInfo +5.7 to +6.5%, Frontier
+  timedemo +2 to +4%, SysInfo and AIBB unchanged; Frontier CPU ten times
+  in a row at 22x. Caches off as v2.1 within run-to-run noise (SysInfo
+  caches off swung 7% between two runs of one bitstream).
+- **Taken short branches in 2 steps (step 26b, branch step26b-branch;
+  kernel change 6):** at the decode of a Bcc.s the kernel computes the
+  target (`br_tgt`, from `TG68_PC` + the displacement) and puts it on the
+  address bus; in the condition step (`bra1`), which was an idle cycle,
+  `busstate` says fetch if the condition holds (`br_take`, from the
+  registered flags: off the ALU -> flags critical path), the data strobes
+  go low, and the fetched word becomes the next opcode, PC = target + 2.
+  Not taken: exactly as before. No adapter change. Run-time switch
+  `kopt_br` (turbomem +$F00E, key $5E; `speed` 1.6 `BRANCH ON|OFF`), on
+  from power-on. Tested with step 26a's suite (1,830 cases, 0 differ from
+  v2.1; it found a hang on uncached targets: the strobes) and a target
+  check against the original path in every bench. bench c -4.9%. On
+  hardware: Frontier CPU timedemo +2.1% at 12x and 22x, SysInfo
+  unchanged. Seed 4 of 32 (11 pass): 1.13x / 1.42x / **1.56x**, the most
+  margin yet. (A first build would not boot: a bad connection in the
+  board's socket, found after a diagnosis build with the switch.)
+- **The differential instruction test (step 26a):** `sh sim/run.sh isa`,
+  1,830 seeded cases over 182 instruction forms and every 68020
+  addressing mode, compared with the v2.1 core's results
+  (`sim/isa_ref.hex`); a per-instruction step histogram for the benches
+  (`-DOPHIST`, `sim/ophist.py`): bench c spends 20.6% in Bcc.
 - **v2.1 release** (27.11.2026): main gets steps 17 to 21, exp-router1
   (router1 the default), exp-22x and step 24: four speeds, 12x / 16x /
   20x / 22x, in one bitstream with the PLLs fed from the board's 12x

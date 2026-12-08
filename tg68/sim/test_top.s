@@ -316,6 +316,100 @@ c17e:   move.l  (%a0)+,(%a1)+
         move.l  %d4,0x8250          | 8250 00000002
         jsr     0x08005502
         move.l  %d4,0x8254          | 8254 00000002
+        | -- step 26c: longword writes at 2 mod 4 to fast RAM go as pairs --
+        move.w  #0xAAAA,0x08006200  | (the even word of the same row, cached too)
+        move.l  #0x11223344,0x08006202  | a pair at 2 mod 4
+        move.l  0x08006202,%d0
+        move.l  %d0,0x82C0          | 82C0 11223344
+        moveq   #0,%d1
+        move.w  0x08006204,%d1      | its second word alone (next cache row)
+        move.l  %d1,0x82C4          | 82C4 00003344
+        move.l  #0x55667788,0x080063FE  | a 1 KB block's last longword: no pair
+        move.l  0x080063FE,%d2
+        move.l  %d2,0x82CC          | 82CC 55667788
+        moveq   #0,%d3
+        move.w  0x08006400,%d3      | its second word, in the next SDRAM row
+        move.l  %d3,0x82D0          | 82D0 00007788
+        clr.l   0x08008200          | the same cache rows 8 KB up: evicts
+        clr.l   0x08008204          | $6202-$6205, so the reads go to the SDRAM
+        move.l  0x08006202,%d0
+        move.l  %d0,0x82D4          | 82D4 11223344 (from the SDRAM)
+        moveq   #0,%d1
+        move.w  0x08006204,%d1
+        move.l  %d1,0x82D8          | 82D8 00003344 (the pair's second column)
+        | code where a 2 mod 4 pair's second word lands: dropped from the
+        | instruction cache
+        move.l  #0x78034E75,0x08006100  | moveq #3,d4 ; rts
+        jsr     0x08006100          | cached; d4 = 3
+        move.l  #0xABCD7805,0x080060FE  | its second word: moveq #5,d4
+        jsr     0x08006100
+        move.l  %d4,0x82C8          | 82C8 00000005
+        | -- step 27: data reads predicted (the last read + its size) --
+        lea     0x08006800,%a0
+        move.l  #0x01020304,(%a0)
+        move.l  #0x05060708,4(%a0)
+        move.l  #0x090A0B0C,8(%a0)
+        move.l  #0x0D0E0F10,12(%a0)
+        moveq   #1,%d3              | two passes: the second is predicted pairs
+c27a:   lea     0x08006800,%a0
+        moveq   #0,%d0
+        moveq   #3,%d2
+c27b:   add.l   (%a0)+,%d0
+        dbra    %d2,c27b
+        dbra    %d3,c27a
+        move.l  %d0,0x82DC          | 82DC 1C202428
+        | a write to the predicted word just before it is read: register
+        | sources, so the read is the kernel's next step after the write
+        | (its cache update lands after the prediction's RAM read)
+        move.l  #0xCAFEF00D,%d4
+        move.l  #0x00001234,%d5
+        lea     0x08006800,%a0
+        move.l  (%a0)+,%d0          | predicts $6804
+        move.l  %d4,(%a0)
+        move.l  (%a0)+,%d1
+        move.l  %d1,0x82E0          | 82E0 CAFEF00D
+        move.w  (%a0)+,%d0          | a word: predicts $680A
+        move.w  %d5,(%a0)           | (a WR4 word write)
+        moveq   #0,%d1
+        move.w  (%a0),%d1
+        move.l  %d1,0x82E4          | 82E4 00001234
+        | bytes: one at an even address predicts its own word
+        lea     0x08006800,%a0      | 01 02 03 04 CA FE F0 0D
+        moveq   #0,%d0
+        moveq   #0,%d1
+        moveq   #7,%d2
+c27c:   move.b  (%a0)+,%d1
+        add.l   %d1,%d0
+        dbra    %d2,c27c
+        move.l  %d0,0x82E8          | 82E8 000002CF
+        | pairs at 2 mod 4
+        move.l  #0x11112222,0x08006A02
+        move.l  #0x33334444,0x08006A06
+        lea     0x08006A02,%a0
+        move.l  (%a0)+,%d0
+        move.l  (%a0)+,%d1          | predicted: odd word of one row, even of the next
+        move.l  %d0,0x82F0          | 82F0 11112222
+        move.l  %d1,0x82EC          | 82EC 33334444
+        | the predicted entry evicted (8 KB up) between prediction and read
+        lea     0x08006800,%a0
+        move.l  (%a0)+,%d0          | predicts $6804
+        clr.l   0x08008804          | the same cache entry: evicts $6804
+        move.l  (%a0)+,%d1          | from the SDRAM
+        move.l  %d1,0x82F4          | 82F4 CAFEF00D
+        | -- step 31: jumps into code stored just before (the early fetch
+        | must not use the dropped instruction-cache entry) --
+        move.l  #0x78054E75,%d5     | moveq #5,d4 ; rts
+        move.l  #0x78024E75,%d6     | moveq #2,d4 ; rts
+        lea     0x08006C00,%a0
+        move.l  %d5,(%a0)
+        jsr     (%a0)               | caches it: d4 = 5
+        move.l  %d6,(%a0)           | rewritten, then jumped to at once
+        jmp     c31a(%pc)
+c31a:   jsr     (%a0)
+        move.l  %d4,0x82F8          | 82F8 00000002
+        move.w  #0x7807,0x08006C00  | a word store, then a jsr straight to it
+        jsr     0x08006C00
+        move.l  %d4,0x82FC          | 82FC 00000007
         .ifdef PERF
         | -- step 18: the performance counters (perf_cnt.v) through the ROM
         | board's status window: +$F00E control, +$F010-$F014 the selected
@@ -497,6 +591,15 @@ pf2:    dbra    %d1,pf2
         moveq   #0,%d0
         move.w  0xEAF00A,%d0
         move.l  %d0,0x81D4          | 81D4 0000070C: 12x, switching ok, both PLLs locked
+        moveq   #0,%d0              | step 35: the falling sample's move count
+        move.w  0xEAF010,%d0
+        move.l  %d0,0x8310          | 8310 (0 unless CAL_TEST: its falling sample is in the jitter)
+        moveq   #0,%d0
+        move.w  0xEAF018,%d0
+        move.l  %d0,0x8314          | 8314 7M edges / 65536 since the calibration: 0 in a sim
+        moveq   #0,%d0              | step 37: the aligner's longest disagreeing run
+        move.w  0xEAF01A,%d0
+        move.l  %d0,0x8318          | 8318 0 in a clean sim
         move.w  #0x5B10,0xEAF00A    | -> 16x
         bsr     spdchk
         move.l  %d3,0x81DC          | 81DC ACF1E135

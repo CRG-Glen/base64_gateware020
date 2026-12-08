@@ -73,6 +73,7 @@
         .equ    MAGIC,      0x544D
         .equ    SPD_REG,    0x0A            | offset in the status window
         .equ    SPD_KEY,    0x5B00
+        .equ    KOPT_REG,   0x0E            | step 26b: kernel options (+$F00E, key $5E)
         .equ    B_LOCK14,   8
         .equ    B_LOCK16,   9
         .equ    B_SWITCH,   10
@@ -184,6 +185,33 @@ _start:
 6:      or.b    #0x20,%d0
         cmp.b   #'s',%d0                    | STATUS
         beq   args_done
+        cmp.b   #'b',%d0                    | step 26b: BRANCH ON|OFF
+        bne.s   usage
+10:     tst.l   %d1                         | skip the rest of the word
+        beq.s   usage
+        move.b  (%a0)+,%d0
+        subq.l  #1,%d1
+        cmp.b   #' ',%d0
+        bne.s   10b
+11:     tst.l   %d1                         | and the blanks
+        beq.s   usage
+        move.b  (%a0)+,%d0
+        subq.l  #1,%d1
+        cmp.b   #' ',%d0
+        beq.s   11b
+        or.b    #0x20,%d0
+        cmp.b   #'o',%d0
+        bne.s   usage
+        tst.l   %d1
+        beq.s   usage
+        move.b  (%a0)+,%d0
+        or.b    #0x20,%d0
+        move.w  #0x200,%d6                  | OFF
+        cmp.b   #'f',%d0
+        beq     args_done
+        move.w  #0x100,%d6                  | ON
+        cmp.b   #'n',%d0
+        beq     args_done
 usage:
         lea     m_usage(%pc),%a0
         bsr     puts
@@ -215,7 +243,12 @@ args_done:
 .else
 .ifdef TESTJIT
         move.w  #0xF70C,SPD_REG(%a2)        | rising, both moved, slipped
-        move.w  #0x0003,SPD_REG+2(%a2)      | three automatic swaps
+        move.w  #0xEB03,SPD_REG+2(%a2)      | three swaps; step 35: both quarter samples moved, rise 1 q 1 qn 1
+        move.w  #12,0x10(%a2)               | step 35: move counts 12 / 3 / 0 / 65535, 7 x 65536 edges
+        move.w  #3,0x12(%a2)
+        move.w  #65535,0x16(%a2)
+        move.w  #7,0x18(%a2)
+        move.w  #2,0x1A(%a2)                | step 37: the longest run
 .else
         move.w  #0x070C,SPD_REG(%a2)
 .ifdef TEST22
@@ -249,7 +282,22 @@ args_done:
         lea     m_nowin(%pc),%a0
         bsr     puts
         bra     close_exp
-3:      move.w  SPD_REG(%a2),%d5            | d5 = speed register
+3:      move.w  %d6,%d0                     | step 26b: BRANCH ON|OFF
+        and.w   #0x300,%d0
+        beq.s   13f
+        move.w  #0x5E00,%d0
+        btst    #8,%d6
+        beq.s   12f
+        moveq   #1,%d1
+        or.w    %d1,%d0
+12:     move.w  %d0,KOPT_REG(%a2)
+        lea     m_broff(%pc),%a0
+        btst    #0,KOPT_REG+1(%a2)          | what the gateware says now
+        beq.s   14f
+        lea     m_bron(%pc),%a0
+14:     bsr     puts
+        bra     close_exp
+13:     move.w  SPD_REG(%a2),%d5            | d5 = speed register
         btst    #B_SWITCH,%d5
         bne.s   4f
         | no run-time switching: a fixed 16x build reads $0010, an older
@@ -377,42 +425,32 @@ report:
         bsr     puts
 4:      lea     m_nl(%pc),%a0
         bsr     puts
-        lea     m_smp(%pc),%a0
-        bsr     puts
-        lea     m_rise(%pc),%a0
-        btst    #B_RISE,%d5
-        bne.s   5f
-        lea     m_fall(%pc),%a0
-5:      bsr     puts
-        btst    #B_JITF,%d5
-        beq.s   6f
-        lea     m_jitf(%pc),%a0
-        bsr     puts
-6:      btst    #B_JITR,%d5
-        beq.s   2f
-        lea     m_jitr(%pc),%a0
-        bsr     puts
-2:      btst    #B_SLIP,%d5
-        beq.s   7f
+        | v2.2 (release): the speed and whether the 7 MHz phase aligner has
+        | slipped; the 7 MHz diagnostics (samples, moves, the registers) went
+        | with the test builds (speed 1.7-2.0, steps 33-37)
+2:      lea     m_noslip(%pc),%a0
+        btst    #B_SLIP,%d5
+        beq.s   1f
         lea     m_slip(%pc),%a0
+1:      bsr     puts
+        rts
+
+| putdec: d0 low word (unsigned) -> decimal. Keeps all registers.
+putdec:
+        movem.l %d0/%a0,-(%sp)
+        lea     v_buf+8(%a5),%a0
+        clr.b   (%a0)
+        and.l   #0xFFFF,%d0
+1:      divu    #10,%d0
+        swap    %d0
+        add.b   #'0',%d0
+        move.b  %d0,-(%a0)
+        clr.w   %d0
+        swap    %d0
+        tst.w   %d0
+        bne.s   1b
         bsr     puts
-7:      btst    #B_SWITCH,%d5               | step 14: automatic sample swaps
-        beq.s   8f
-        moveq   #0,%d0
-        move.w  SPD_REG+2(%a2),%d0          | +$F00C (reads 0 on older gateware)
-        and.w   #0xFF,%d0
-        beq.s   8f
-        lea     m_swap1(%pc),%a0
-        bsr     puts
-        bsr     puthex2
-        lea     m_swap2(%pc),%a0
-        bsr     puts
-8:      lea     m_reg(%pc),%a0
-        bsr     puts
-        move.l  %d5,%d0
-        bsr     puthex4
-        lea     m_nl(%pc),%a0
-        bsr     puts
+        movem.l (%sp)+,%d0/%a0
         rts
 
 | ---- output ----------------------------------------------------------------
@@ -464,8 +502,10 @@ puthexn:
 | ---- text ------------------------------------------------------------------
 dosname:    .asciz  "dos.library"
 expname:    .asciz  "expansion.library"
-verstag:    .asciz  "$VER: speed 1.5 (24.11.2026) Base64"
-m_usage:    .asciz  "Usage: speed               show the clock in force\n       speed 12            85.1 MHz (power-on default)\n       speed 16           113.5 MHz\n       speed 20           141.9 MHz\n       speed 22           156.1 MHz (if the gateware has it)\n       speed <n> RISE|FALL  force the 7 MHz sampling edge\nThe speed stays over a reset; a power cycle returns to 12.\nThe speed in force again: recalibrate the 7 MHz capture.\n"
+verstag:    .asciz  "$VER: speed 2.1 (7.12.2026) Base64"
+m_usage:    .asciz  "Usage: speed               show the clock in force\n       speed 12            85.1 MHz (power-on default)\n       speed 16           113.5 MHz\n       speed 20           141.9 MHz\n       speed 22           156.1 MHz (if the gateware has it)\n       speed <n> RISE|FALL  force the 7 MHz sampling edge\n       speed BRANCH ON|OFF  step 26b test builds: fast branches\nThe speed stays over a reset; a power cycle returns to 12.\nThe speed in force again: recalibrate the 7 MHz capture.\n"
+m_bron:     .asciz  "Fast branches (step 26b): ON\n"
+m_broff:    .asciz  "Fast branches (step 26b): OFF (or this gateware does not have them)\n"
 m_noexp:    .asciz  "cannot open expansion.library\n"
 m_noboard:  .asciz  "No Base64 AutoConfig ROM board found (5194/14).\n"
 m_nowin:    .asciz  "Board found, but no status window - gateware is too old.\n"
@@ -486,15 +526,8 @@ m_a12:      .asciz  " 12"
 m_a14:      .asciz  " 20"
 m_a16:      .asciz  " 16"
 m_a22:      .asciz  " 22"
-m_smp:      .asciz  "7 MHz sample: "
-m_rise:     .asciz  "rising edge\n"
-m_fall:     .asciz  "falling edge\n"
-m_jitf:     .asciz  "  the falling-edge sample has moved since the calibration\n"
-m_jitr:     .asciz  "  the rising-edge sample has moved since the calibration\n"
-m_slip:     .asciz  "  the 7 MHz phase aligner has slipped since then\n"
-m_swap1:    .asciz  "  switched to the other sample on its own (drift): $"
-m_swap2:    .asciz  " times since power-on\n"
-m_reg:      .asciz  "Register:     $"
+m_slip:     .asciz  "7 MHz timing: the phase aligner has SLIPPED since the last speed change\n"
+m_noslip:   .asciz  "7 MHz timing: OK (no slip since the last speed change)\n"
 m_nl:       .asciz  "\n"
         .balign 4
 vars:   .space  40

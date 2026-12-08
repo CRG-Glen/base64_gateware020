@@ -40,6 +40,36 @@ module tb;
         #($urandom_range(50, 450) * 0.001);
         clk7 = clk7_0;
     end
+`elsif SLIP_TEST
+    // step 37: bursts of 7M edges one 12x clock late (1, 3, 8, 15 rising
+    // edges), then late for good: the aligner must ride out the bursts and
+    // re-lock exactly once on the permanent shift
+    reg  clk7 = 0;
+    reg  slip_sh = 1'b0;
+    integer slip_burst_n = 0;
+    always @(clk7_0) clk7 <= #(slip_sh ? 11.746 : 0.0) clk7_0;
+    task slip_burst(input integer k);
+        integer i;
+        begin
+            @(posedge clk7_0); #1; slip_sh = 1'b1;
+            for (i = 0; i < k; i = i + 1) @(posedge clk7_0);
+            #1; slip_sh = 1'b0;
+            slip_burst_n = slip_burst_n + 1;
+        end
+    endtask
+    integer slip_seen = 0, slip_max_seen = 0;
+    initial begin
+        wait (dut.pwrup_done && dut.ph_locked);
+        #20000; slip_burst(1);
+        #20000; slip_burst(3);
+        #20000; slip_burst(8);
+        #20000; slip_burst(15);
+        #20000;
+        slip_max_seen = dut.slip_max;
+        slip_seen = dut.ph_slip;
+        $display("step 37: after bursts of 1, 3, 8, 15 late edges: slip %0d, longest run %0d", slip_seen, slip_max_seen);
+        @(posedge clk7_0); #1; slip_sh = 1'b1;     // for good
+    end
 `else
     wire clk7 = clk7_0;
 `endif
@@ -125,10 +155,37 @@ module tb;
         if (dut.cpu.dp_req_i && !dp_prev) dp_t = 0; else dp_t = dp_t + 1;
         if (dut.cpu.dp_ack && dut.cpu.dp_busy && dp_t < dp_min) dp_min = dp_t;
     end
+    // step 32: an early SDRAM request (dp_req_e, without the copy register)
+    // relies on saddr_r holding its value from the edge before (so the
+    // controller's command registers see a 2-clock-old address and its
+    // pre_* decision the final one) and on the kernel's address being
+    // final at saddr_r 2 clocks after the kernel moved (check_timing class
+    // R): the request edge is >= 3 clocks after the kernel moved
+    reg [23:0] e_saq = 0; integer e_km = 0, e_n = 0, e_bad = 0;
+`ifdef FASTMEM
+    always @(posedge dut.clk) begin
+        // (checked before e_km is updated: e_km counts the edges since the
+        // kernel last moved, up to the request's edge; a posted write's own
+        // step on that edge comes after)
+        if (dut.cpu.dp_req_e && !dut.cpu.extReset) begin
+            e_n = e_n + 1;
+            if (dut.g_fastmem.u_fastmem.saddr_r !== e_saq || e_km < 3) begin
+                e_bad = e_bad + 1;
+                if (e_bad <= 5) $display("FAIL early SDRAM request: saddr_r %h (was %h), %0d clocks after the kernel moved",
+                                         dut.g_fastmem.u_fastmem.saddr_r, e_saq, e_km);
+            end
+        end
+        if (dut.cpu.k_clkena) e_km = 0; else e_km = e_km + 1;
+        e_saq = dut.g_fastmem.u_fastmem.saddr_r;
+    end
+`endif
+    final if (e_n) $display("early SDRAM requests %0d", e_n);
     // data-cache hits (CCMP on a data read that hits)
     integer dc_hits = 0;
-    always @(posedge dut.clk)
+    always @(posedge dut.clk) begin
         if (dut.cpu.q == 4'd8 && !dut.cpu.cyc_fetch && dut.cpu.cc_hit) dc_hits = dc_hits + 1;
+        if (dut.cpu.dp_step) dc_hits = dc_hits + 1;   // step 27: a predicted read is a data-cache hit too
+    end
     // ---- cache-hit oracle (tg68_bus EARLY LOOKUP) ---------------------------
     // A cache hit hands the CPU the word the RAMs read on the edge into
     // DECIDE, before the tag compare. Every hit, in every test (benches
@@ -168,11 +225,14 @@ module tb;
     reg clw3_armed = 1'b0;   // kernel change 5 check (below)
     integer ks_cyc = 0, ks_chg = -10, ks_bad = 0; reg ks_la = 0, ks_ds = 0, ks_hs = 0, ks_dd = 0;
     reg [31:1] ks_fac = 0; reg ks_ps = 0; reg [15:0] ks_fp = 0; integer ks_fchg = -10; reg fpp = 0; integer fp_chk = 0;   // step 15: fetch predictor
+    reg [15:0] ks_q1 = 0, ks_q2 = 0; integer ks_qchg = -10, dp_chk = 0; reg dpp = 0, dpp_pair = 0, lap_q = 0, law_q = 0, s2_q = 0, sgo_q = 0, am_q = 0;
+    reg [15:0] ks_ef = 0; reg ks_es = 0, efp = 0, efm_q = 0, efk_q = 0, s1_q = 0; reg [31:1] efp_a = 0, efa_q = 0; integer ks_echg = -10, ef_chk = 0;   // step 31
+    reg [31:1] dpp_a = 0;   // step 27
     integer rd_pairs = 0;                // pair reads from the SDRAM (step 9)
     integer n_clw = 0;                   // steps with clkena_lw (kernel change 2)
     always @(posedge dut.clk) begin
         ks_cyc = ks_cyc + 1;
-        if (dut.cpu.k_long_ack !== ks_la || dut.cpu.k_din_sel !== ks_ds || dut.cpu.k_din_hsel !== ks_hs || dut.cpu.k_din_dsel !== ks_dd || dut.cpu.k_din_psel !== ks_ps) ks_chg = ks_cyc;
+        if (dut.cpu.k_lack !== ks_la || dut.cpu.k_din_sel !== ks_ds || dut.cpu.k_din_hsel !== ks_hs || dut.cpu.k_din_dsel !== ks_dd || dut.cpu.k_din_psel !== ks_ps) ks_chg = ks_cyc;
         // step 15: the predicted word must be 2 clocks old when the kernel
         // samples it, and equal to what the CPU last wrote there
         if (dut.cpu.k_din_fp !== ks_fp) ks_fchg = ks_cyc;
@@ -203,10 +263,73 @@ module tb;
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         fpp = (dut.cpu.q == 4'd1) && !dut.cpu.internal_step && dut.cpu.fp_hit && !dut.cpu.extReset;
-        ks_la = dut.cpu.k_long_ack; ks_ds = dut.cpu.k_din_sel; ks_hs = dut.cpu.k_din_hsel; ks_dd = dut.cpu.k_din_dsel;
+        // step 31: an early fetch steps on the next clock, its word at least
+        // 2 clocks old and equal to the CPU's last write there; ef_rsel is
+        // a copy of fp_s1 (the early read is in the clock after the step)
+        if (dut.cpu.k_din_ef !== ks_ef || dut.cpu.k_din_esel !== ks_es) ks_echg = ks_cyc;
+        ks_ef = dut.cpu.k_din_ef; ks_es = dut.cpu.k_din_esel;
+        if (efp && !dut.cpu.k_clkena) begin
+            $display("FAIL early fetch in DECIDE not followed by a kernel step");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        if (dut.cpu.k_clkena && efp) begin
+            ef_chk = ef_chk + 1;
+            // (loaded on the T3 edge, sampled at T5: the 2 clocks of the adapter ->
+            // kernel class, as k_din_ce and the T3 ack registers; the tb sees a
+            // change one clock after its edge, so 1 here is 2 clocks)
+            if (ks_cyc - ks_echg < 1 || dut.cpu.k_dat !== dut.cpu.k_din_ef) begin
+                $display("FAIL early fetch: word changed %0d clocks before the kernel sampled it, data_in %h, early %h", ks_cyc - ks_echg, dut.cpu.k_dat, dut.cpu.k_din_ef);
+                ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+            end
+            chk_word(efp_a, dut.cpu.k_dat);
+        end
+        efp = (dut.cpu.q == 4'd1) && !dut.cpu.internal_step && dut.cpu.k_bs == 2'b00 && dut.cpu.ef_hit0 && !dut.cpu.fp_hit0
+              && dut.cpu.bus_free && dut.cpu.cnt_ok && !dut.cpu.extReset;
+        efp_a = dut.cpu.k_addr[31:1];
+        if (!dut.cpu.extReset && dut.cpu.ef_rsel !== dut.cpu.fp_s1 && ks_cyc > 2) begin
+            $display("FAIL ef_rsel %b, fp_s1 %b", dut.cpu.ef_rsel, dut.cpu.fp_s1);
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        // ef_a / ef_t (1T from the kernel's register) load only on the fp_s1
+        // edge; ef_am (2T, class R) only on the fp_s2 edge
+        // (step 34: ef_ok too, the fold of ef_hit0's terms, class R)
+        if ((dut.cpu.ef_a !== efa_q && !s1_q) || (dut.cpu.ef_am !== efm_q && !s2_q)
+            || (dut.cpu.ef_ok !== efk_q && !s2_q)) begin
+            $display("FAIL ef_a / ef_am / ef_ok moved on another edge");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        efa_q = dut.cpu.ef_a; efm_q = dut.cpu.ef_am; efk_q = dut.cpu.ef_ok; s1_q = dut.cpu.fp_s1;
+        // step 27: a predicted data read steps the kernel on the next clock,
+        // its words (and a pair's long_ack) at least 2 clocks old, both
+        // words equal to what the CPU last wrote there
+        if (dut.cpu.k_din_q1 !== ks_q1 || dut.cpu.k_din_q2 !== ks_q2) ks_qchg = ks_cyc;
+        ks_q1 = dut.cpu.k_din_q1; ks_q2 = dut.cpu.k_din_q2;
+        if (dpp && !dut.cpu.k_clkena) begin
+            $display("FAIL predicted data read in DECIDE not followed by a kernel step");
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        if (dut.cpu.k_clkena && dpp) begin
+            dp_chk = dp_chk + 1;
+            if (ks_cyc - ks_qchg < 2 || dut.cpu.k_lack !== dpp_pair) begin
+                $display("FAIL predicted data read at %h: words changed %0d clocks before the kernel sampled them (long_ack %b)", {dpp_a, 1'b0}, ks_cyc - ks_qchg, dut.cpu.k_lack);
+                ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+            end
+            if (dpp_pair) begin chk_word(dpp_a, dut.cpu.k_din_hmux); chk_word(dpp_a + 31'd1, dut.cpu.k_dat); end
+            else chk_word(dpp_a, dut.cpu.k_dat);
+        end
+        dpp = dut.cpu.dp_step; dpp_pair = dut.cpu.k_long_ack_p; dpp_a = dut.cpu.k_addr[31:1];
+        // check_timing.py gives kernel -> k_long_ack_p two clocks: it may only
+        // rise on the fp_s2 edge (2 clocks after the kernel's registers moved)
+        if (!s2_q && ((dut.cpu.k_long_ack_p && !lap_q) || (dut.cpu.k_long_ack_w && !law_q) || (dut.cpu.dp_sgo && !sgo_q) || dut.cpu.dp_am !== am_q)) begin
+            $display("FAIL a T3 register (k_long_ack_p %b, k_long_ack_w %b, dp_sgo %b, dp_am %b) moved on an edge other than fp_s2",
+                     dut.cpu.k_long_ack_p, dut.cpu.k_long_ack_w, dut.cpu.dp_sgo, dut.cpu.dp_am);
+            ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
+        end
+        lap_q = dut.cpu.k_long_ack_p; law_q = dut.cpu.k_long_ack_w; s2_q = dut.cpu.fp_s2; sgo_q = dut.cpu.dp_sgo; am_q = dut.cpu.dp_am;
+        ks_la = dut.cpu.k_lack; ks_ds = dut.cpu.k_din_sel; ks_hs = dut.cpu.k_din_hsel; ks_dd = dut.cpu.k_din_dsel;
         // The kernel's l1 <= long_ack (Base64 change, was long_ack AND cand)
         // relies on this: long_ack only ever answers an offered pair.
-        if (dut.cpu.k_long_ack && !dut.cpu.k_long_cand) begin
+        if (dut.cpu.k_lack && !dut.cpu.k_long_cand) begin
             $display("FAIL long_ack high without long_cand");
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
@@ -239,9 +362,9 @@ module tb;
         // Kernel change 2: the registered clkena_lw must equal what the
         // kernel computed itself, clkena AND (NOT longword OR long_ack), on
         // every clock (kernel outputs read live).
-        if (dut.cpu.k_clkena_lw !== (dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_long_ack))) begin
+        if (dut.cpu.k_clkena_lw !== (dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_lack))) begin
             $display("FAIL k_clkena_lw %b, kernel formula %b", dut.cpu.k_clkena_lw,
-                     dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_long_ack));
+                     dut.cpu.k_clkena && (!dut.cpu.k_longword || dut.cpu.k_lack));
             ks_bad = ks_bad + 1; hit_bad = hit_bad + 1;
         end
         if (dut.cpu.k_clkena) n_clw = n_clw + dut.cpu.k_clkena_lw;
@@ -407,7 +530,7 @@ module tb;
             if (!dut.cpu.lds_want) begin pb_s[16] = 1'b1; pb_s[7:0]  = dut.cpu.oEdb[7:0];  end
             shadow[pb_k] = pb_s;
             // a pair write (32-bit SDRAM, step 8) also writes the next word
-            if (dut.cpu.k_long_ack) begin
+            if (dut.cpu.k_lack) begin
                 shadow[pb_k + 31'd1] = {2'b11, dut.cpu.dp_wdata_lo};
                 wr_pairs = wr_pairs + 1;
             end
@@ -523,6 +646,26 @@ module tb;
     always @(negedge as_n) if (!rw && !chipram && ba[23:16] != 8'hBF) begin
         $display("unmapped write %h", ba); unmapped = unmapped + 1; end
 
+    // step 26c: pair writes at 2 mod 4 (fast RAM)
+    integer wp2 = 0;
+    always @(posedge dut.clk) if (dut.cpu.k_clkena && dut.cpu.k_lack && dut.cpu.k_bs == 2'b11 && dut.cpu.k_addr[1]) wp2 = wp2 + 1;
+`ifndef ISA_V21
+    // step 26b: in bra1 of a speculative branch, br_tgt must equal the
+    // original path's target (tmp_TG68_PC + displacement), whatever came
+    // before the branch (bus cycles, interrupts)
+    integer br_chk = 0, br_bad = 0, br_take_n = 0, br_irq = 0;
+    always @(posedge dut.clk) if (dut.cpu.k_clkena && dut.cpu.core.cpu.brspec) begin
+        br_chk = br_chk + 1;
+        if (dut.cpu.core.cpu.br_take) br_take_n = br_take_n + 1;
+        if (dut.cpu.core.cpu.br_take && dut.cpu.core.cpu.ipl != 3'b000) br_irq = br_irq + 1;
+        if (dut.cpu.core.cpu.br_tgt !== dut.cpu.core.cpu.tmp_tg68_pc + {{24{dut.cpu.core.cpu.opcode[7]}}, dut.cpu.core.cpu.opcode[7:0]}) begin
+            if (br_bad < 10) $display("FAIL branch target %h, the original path's %h, at %0t", dut.cpu.core.cpu.br_tgt,
+                                      dut.cpu.core.cpu.tmp_tg68_pc + {{24{dut.cpu.core.cpu.opcode[7]}}, dut.cpu.core.cpu.opcode[7:0]}, $time);
+            br_bad = br_bad + 1; errors = errors + 1;
+        end
+    end
+    final $display("speculative branches %0d (taken %0d, with an interrupt level up %0d), target differs %0d", br_chk, br_take_n, br_irq, br_bad);
+`endif
 `ifdef MEMBENCH
     // time between the start/end markers, and per-phase accounting of
     // fast RAM cycles: AS(core) low -> DTACK(core) -> AS high -> next AS
@@ -530,6 +673,127 @@ module tb;
     always @(posedge uds_n) if (!rw && ba == 24'h8F00) begin
         if (d[15:8] == 8'd1) t0 = $realtime; else t1 = $realtime;
     end
+`ifdef CALLTRACE
+    // step 29 (sim only): every step of the first jsr / rts instructions of
+    // the timed pass: clocks since the last step, micro state, bus state,
+    // address, pair offer / ack
+    integer ct_n = 0, ct_last = 0, ct_clk = 0; reg ct_on = 0; reg [15:0] ct_op = 0;
+    always @(negedge dut.clk) begin
+        ct_clk = ct_clk + 1;
+        if (oh_on && dut.cpu.k_clkena) begin
+            if (dut.cpu.core.cpu.decodeopc) begin
+                ct_op = dut.cpu.core.cpu.opcode;
+                ct_on = (ct_n < 12) && ((ct_op[15:6] == 10'b0100111010) || ct_op == 16'h4E75);
+                if (ct_on) begin ct_n = ct_n + 1; $display("CT ---- %h", ct_op); end
+            end
+            if (ct_on) $display("CT %0d clk  ms=%0d bs=%b a=%h nwr=%b cand=%b ack=%b q=%0d",
+                                ct_clk - ct_last, dut.cpu.core.cpu.micro_state, dut.cpu.k_bs, dut.cpu.k_addr,
+                                dut.cpu.k_nwr, dut.cpu.k_long_cand, dut.cpu.k_lack, dut.cpu.q);
+            ct_last = ct_clk;
+        end
+    end
+`endif
+`ifdef JUMPMEAS
+    // step 29 (sim only): fetches that took 5 clocks and were not the next
+    // word after the last fetch, by the instruction that made them
+    integer jm_n[0:7]; integer jm_i; reg [15:0] jm_op = 0; reg [31:1] jm_lf = 0; integer jm_gap = 0, jm_last = 0, jm_clk = 0;
+    initial for (jm_i = 0; jm_i < 8; jm_i = jm_i + 1) jm_n[jm_i] = 0;
+    function integer jm_kind(input [15:0] op);
+        if (op[15:6] == 10'b0100111010) jm_kind = 0;               // jsr
+        else if (op[15:6] == 10'b0100111011) jm_kind = 1;          // jmp
+        else if (op == 16'h4E75 || op == 16'h4E74 || op == 16'h4E77 || op == 16'h4E73) jm_kind = 2;   // rts rtd rtr rte
+        else if (op[15:8] == 8'h61) jm_kind = 3;                   // bsr
+        else if (op[15:12] == 4'h6) jm_kind = 4;                   // bra / bcc
+        else if (op[15:12] == 4'h5 && op[7:3] == 5'b11001) jm_kind = 5;   // dbcc
+        else jm_kind = 6;
+    endfunction
+    always @(negedge dut.clk) begin
+        jm_clk = jm_clk + 1;
+        if (dut.cpu.k_clkena) begin
+            jm_gap = jm_clk - jm_last; jm_last = jm_clk;
+            if (dut.cpu.core.cpu.decodeopc) jm_op = dut.cpu.core.cpu.opcode;
+            if (oh_on && dut.cpu.k_bs == 2'b00) begin
+                if (jm_gap >= 5 && dut.cpu.k_addr[31:1] != jm_lf + 31'd1 && dut.cpu.k_addr[31:1] != jm_lf + 31'd2)
+                    jm_n[jm_kind(jm_op)] = jm_n[jm_kind(jm_op)] + 1;
+            end
+            if (dut.cpu.k_bs == 2'b00) jm_lf = dut.cpu.k_addr[31:1];
+        end
+    end
+    final $display("JUMPMEAS non-sequential fetches in 5+ clocks: jsr %0d jmp %0d rts/rte %0d bsr %0d bra/bcc %0d dbcc %0d other %0d",
+                   jm_n[0], jm_n[1], jm_n[2], jm_n[3], jm_n[4], jm_n[5], jm_n[6]);
+`endif
+`ifdef EARLYMEAS
+    // option B (sim only): is the kernel's memaddr_delta_rega, one clock
+    // after the kernel moved (fp_s1), the address its next fetch uses?
+    // Counted at every fetch DECIDE (first clock) of the timed pass, split
+    // by whether the fetch predictor hit, and by the step's clocks.
+    reg [31:0] em_ea = 0; reg em_dec = 0; integer em_last = 0, em_clk = 0, em_gap = 0;
+    integer em_seq = 0, em_seq_ok = 0, em_jmp = 0, em_jmp_ok = 0, em_jmp5 = 0, em_jmp5_ok = 0;
+    reg em_pend = 0, em_ok = 0, em_fp = 0;
+    always @(negedge dut.clk) begin
+        em_clk = em_clk + 1;
+        if (dut.cpu.fp_s1) em_ea = dut.cpu.core.cpu.memaddr_delta_rega;
+        if (oh_on && dut.cpu.q == 4'd1 && !em_dec && dut.cpu.k_bs == 2'b00 && !dut.cpu.internal_step) begin
+            em_pend = 1; em_ok = (em_ea[31:1] == dut.cpu.k_addr[31:1]); em_fp = dut.cpu.fp_hit;
+        end
+        em_dec = (dut.cpu.q == 4'd1);
+        if (dut.cpu.k_clkena) begin
+            em_gap = em_clk - em_last; em_last = em_clk;
+            if (em_pend) begin
+                em_pend = 0;
+                if (em_fp) begin em_seq = em_seq + 1; if (em_ok) em_seq_ok = em_seq_ok + 1; end
+                else begin
+                    em_jmp = em_jmp + 1; if (em_ok) em_jmp_ok = em_jmp_ok + 1;
+                    if (em_gap == 5) begin em_jmp5 = em_jmp5 + 1; if (em_ok) em_jmp5_ok = em_jmp5_ok + 1; end
+                end
+            end
+        end
+    end
+    final $display("EARLYMEAS fetches: predicted %0d (early address right %0d); not predicted %0d (right %0d), of them cache hits in 5 clocks %0d (right %0d)",
+                   em_seq, em_seq_ok, em_jmp, em_jmp_ok, em_jmp5, em_jmp5_ok);
+`endif
+`ifdef BNTMEAS
+    // step 28 measurement (sim only): for every Bcc.s decode, whether the
+    // flags were written on the decode edge (E1), and whether it was taken
+    integer bn_n = 0, bn_nt = 0, bn_nt_fw = 0, bn_t = 0, bn_t_fw = 0;
+    reg bn_dec = 0, bn_pend = 0, bn_fw = 0; reg [4:0] bn_f0 = 0; reg [15:0] bn_op = 0;
+    always @(negedge dut.clk) if (oh_on) begin
+        if (bn_dec) begin            // just after the decode edge
+            bn_dec = 0; bn_fw = (dut.cpu.core.cpu.flags[4:0] !== bn_f0); bn_pend = 1;
+        end
+        if (dut.cpu.k_clkena) begin  // a step at the next edge
+            if (bn_pend) begin       // the bra1 step: the condition
+                bn_pend = 0; bn_n = bn_n + 1;
+                if (dut.cpu.core.cpu.exe_condition) begin bn_t = bn_t + 1; if (bn_fw) bn_t_fw = bn_t_fw + 1; end
+                else begin bn_nt = bn_nt + 1; if (bn_fw) bn_nt_fw = bn_nt_fw + 1; end
+            end
+            bn_op = dut.cpu.core.cpu.opcode;
+            if (dut.cpu.core.cpu.decodeopc && bn_op[15:12] == 4'h6 && bn_op[11:9] != 3'b000
+                && bn_op[7:0] != 8'h00 && bn_op[7:0] != 8'hFF) begin
+                bn_dec = 1; bn_f0 = dut.cpu.core.cpu.flags[4:0];
+            end
+        end
+    end
+    final $display("BNTMEAS Bcc.s %0d: not taken %0d (flags written at the decode %0d), taken %0d (%0d)", bn_n, bn_nt, bn_nt_fw, bn_t, bn_t_fw);
+`endif
+`ifdef OPHIST
+    // step 26: every instruction of the timed pass, as "OPH opcode steps
+    // clocks" (ophist.py groups them): an instruction starts at the kernel
+    // step that has decodeOPC set and ends at the next one
+    reg [15:0] oh_op = 0; integer oh_st = 0, oh_ck = 0; reg oh_on = 0;
+    always @(posedge dut.clk) begin
+        if (t0 > 0 && t1 == 0) begin
+            oh_ck = oh_ck + 1;
+            if (dut.cpu.k_clkena) begin
+                if (dut.cpu.core.cpu.decodeopc) begin
+                    if (oh_on) $display("OPH %h %0d %0d", oh_op, oh_st, oh_ck - 1);
+                    oh_on = 1; oh_op = dut.cpu.core.cpu.opcode; oh_st = 0; oh_ck = 1;
+                end
+                oh_st = oh_st + 1;
+            end
+        end
+    end
+`endif
     integer n_fm = 0; real t_as = 0, sum_as2dt = 0, sum_dt2up = 0, sum_up2as = 0, t_dt = 0, t_up = 0;
     always @(negedge dut.core_as_n) if (t0 > 0 && t1 == 0) begin
         if (t_up > 0) sum_up2as = sum_up2as + ($realtime - t_up);
@@ -566,23 +830,23 @@ module tb;
     always @(posedge clk12) begin
         gap <= dut.cpu.k_clkena ? 1 : gap + 1;
         if (dut.cpu.k_clkena && sk_fetch)
-            f_next <= dut.cpu.k_addr[31:1] + (dut.cpu.k_long_ack ? 31'd2 : 31'd1);
+            f_next <= dut.cpu.k_addr[31:1] + (dut.cpu.k_lack ? 31'd2 : 31'd1);
         if (dut.cpu.k_clkena && t0 > 0 && t1 == 0) begin
             if (sk_fetch) begin
                 sk_f = sk_f + 1;
-                if (dut.cpu.k_long_ack) sk_fpair = sk_fpair + 1;
+                if (dut.cpu.k_lack) sk_fpair = sk_fpair + 1;
                 else if (gap == 5) begin
                     sk_f5 = sk_f5 + 1;
                     if (dut.cpu.k_addr[31:1] == f_next) sk_f5seq = sk_f5seq + 1;
                 end else if (gap == 4) sk_f4 = sk_f4 + 1;
             end else if (dut.cpu.k_bs == 2'b11) begin
                 sk_w = sk_w + 1;
-                if (dut.cpu.k_long_ack) sk_wpair = sk_wpair + 1;
+                if (dut.cpu.k_lack) sk_wpair = sk_wpair + 1;
                 else if (gap == 5) sk_w5 = sk_w5 + 1;
                 else if (gap == 4) sk_w4 = sk_w4 + 1;
             end else if (dut.cpu.k_bs == 2'b10) begin
                 sk_r = sk_r + 1;
-                if (dut.cpu.k_long_ack) sk_rpair = sk_rpair + 1;
+                if (dut.cpu.k_lack) sk_rpair = sk_rpair + 1;
                 else if (gap == 5) sk_r5 = sk_r5 + 1;
             end else begin
                 sk_i = sk_i + 1;
@@ -764,8 +1028,10 @@ module tb;
             $display("FAIL FPAIR %0d: %0d instruction-stream pairs, %0d sequential fetches not predicted", dut.cpu.FPAIR, sk_fpair, sk_f5seq);
             errors = errors + 1;
         end
-        // step 20: with WR4 single posted writes step in 4 clocks
-        if ((dut.cpu.WR4 != 0) != (sk_w4 > 0)) begin
+        // step 20: with WR4 single posted writes step in 4 clocks (at 12x
+        // only, as above: at 20x / 22x the sk_ counters are not valid; from
+        // step 26c, with most single writes now pairs, it failed there)
+        if (dut.clk_cur == 2'd0 && ((dut.cpu.WR4 != 0) != (sk_w4 > 0))) begin
             $display("FAIL WR4 %0d but %0d single writes in 4 clocks", dut.cpu.WR4, sk_w4); errors = errors + 1;
         end
         check(24'h8100, 32'h05364511, "C workload checksum, pass 1");
@@ -786,7 +1052,15 @@ module tb;
         check(24'h8FF0, 32'h600DC0DE, "done marker");
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
+        if (dut.cpu.ef_chk_bad) begin $display("FAIL: %0d early fetches differed from the cache's own lookup", dut.cpu.ef_chk_bad); errors = errors + 1; end
+        $display("early fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.ef_hits, ef_chk);
+        if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
+        $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
+        if (dut.cpu.dp_eok_bad) begin $display("FAIL: %0d clocks dp_eok differed from its two terms (step 36)", dut.cpu.dp_eok_bad); errors = errors + 1; end
+        if (dut.cpu.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.cpu.ef_ok_bad); errors = errors + 1; end
+        if (dut.cpu.fp_ok_bad) begin $display("FAIL: %0d predicted-fetch hits differ from the unfolded terms (step 34)", dut.cpu.fp_ok_bad); errors = errors + 1; end
+        $display("step 34: hits refused by the early cache-on sample: early fetch %0d, predicted fetch %0d", dut.cpu.ef_ok_late, dut.cpu.fp_ok_late);
         if (dut.cpu.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.cpu.iw_ra_bad); errors = errors + 1; end
         if (dut.cpu.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.cpu.iw_skip_bad); errors = errors + 1; end
         $display("instruction-cache drops skipped (entry held another address) %0d; forced by a cache write in between %0d", dut.cpu.iw_skips, dut.cpu.iw_forced);
@@ -894,6 +1168,33 @@ module tb;
         check(24'h81E4, 32'hACF1E135, "speed: memory traffic at 20x");
         check(24'h8284, 32'hACF1E135, "speed: memory traffic at 22x");   // exp-22x
         check(24'h828C, 32'h00000100, "speed: the 22x PLL locked");
+        if (q_bad) begin $display("FAIL: %0d quarter-sample checks (step 35)", q_bad); errors = errors + 1; end
+        // step 35: the move counts at +$F010 (read at power-on, 12x). Only
+        // without the perf counters (PERF=0, as the real build): with them
+        // +$F010 is the perf counter window
+`ifndef TG68_PERF
+        check(24'h8314, 32'h00000000, "speed: 7M edges / 65536 since the calibration");
+`ifdef CAL_DRIFT
+        // (the drift onto the stream in use gives real disagreeing runs
+        // before the swap: under the re-lock length, no slip)
+        if (rd32(24'h8318) > 15) begin $display("FAIL: +$F01A read %0d in CAL_DRIFT, want < 16", rd32(24'h8318)); errors = errors + 1; end
+        else $display("ok   +$F01A longest disagreeing run in CAL_DRIFT = %0d", rd32(24'h8318));
+`else
+        check(24'h8318, 32'h00000000, "speed: no disagreeing 7M run (step 37)");
+`endif
+`ifdef CAL_TEST
+        if (dut.DIAG7M == 0) check(24'h8310, 32'h00000000, "speed: 7M counts off (v2.2)");
+        else if (rd32(24'h8310) == 0 || rd32(24'h8310) > 32'hFFFF) begin
+            $display("FAIL: +$F010 (falling moves) read %0d at 12x, want > 0 (CAL_TEST jitter)", rd32(24'h8310)); errors = errors + 1;
+        end else $display("ok   +$F010 falling moves at power-on = %0d", rd32(24'h8310));
+`elsif CAL_DRIFT
+`else
+        check(24'h8310, 32'h00000000, "speed: no 7M moves at power-on");
+`endif
+`endif
+        if (n_qcal < 5) begin $display("FAIL: only %0d calibrations seen (step 35)", n_qcal); errors = errors + 1; end
+        $display("step 35: clkq offsets checked %0d", q_off_n);
+        if (q_off_n < 1000) begin $display("FAIL: too few clkq offsets checked"); errors = errors + 1; end
         check(24'h81EC, 32'hACF1E135, "speed: memory traffic at 12x");
         check(24'h81FC, 32'hACF1E135, "speed: memory traffic after a recalibration");
         // step 15: code that overwrites the instruction 0, 1 or 2 words
@@ -909,13 +1210,39 @@ module tb;
         check(24'h8224, 32'h00000002, "smc +2: the run after");
         check(24'h8228, 32'h00000002, "smc pair: the storing run");
         check(24'h822C, 32'h00000002, "smc pair: the run after");
+`ifndef SLIP_TEST
         if (dut.ph_slip) begin $display("FAIL: the 7M aligner slipped"); errors = errors + 1; end
+`endif
         if (!dut.ph_locked) begin $display("FAIL: the 7M aligner is not locked"); errors = errors + 1; end
         $display("clock switches: %0d; SDRAM mode loads: %0d", n_switch, u_sdram.n_mrs);
         if (n_switch != 4) begin $display("FAIL: expected 4 clock switches (16x, 20x, 22x, 12x)"); errors = errors + 1; end
         // v2.0: 12x -> 16x loads CL3, 16x -> 20x keeps it, 20x -> 12x loads
         // CL2: still 3 (step 13: 16x -> 14x loaded CL2, 14x -> 12x none)
         if (u_sdram.n_mrs != 3) begin $display("FAIL: expected 3 SDRAM mode loads (init, CL3, CL2)"); errors = errors + 1; end
+`endif
+`ifdef FASTMEM
+        // step 26c (test_top.s): longword writes at 2 mod 4
+        check(24'h82C0, 32'h11223344, "2mod4 pair write");
+        check(24'h82C4, 32'h00003344, "2mod4 second word");
+        check(24'h82CC, 32'h55667788, "1 KB end long");
+        check(24'h82D0, 32'h00007788, "1 KB end second word");
+        check(24'h82C8, 32'h00000005, "2mod4 pair drops code");
+        check(24'h82D4, 32'h11223344, "2mod4 pair from SDRAM");
+        check(24'h82D8, 32'h00003344, "2mod4 2nd col SDRAM");
+        // step 27 (test_top.s): predicted data reads
+        check(24'h82DC, 32'h1C202428, "predicted pairs, sum");
+        check(24'h82E0, 32'hCAFEF00D, "predicted long after a write to it");
+        check(24'h82E4, 32'h00001234, "predicted word after a write to it");
+        check(24'h82E8, 32'h000002CF, "predicted bytes, sum");
+        check(24'h82EC, 32'h33334444, "predicted pair at 2 mod 4");
+        check(24'h82F0, 32'h11112222, "pair at 2 mod 4 before it");
+        check(24'h82F4, 32'hCAFEF00D, "predicted entry evicted");
+        // step 31 (test_top.s): jumps into code stored just before
+        check(24'h82F8, 32'h00000002, "early fetch: code rewritten (pair)");
+        check(24'h82FC, 32'h00000007, "early fetch: code rewritten (word)");
+        if (dut.cpu.dp_hits2 == 0 || dut.cpu.dp_hits1 == 0) begin $display("FAIL: no predicted data reads (single %0d, pairs %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2); errors = errors + 1; end
+        if (wp2 == 0) begin $display("FAIL: no pair write at 2 mod 4"); errors = errors + 1; end
+        else $display("ok   pair writes at 2 mod 4: %0d", wp2);
 `endif
 `ifdef TG68_PERF
         // step 18 (test_top.s): the counters through the registers
@@ -988,7 +1315,10 @@ module tb;
         if (hit_bad) errors = errors + 1;
         if (hit_chk < 64) begin $display("FAIL: cache-hit oracle barely used"); errors = errors + 1; end
         // tg68_bus's speculative read relies on no answer before CCMP
-        if (dp_min < 3) begin $display("FAIL: SDRAM answered in %0d clocks", dp_min); errors = errors + 1; end
+        // (step 32: 2 with the early request; the adapter must not see the
+        // answer in CCMP, the clock after a lookup's speculative request)
+        if (dp_min < 2) begin $display("FAIL: SDRAM answered in %0d clocks", dp_min); errors = errors + 1; end
+        if (e_bad) errors = errors + 1;
         if (dc_hits < 64) begin $display("FAIL: data cache barely used"); errors = errors + 1; end
         check(24'h8130, 32'h33333333, "IRQ3 via VPA autovec");
 `else
@@ -1001,10 +1331,31 @@ module tb;
         check_shifts;
         if (iacks != 1) begin $display("FAIL IACK count %0d", iacks); errors = errors + 1; end
         if (unmapped)   begin $display("FAIL %0d unmapped accesses reached the MB", unmapped); errors = errors + 1; end
+`ifdef SLIP_TEST
+        // step 37: no slip through the bursts, the longest run 15, then one
+        // re-lock on the permanent shift (ph_slip set, locked again)
+        if (slip_burst_n != 4 || slip_seen != 0 || slip_max_seen != 15) begin
+            $display("FAIL: 7M bursts: %0d done, slip %0d, longest run %0d (want 4, 0, 15)", slip_burst_n, slip_seen, slip_max_seen); errors = errors + 1;
+        end
+        if (!dut.ph_slip || !dut.ph_locked) begin $display("FAIL: the permanent 7M shift was not re-locked (slip %0d, locked %0d)", dut.ph_slip, dut.ph_locked); errors = errors + 1; end
+        else $display("ok   the permanent 7M shift: one re-lock, locked again");
+        // step 37: the permanent 7M shift sets ph_slip, which lights red;
+        // only a stall or a halt may not
+        if (led_r && !dut.ph_slip) begin $display("FAIL red LED (stall)"); errors = errors + 1; end
+`else
         if (led_r)      begin $display("FAIL red LED (stall)"); errors = errors + 1; end
+`endif
         if (dut.cpu.fp_chk_bad) begin $display("FAIL: %0d predicted fetches differed from the cache's own lookup", dut.cpu.fp_chk_bad); errors = errors + 1; end
         $display("predicted fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.fp_hits, fp_chk);
+        if (dut.cpu.ef_chk_bad) begin $display("FAIL: %0d early fetches differed from the cache's own lookup", dut.cpu.ef_chk_bad); errors = errors + 1; end
+        $display("early fetches %0d (checked at the kernel's sample clock: %0d)", dut.cpu.ef_hits, ef_chk);
+        if (dut.cpu.dp_chk_bad) begin $display("FAIL: %0d predicted data reads differed from the cache's own lookup", dut.cpu.dp_chk_bad); errors = errors + 1; end
+        $display("predicted data reads %0d single, %0d pairs (checked at the kernel's sample clock: %0d)", dut.cpu.dp_hits1, dut.cpu.dp_hits2, dp_chk);
         if (dut.cpu.cc_bad) begin $display("FAIL: %0d CCMP compares used registered inputs that differ from a_r", dut.cpu.cc_bad); errors = errors + 1; end
+        if (dut.cpu.dp_eok_bad) begin $display("FAIL: %0d clocks dp_eok differed from its two terms (step 36)", dut.cpu.dp_eok_bad); errors = errors + 1; end
+        if (dut.cpu.ef_ok_bad) begin $display("FAIL: %0d early-fetch hits differ from the unfolded terms (step 34)", dut.cpu.ef_ok_bad); errors = errors + 1; end
+        if (dut.cpu.fp_ok_bad) begin $display("FAIL: %0d predicted-fetch hits differ from the unfolded terms (step 34)", dut.cpu.fp_ok_bad); errors = errors + 1; end
+        $display("step 34: hits refused by the early cache-on sample: early fetch %0d, predicted fetch %0d", dut.cpu.ef_ok_late, dut.cpu.fp_ok_late);
         if (dut.cpu.iw_ra_bad) begin $display("FAIL: %0d DECIDE cache reads did not use the kernel's address", dut.cpu.iw_ra_bad); errors = errors + 1; end
         if (dut.cpu.iw_skip_bad) begin $display("FAIL: %0d skipped instruction-cache drops left the written address cached", dut.cpu.iw_skip_bad); errors = errors + 1; end
         $display("instruction-cache drops skipped (entry held another address) %0d; forced by a cache write in between %0d", dut.cpu.iw_skips, dut.cpu.iw_forced);
@@ -1012,6 +1363,48 @@ module tb;
         $finish;
 `endif
     end
+`ifndef TG68_X16
+    // step 35: the quarter samplers change only on their own clkq edge
+    // (the asynchronous class X in check_timing), and at 12x (clkq = clk)
+    // repeat the rising / falling samples; every calibration's four points
+    realtime t_qp = 0, t_qn = 0;
+    integer  q_bad = 0, n_qcal = 0;
+    always @(posedge dut.clkq) t_qp = $realtime;
+    always @(negedge dut.clkq) t_qn = $realtime;
+    always @(dut.q7_smp)  if ($realtime != t_qp && $realtime > 1000) begin q_bad = q_bad + 1; if (q_bad <= 3) $display("FAIL: q7_smp changed off a clkq rising edge"); end
+    always @(dut.q7n_smp) if ($realtime != t_qn && $realtime > 1000) begin q_bad = q_bad + 1; if (q_bad <= 3) $display("FAIL: q7n_smp changed off a clkq falling edge"); end
+    // clkq's offset from clk: a quarter period at 16x / 20x / 22x, none at
+    // 12x (checked on every clkq rising edge while the clock is settled)
+    realtime t_cp = 0;
+    integer  q_off_n = 0;
+    always @(posedge dut.clk) t_cp = $realtime;
+    always @(posedge dut.clkq) if ($realtime > 50000 && dut.sp == 0 && dut.clk_cur == dut.spd) begin : qoff
+        real per, want, got;
+        per  = (dut.spd == 2'd0) ? 11.7464 : (dut.spd == 2'd1) ? 7.0478 : (dut.spd == 2'd2) ? 8.8098 : 6.4071;
+        want = (dut.spd == 2'd0 || dut.u_clkgen.QUARTER == 0) ? 0.0 : per / 4.0;
+        got  = $realtime - t_cp;
+        if (got > per - 0.01) got = got - per;
+        q_off_n = q_off_n + 1;
+        if (got < want - 0.05 || got > want + 0.05) begin
+            q_bad = q_bad + 1;
+            if (q_bad <= 3) $display("FAIL: clkq %.3f ns after clk at speed %0d, want %.3f", got, dut.spd, want);
+        end
+    end
+    reg qcal_d = 1'b0;
+    always @(posedge dut.clk) begin
+        qcal_d <= dut.cal_on;
+        if (qcal_d && !dut.cal_on) begin
+            n_qcal = n_qcal + 1;
+            $display("7M points after calibration %0d at speed %0d: moved fall %b rise %b q %b qn %b; edge vs fall: rise %0d q %0d qn %0d (clocks); in use %s",
+                     n_qcal, dut.spd, dut.cal_jf, dut.cal_jr, dut.cal_jq, dut.cal_jqn,
+                     dut.dr7, dut.dq7, dut.dqn7, dut.smp_r ? "rise" : "fall");
+            if ((dut.spd == 2'd0 || dut.u_clkgen.QUARTER == 0) && (dut.fr_q != dut.fr_r || dut.fr_qn != dut.fr_f)) begin
+                q_bad = q_bad + 1;
+                $display("FAIL: at 12x the quarter samples differ from rise / fall (clkq should be clk)");
+            end
+        end
+    end
+`endif
     initial begin #40ms; $display("TIMEOUT"); $finish; end
 endmodule
 

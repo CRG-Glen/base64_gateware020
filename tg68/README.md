@@ -10,16 +10,18 @@ and the SD card. An adapter, `tg68_bus.v`, makes TG68K look like fx68k's
 ports and adds the caches and the direct SDRAM path. Changes to the fx68k
 build's own files are few and marked `TG68:`.
 
-> **v2.1** (the current release): four clock speeds in one bitstream,
-> **12x, 16x, 20x and 22x** (85.1, 113.5, 141.9 and 156.1 MHz), switched at
-> run time with `speed`; the work of steps 17 to 24 (a write drops only its
-> own instruction-cache entry, the barrel shifter, word and byte writes in
-> 4 clocks, 32-bit operands as one pair, router1, and the SDRAM data pins
-> in the timing check). On an A500+, caches on: SysInfo 11526 / 15379 /
-> 19238 / 21165 Dhrystones, AIBB MemTest 16.69 / 21.13 / 26.32 / 28.90 MB/s
-> and the Frontier CPU timedemo 33.8 / 44.8 / 56.0 / 61.4 fps at 12x / 16x /
-> 20x / 22x. How to install it and use `speed` and `maprom`: the
+> **v2.2** (the current release): v2.1's four speeds, plus the work of
+> steps 26 to 37: taken short branches in 2 CPU steps, 32-bit reads and
+> writes at any even address, data-cache hits and jump-target fetches in
+> 4 clocks, pair writes in 4 clocks, SDRAM requests a clock sooner, a
+> restructured step decision (more timing margin), and a 7 MHz aligner
+> that rides out the Amiga clock's noise (no more red-LED slips at 22x in
+> testing). `speed` reports the clock and whether the 7 MHz timing
+> slipped. How to install it and use `speed` and `maprom`: the
 > [front page](../README.md).
+>
+> v2.1: four clock speeds in one bitstream, 12x / 16x / 20x / 22x, the work
+> of steps 17 to 24.
 >
 > **SD card: every `full` bitstream from step 4 on reads the card.** The
 > step 1-3 `full` files drove the card's data-out line (MISO) low, so the
@@ -35,6 +37,15 @@ step's branch (`step15-fetch-predictor` and so on), where they still are.
 
 | Folder | What changed | Status |
 | --- | --- | --- |
+| **v2.2 release** (the zip on the Releases page; seed 4, the release candidate tested from branch `release-v2.2`) | step 37 (steps 26b to 37: fast branches, 32-bit pairs anywhere, data-cache hits and jump-target fetches in 4 clocks, pair writes in 4 clocks, SDRAM requests a clock sooner, the restructured step decision, the 7 MHz aligner riding out noise) with the 7 MHz diagnostics switched off (`DIAG7M_DEFAULT`, `QUARTER_DEFAULT` 0); `speed` 2.1 | **Runs on hardware at 12x, 16x, 20x and 22x, no slips**: SysInfo 11941 / 15946 / 19946 / 21941 (+3.7% on v2.1), AIBB 19.08 / 23.92 / 29.83 / 32.76 MB/s (+13%), xSysInfo 21374 / 28263 / 35297 / 38423 (+12%), Frontier CPU 37.3 / 49.4 / 61.8 / 67.8 fps (+10%). Seed 4 of 8 (7 pass): +1.32 ns; 1.17× / 1.46× / **1.61×**; pins 3.05 / 1.97 ns |
+| `bitstreams/step37_slip_tol/` (branch `step37-slip-tol`) | step 34 + step 36 (two registers off the hit compares: a more robust build) + step 35a (four 7 MHz samples and move counters, speed 2.0) + the 7 MHz aligner ignoring up to 15 noisy edges in a row | **Runs on hardware at 22x**: Frontier CPU 5 times (~8.6 min), no slip, no swap, the sample in use never moved. Same CPU as step 32. Seed 9: +1.27 ns; 1.18× / 1.47× / **1.62×** |
+| `bitstreams/step34_decide/` (branch `step34-decide`) | step 32 + the fetch hits' register terms worked out a clock earlier: the same CPU clock for clock, more timing margin (8 of 8 seeds) | **Runs on hardware at 22x** (benchmarks, Frontier CPU 5 times), as step 32. Seed 7: +1.13 ns; 1.19× / 1.49× / 1.64× |
+| `bitstreams/step32_sdram_req/` (branch `step32-sdram-req`) | step 31 + fast RAM accesses that miss the caches reach the SDRAM a clock sooner (every access with the caches off) | **Runs on hardware at 12x and 22x**: caches off SysInfo 5310 / 8766 (+8-9%), AIBB 8.69 / 15.15 (+7-12%); caches on AIBB 19.08 / 32.77 (+4-6%), fast RAM 25.61 / 43.39 MB/s (+7.5%), Frontier CPU 37.3 / 67.7 fps. Seed 21 of 32: +1.23 ns; 1.18× / 1.48× / 1.62×. At 22x the 7 MHz capture slipped once (red LED) |
+| `bitstreams/step31_early_fetch/` (branch `step31-early-fetch`) | step 30 + a fetch after a taken branch, jsr, rts or jmp in 4 clocks on a cache hit: the instruction cache reads the CPU's address register a clock early (kernel change 8) | **Runs on hardware at 12x and 22x**, stable: SysInfo 11947 / 21943 (**+2.4%**, 22.90 MIPS), xSysInfo 21233 / 38713 (+2.6%), Frontier CPU 36.8 / 66.7 fps (+1.6%). Build 2 seed 8: +0.90 ns; 1.22× / 1.52× / **1.674×** (the most yet to run at 22x) |
+| `bitstreams/step30_wpair4/` (branch `step30-wpair4`) | step 27 + 32-bit writes to fast RAM (pushes, movem, move.l) in 4 clocks instead of 5 | **Runs on hardware at 12x and 22x**, stable: AIBB MemTest 17.88 / 31.27 MB/s (+4%), xSysInfo 20711 / 37701 (+1%), SysInfo and Frontier as step 27. Seed 1: +1.59 ns; 1.14× / 1.42× / **1.57×** (the most 22x margin yet); 8 of 8 seeds pass |
+| `bitstreams/step27_dpred/` (branch `step27-dpred`) | step 26c + data-cache hits in 4 clocks when the address is the predicted one (the last data read + its size), words and pairs | **Runs on hardware at all four speeds**: SysInfo 11665 / 15567 / 19476 / 21433 (+1.2%), AIBB 17.18 / 22.01 / 27.42 / 30.11 MB/s (+4%), xSysInfo +2 to +3%, Frontier CPU 65.7 fps at 22x. Seed 11: +1.22 ns; 1.18× / 1.48× / 1.62×; 24 of 24 seeds pass. At 22x the 7 MHz capture slipped once in a long run (red LED; not this step: see `plans/later-7m-capture.md`) |
+| `bitstreams/step26c_pairs/` (branch `step26c-calls`) | step 26b + 32-bit reads and writes at any even address go as one pair (the kernel and a real 020 only pair at 4n; fast RAM's SDRAM has no 4n boundary), and the SDRAM read registers placed beside their pins (step 26d, needs the patched nextpnr: `scripts/build_nextpnr.sh`). Fast branches on from power-on | **Runs on hardware at all four speeds**, Frontier CPU timedemo ten times in a row at 22x: Frontier CPU 36.0 / 47.6 / 59.6 / 65.3 fps (**+6.4%** on v2.1), xSysInfo 20072 / 26543 / 33386 / 36500 (+6%), SysInfo and AIBB as v2.1. Seed 4: +1.31 ns; 1.17× / 1.46× / 1.61×; SDRAM pins 3.00 / 1.99 ns. 4 of 4 seeds pass |
+| `bitstreams/step26b_kon_s4/` (branch `step26b-branch`) | v2.1 + taken short branches (Bcc.s) in 2 CPU steps: the target is fetched in the condition step (`speed BRANCH ON|OFF`, `speed` 1.6; on from power-on) | **Runs on hardware** at 12x and 22x: Frontier CPU timedemo 34.5 / 62.7 fps (+2.1%), SysInfo unchanged. Seed 4: 1.13× / 1.42× / 1.56× |
 | **v2.1 release** (`bitstreams/step24_pins/` on branch `step24-sdram-io`) | exp-22x's design (pin-fed PLLs, no RTL change), with the seed chosen by the new SDRAM pin check: `check_timing.py` now times the SDRAM data pin -> register paths (longest at most 4.50 ns, shortest at least 1.55 ns, limits from the step 23 builds on hardware), and `build.py` picks the passing seed with the lowest 22x ratio | **Runs on hardware at 12x, 16x, 20x and 22x**: the Frontier CPU timedemo ten times in a row at 22x; benchmarks as exp-22x (SysInfo 11526 / 15379 / 19238 / 21165). Seed 26 of 32 (3 pass the pins): pins 4.42 / 2.23 ns, 12x +0.98 ns; 16x / 20x / 22x need 1.21× / 1.51× / 1.66× the worst-case model |
 | `bitstreams/step23_perf/` (branch `step23-burst`, never a release) | exp-22x + 24 performance counters (`perf` 1.1): counters 20-23 count the misses a 4- or 8-word cache line fill would have caught | Measured on hardware at 20x: line fills would gain 0.8-1.3% on the Frontier CPU timedemo, under 0.7% elsewhere: **burst fills parked**. Seed 7 froze at once at 22x and seed 4 (`step23_perf_seed4`) halfway through Frontier: their SDRAM data pin paths (5.01 and 4.79 ns) were too long, which led to step 24 |
 | `bitstreams/exp_22x/` (branch `exp-22x`, experiment) | step 21 + a fourth speed, **22x** (156.1 MHz): 16x and 20x now share one PLL, 22x has the other; `speed` 1.5 (12 / 16 / 20 / 22). SDRAM: one more clock after precharge and refresh at 22x | **The 7 MHz-fed build (`exp_22x_7m`, seed 12, 1.16× / 1.45× / 1.60×) runs on hardware at all four speeds**: 22x SysInfo 21165 Dhrystones (22.09 MIPS, +10% on 20x), xSysInfo fast RAM 40.36 MB/s, SD 3.0 MB/s, Frontier CPU timedemo 61.4 fps; 12x-20x as step 21. The pin-fed build (seed 15) runs at 22x the same (SysInfo 21163). Sim: 22x 8.9% faster than 20x. 12x seed 15: +1.08 ns; 16x / 20x / 22x need 1.20× / 1.50× / **1.65×** the worst-case model; 16 of seeds 1-16 pass |
@@ -829,7 +840,12 @@ Glen's board at x16.
    `bin` on your PATH, or with the `yowasp-yosys` and
    `yowasp-nextpnr-ecp5` pip packages installed (`build.py` falls back to
    them when plain `yosys` / `nextpnr-ecp5` are missing). A build takes a
-   few minutes per seed.
+   few minutes per seed. **From step 26d** the SDRAM read registers are
+   placed with BEL attributes, which crash nextpnr 0.11.1's static
+   placer: build the patched nextpnr with `sh scripts/build_nextpnr.sh`
+   (Linux, about 30 minutes) and run `NEXTPNR=<its nextpnr-ecp5>
+   python3 scripts/build.py full ...`. v2.1 and earlier still build with
+   the pip package.
 3. The bitstreams land in `build\full\`: `base64_tg68_full.bit` (plain)
    and `base64_tg68_full_fast.bit` (compressed, loads faster; both work),
    with the best seed's timing reports at 12x, 14x and 16x in its

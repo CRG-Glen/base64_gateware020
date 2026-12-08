@@ -13,6 +13,55 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **8 December 2026: v2.2 released** (`release-v2.2`, squash-merged to
+  `main`): step 37 with the 7 MHz diagnostics off, `speed` 2.1. Runs at
+  all four speeds, no slips; against v2.1 SysInfo +3.7%, AIBB +13%,
+  xSysInfo +12%, Frontier CPU +10%. Next: step 36 stage 2 (the
+  early-fetch compare's late select, `step36-late-select.md`), then the
+  long plan's kernel-step items.
+- **7 December 2026:** steps 35a-37 run on Glen's board
+  (`step37-slip-tol`, on 36 on 34): the 7 MHz capture measured (four
+  samples, move counters: noise with a long tail at 22x, no drift) and
+  settled (the aligner re-locks after 16 disagreeing edges, the swap
+  needs 4 moves in 0.6 ms); step 36 made the build robust to small
+  additions. 22x Frontier CPU 5 runs: no slip, no swap, the sample in
+  use never moved; seed 9, 1.616x. 35b (choosing among four) dropped:
+  the noise reaches every point. Next: back to the long plan.
+- **6 December 2026 (later):** step 34 (shorter step-decision heads,
+  `step34-decide`, on 32) runs on Glen's board at 22x: the same CPU as
+  step 32, more margin (8 of 8 seeds, 1.638x). Step 33 (a DELAYF input
+  delay swept on the 7M pin, `step33-7m-delay`, rebuilt on 34 as
+  `step33b-7m-delay`) **failed**: the delay never moved on hardware
+  (Trellis has no bit for DELAYF's MOVE / DIRECTION) and the build with
+  it crashed at 22x; the same build without it (D2) runs. Next: a 7 MHz
+  capture without DELAYF (`step33-7m-delay.md`, conclusion).
+- **6 December 2026:** step 32 (SDRAM requests a clock sooner,
+  `step32-sdram-req`, on 31) runs on Glen's board: caches off SysInfo
+  +8-9%, AIBB +4-12%, fast RAM +7.5%; seed 21, 1.623x at 22x. The 7 MHz
+  capture slipped at 22x again (as step 27's build; 30 and 31 clean):
+  `later-7m-capture.md` proposed next. Since v2.1: SysInfo +3.6%,
+  Frontier CPU +10%, AIBB +14%; caches-off SysInfo +17.7% / +8.1%
+  (12x / 22x, against Glen's v2.1 caches-off rerun, 4512 / 8106).
+- **4 December 2026:** step 31 (early fetch, `step31-early-fetch`, on
+  30) runs on Glen's board: SysInfo +2.4%, xSysInfo +2.6%, Frontier CPU
+  +1.6%; stable at 22x at 1.674x. Since v2.1 (steps 26b-31): SysInfo
+  +3.7%, Frontier CPU timedemo +8.7%, xSysInfo +12%, AIBB +8%.
+- **3 December 2026:** step 30 (pair writes in 4 clocks,
+  `step30-wpair4`, stacked on 27 with the step 28 / 29 measurements) runs
+  on Glen's board: AIBB +4%, xSysInfo +1%, stable at 22x; seed 1 needs
+  1.57x at 22x. Next: step 31, jump-target fetches in 4 clocks
+  (`step31-early-fetch.md`, planned and measured: up to -1.7% bench c).
+  Measured and dropped: untaken Bcc.s in 1 step (step 28, 0.6%).
+- **3 December 2026:** step 27 (data-read predictor, `step27-dpred`,
+  on top of 26c) runs on Glen's board: SysInfo +1.2%, AIBB +4%,
+  xSysInfo +2-3%. At 22x the 7 MHz capture slipped once in a long run:
+  planned for later, `later-7m-capture.md` (Glen: the planned
+  optimisations first).
+- **29 November 2026:** steps 26b and 26c (+ 26d) run on Glen's A500+
+  at all four speeds (`step26c-calls`, seed 4, `step26c_pairs`):
+  Frontier CPU timedemo +6.4% on v2.1, ten runs in a row at 22x. Not on
+  `main` yet; builds from 26d need the patched nextpnr
+  (`scripts/build_nextpnr.sh`).
 - The old step and experiment branches are still on GitHub, with their
   test bitstreams (archiving them as tags is Glen's to do: this
   session's git access cannot push tags or delete branches).
@@ -26,12 +75,21 @@ when to stop and report. Results go in the plan's own log section.
    clock on every read). **24b**, the SDRAM outputs, only if something
    points there.
 2. ~~**A v2.1 release**~~: done (27 November 2026).
-3. **Smaller measured items**, each 1-5%: the Chip RAM write buffer
-   (5.5% of the Frontier CPU timedemo waits on it being full: first a
-   counter build for how the writes arrive); one clock off every SDRAM
+3. **Smaller measured items**, each 1-5%: one clock off every SDRAM
    request (buys back step 24's read clock; caches-off code like EON);
-   a second posted fast RAM write (1.7% of Frontier).
-4. **Fewer kernel steps per instruction** (the 68030-style gain: the
+   a second posted fast RAM write (1.7% of Frontier). (**Not the Chip
+   RAM write buffer**: step 18 judged a deeper one not worth it, and
+   Glen confirmed, 4 December 2026: the 5.5% of the Frontier CPU
+   timedemo spent with it full is a bound, not a gain; Chip RAM itself
+   drains at ~78 fast clocks a write, so sustained CPU drawing waits
+   for the bus whatever the depth. It was listed here again by
+   mistake.)
+4. **Fewer kernel steps per instruction** (step 26: 26a, the instruction
+   test suite, done; 26b, taken short branches in 2 steps, done and run
+   on Glen's board, +2.1% Frontier CPU timedemo; 26c, 32-bit pairs at
+   4n+2 with the SDRAM capture placed (26d, patched nextpnr), done and
+   run on Glen's board, +6.4% Frontier CPU timedemo on v2.1, branch
+   `step26c-calls`; next: another change from the list below) (the 68030-style gain: the
    core's own steps are 79% of Frontier's time): an instruction-level
    test suite in the sim first, then one change at a time (taken
    branches, the memory-destination fourth step, `clr`, `lea`, `movem`,
