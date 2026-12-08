@@ -24,17 +24,20 @@ a clock you can change while the Amiga runs.
 | Also | 8-entry Chip RAM write buffer, SD card boot (sfsd.device), MapROM (Kickstart in SDRAM), autoconfig |
 | Not included | MMU, FPU |
 
-Measured on an A500+ (Kickstart 3.x), v2.1, caches on / off:
+Measured on an A500+ (Kickstart 3.x), v2.2, caches on / off:
 
 | | 12x | 16x | 20x | 22x |
 | --- | --- | --- | --- | --- |
-| SysInfo Dhrystones | 11526 / 5223 | 15379 / 6528 | 19238 / 8145 | **21165 / 9032** (22.09 MIPS) |
-| AIBB MemTest | 16.69 / 8.33 MB/s | 21.13 / 10.39 MB/s | 26.32 / 12.94 MB/s | **28.90 / 13.86 MB/s** |
-| xSysInfo Dhrystones | 18958 / 9949 | 25115 / 12141 | 31336 / 15252 | **34472 / 15929** |
-| xSysInfo fast RAM | 23.71 / 21.17 MB/s | 29.58 / 26.22 MB/s | 36.87 / 32.78 MB/s | **40.36 / 35.74 MB/s** |
+| SysInfo Dhrystones | 11941 / 5745 | 15946 / 6493 | 19946 / 8052 | **21941 / 8766** (22.90 MIPS) |
+| AIBB MemTest | 19.08 / 8.69 MB/s | 23.92 / 11.07 MB/s | 29.83 / 13.79 MB/s | **32.76 / 14.76 MB/s** |
+| xSysInfo Dhrystones | 21374 / 10685 | 28263 / 13036 | 35297 / 15495 | **38423 / 18283** |
+| xSysInfo fast RAM | 25.59 / 23.09 MB/s | 31.78 / 28.42 MB/s | 39.57 / 35.47 MB/s | **43.40 / 38.80 MB/s** |
 | SD card (xSysInfo) | 2.0 MB/s | 2.2 MB/s | 2.7 MB/s | 3.0 MB/s |
-| Frontier timedemo (average fps) | 27.8 | 32.1 | 35.0 | 36.1 |
-| Frontier CPU timedemo (average fps) | 33.8 | 44.8 | 56.0 | 61.4 |
+| Frontier timedemo (average fps) | 29.5 | 33.6 | 36.2 | 37.2 |
+| Frontier CPU timedemo (average fps) | 37.3 | 49.4 | 61.8 | 67.8 |
+
+Against v2.1 (caches on): SysInfo +3.7%, AIBB MemTest +13%, xSysInfo
++12%, fast RAM +7.5%, the Frontier CPU timedemo +10% at every speed.
 
 Games that keep their code in Chip RAM (Frontier, Gloom) run from the
 instruction cache, and their screen writes go through the write buffer

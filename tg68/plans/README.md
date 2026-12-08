@@ -13,6 +13,12 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
+- **8 December 2026: v2.2 released** (`release-v2.2`, squash-merged to
+  `main`): step 37 with the 7 MHz diagnostics off, `speed` 2.1. Runs at
+  all four speeds, no slips; against v2.1 SysInfo +3.7%, AIBB +13%,
+  xSysInfo +12%, Frontier CPU +10%. Next: step 36 stage 2 (the
+  early-fetch compare's late select, `step36-late-select.md`), then the
+  long plan's kernel-step items.
 - **7 December 2026:** steps 35a-37 run on Glen's board
   (`step37-slip-tol`, on 36 on 34): the 7 MHz capture measured (four
   samples, move counters: noise with a long tail at 22x, no drift) and

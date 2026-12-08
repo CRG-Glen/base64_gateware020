@@ -218,51 +218,42 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 
 ## Current state (details and numbers: plans/README.md, docs/HISTORY.md)
 
-- `main` = **v2.1** (steps 17 to 21, exp-router1, exp-22x and step 24):
-  run-time 12x / 16x / 20x / 22x, PLLs fed from the board's 12x clock;
-  runs on Glen's A500+ at all four speeds (the Frontier CPU timedemo ten
-  times in a row at 22x). Released bitstream: step 24's seed 26 (the
-  release source rebuilds it byte for byte).
+- `main` = **v2.2** (steps 26b to 37; v2.1 was steps 17 to 24): step
+  37's design with the 7 MHz diagnostics off (`DIAG7M_DEFAULT`,
+  `QUARTER_DEFAULT` 0), `speed` 2.1. Runs on Glen's A500+ at all four
+  speeds, no slips; SysInfo +3.7%, AIBB +13%, Frontier CPU +10% on v2.1.
+  Released bitstream: seed 4 (1.609x at 22x); the patched nextpnr does
+  not rebuild it byte for byte.
 - **The SDRAM data pins decide 22x** (step 23): their pad -> register
   paths are now rows in `check_timing.py` (longest <= 4.50 ns, shortest
   >= 1.55 ns, calibrated on hardware; `scripts/sdram_pins.py`). On v2.1
   about one seed in ten passes them; with step 26d's placed registers
   every seed does. `build.py` picks the passing seed with the lowest 22x
   ratio.
-- **Steps 26b and 26c/26d run on Glen's board** (branch `step26c-calls`,
-  not on `main`): fast branches, 32-bit pairs at 4n+2, and the SDRAM
-  read registers pinned beside their pins (BEL attributes, X50): 4 of 4
-  seeds pass the pins, so the pin rows no longer decide the seed.
-  Frontier CPU timedemo +6.4% on v2.1.
-- **Step 27 runs on Glen's board** (branch `step27-dpred`, on 26c): the
-  data-read predictor (data-cache hits in 4 clocks), SysInfo +1.2%, AIBB
-  +4%. Later: a calibrated 7 MHz sample point (`plans/later-7m-capture.md`,
-  a 22x slip seen once).
-- **Step 30 runs on Glen's board** (branch `step30-wpair4`, on 27): pair
-  writes in 4 clocks, AIBB +4%; 1.57x at 22x. Next: step 31 (jump-target
-  fetches from the kernel's address register, planned).
-- **Step 31 runs on Glen's board** (branch `step31-early-fetch`, on 30):
-  jump-target fetches in 4 clocks (kernel change 8, `addr_early`),
-  SysInfo +2.4%; since v2.1 SysInfo +3.7%, Frontier CPU +8.7%.
-- **Step 32 runs on Glen's board** (branch `step32-sdram-req`, on 31):
-  SDRAM requests a clock sooner, caches off +8-9%; 1.62x at 22x. The 7 MHz
-  capture slipped at 22x on steps 27 and 32 (red LED).
-- **Step 34 runs on Glen's board** (branch `step34-decide`, on 32): the
-  fetch hits' register terms folded a clock early (`ef_ok`, `fp_ok`); the
-  same CPU, more margin (8 of 8 seeds, 1.638x at 22x). Step 33 (DELAYF
-  input delay on the 7M pin) **failed**: Trellis cannot drive DELAYF's
-  MOVE / DIRECTION, and the build with it crashed at 22x. Do not use
-  DELAYF. The patched nextpnr is not reproducible run to run.
-- **Steps 35a, 36, 37 run on Glen's board** (branch `step37-slip-tol`):
-  7M move counters (+$F010-$F01A, speed 2.0; noise, no drift), step 36's
-  restructure (robust to small additions), the 7M aligner re-locking
-  only after 16 disagreeing edges. 22x clean (seed 9, 1.616x).
+- **In v2.2 (steps 26b-37, details in docs/HISTORY.md):** fast branches
+  (kernel change 6), 32-bit pairs at 4n+2, the SDRAM read registers
+  placed beside their pins (26d, BEL attributes: every seed passes the
+  pins), the data-read predictor (27), pair writes in 4 clocks (30),
+  jump-target fetches (31, kernel change 8), SDRAM requests a clock
+  sooner (32), the fetch hits' register terms folded a clock early (34),
+  bus_berr / dp_fast / dp_eok off the hit compares (36, stage 1), and
+  the 7M aligner re-locking only after 16 disagreeing edges (37). The 7M
+  diagnostics (35a: quarter-phase samples, move counters at
+  +$F010-$F01A) stay in the RTL behind `DIAG7M_DEFAULT` /
+  `QUARTER_DEFAULT` for test builds.
+- **Dead ends, do not retry:** DELAYF on the 7M pin (step 33: Trellis
+  cannot drive MOVE / DIRECTION, the build crashed at 22x); choosing
+  among four 7M samples (35b: the noise tail reaches every point);
+  pinning the cache RAMs / adapter registers (step 34's trials). The
+  patched nextpnr is not reproducible run to run (same netlist and seed:
+  1.688x, then 1.638x).
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
-- What next, in order: `plans/README.md`, "The long plan" (one clock off
-  SDRAM requests, a second posted write; kernel-step items with the
-  instruction test suite). **Not** a deeper Chip RAM write buffer (step
+- What next, in order: `plans/README.md`: step 36 stage 2 (the
+  early-fetch compare's late select), then "The long plan" (a second
+  posted write; kernel-step items with the instruction test suite: the
+  core's own steps are 79% of Frontier's time). **Not** a deeper Chip RAM write buffer (step
   18: Chip RAM's own speed is the limit). New work branches from `main`.
 
 ## Licensing (unresolved; check before publishing anything new)

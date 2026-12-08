@@ -478,6 +478,7 @@ style. `README.md` is the user-facing version of the same material.
 | step 32 (SDRAM requests a clock sooner, seed 21) at 12x / 22x | 11946 / 21944, off 5310 / 8766 (Frontier CPU 37.3 / 67.7) | 19.08 / 32.77, off 8.69 / 15.15 |
 | step 34 (shorter step-decision heads, seed 7) | as step 32 (the same clocks in every sim); runs at 22x, Frontier CPU 5 times. Step 33b's build (the same CPU) at 12x / 16x / 20x: 11942 / 15742 / 19936, off 5898 / 6665 / 8211 (Frontier CPU 37.3 / 49.3 / 61.9) | 19.08 / 23.92 / 29.83, off 8.69 / 11.07 / 14.08 |
 | steps 35a-37 (7 MHz counts, step 36 restructure, slip tolerance; seed 9) | as step 32 (the same clocks in every sim); 22x Frontier CPU 5 times (~8.6 min): no slip, no swap, the 7M sample in use never moved | as step 32 |
+| **v2.2 release** (seed 4) at 12x / 16x / 20x / 22x | 11941 / 15946 / 19946 / 21941, off 5745 / 6493 / 8052 / 8766 (Frontier CPU 37.3 / 49.4 / 61.8 / 67.8, xSysInfo 21374 / 28263 / 35297 / 38423) | 19.08 / 23.92 / 29.83 / 32.76, off 8.69 / 11.07 / 13.79 / 14.76 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -543,6 +544,14 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
+- **v2.2 release (8 December 2026, branch release-v2.2):** step 37 with
+  the 7 MHz diagnostics off (`DIAG7M_DEFAULT` 0: the move counters'
+  and quarter samples' report tied off, synthesis drops them;
+  `QUARTER_DEFAULT` 0: no quarter-phase clock) and `speed` 2.1 (the
+  clock, the speeds offered, and whether the 7 MHz timing slipped). 7 of
+  8 seeds; seed 4 1.170x / 1.463x / 1.609x. On Glen's A500+ at all four
+  speeds, no slips: against v2.1 (caches on) SysInfo +3.7%, AIBB +13%,
+  xSysInfo +12%, fast RAM +7.5%, Frontier CPU timedemo +10%.
 - **The 7 MHz capture, measured and settled (steps 33-37):** step 33's
   DELAYF input delay could not work (Trellis cannot drive its MOVE /
   DIRECTION) and the build with it crashed at 22x. Step 35a added two more
