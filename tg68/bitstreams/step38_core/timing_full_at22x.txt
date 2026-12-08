@@ -1,0 +1,1247 @@
+Multicycle timing check at 156.07 MHz (T = 6.41 ns), STEP=4 SETTLE=3 DIN=1 DATA=2
+path class                          budget  worst ns  slack ns  paths
+kernel -> kernel                       4T     40.03    -14.40   2542   <-- 498 FAIL
+kernel -> logic                        3T     29.88    -10.65    526   <-- 137 FAIL
+kernel -> read-data latch              3T     29.08     -9.85     50   <-- 18 FAIL
+kernel -> cache RAM                    2T     18.84     -6.02    185   <-- 32 FAIL
+logic -> read-data latch               2T     18.44     -5.62    117   <-- 48 FAIL
+adapter ctrl -> logic                  1T     10.50     -4.09   1008   <-- 341 FAIL
+adapter->kernel -> logic               1T     10.35     -3.95     80   <-- 59 FAIL
+icache/direct -> logic                 1T     10.27     -3.87    313   <-- 187 FAIL
+logic -> logic                         1T      9.89     -3.58   2832   <-- 437 FAIL
+adapter ctrl -> read-data latch        1T      9.80     -3.39    278   <-- 19 FAIL
+adapter->kernel -> kernel              2T     16.14     -3.32    465   <-- 65 FAIL
+clkena -> kernel                       1T      9.63     -3.22   1220   <-- 390 FAIL
+icache/direct -> read-data latch       1T      9.59     -3.18    162   <-- 98 FAIL
+bus outputs -> kernel                  2T     15.25     -2.44    272   <-- 32 FAIL
+adapter ctrl -> cache RAM              1T      8.82     -2.41    363   <-- 8 FAIL
+bus outputs -> SDRAM open-row decision     1T      8.80     -2.40      3   <-- 1 FAIL
+logic -> SDRAM open-row decision       1T      8.18     -1.77      3   <-- 1 FAIL
+adapter->kernel -> read-data latch     1T      8.12     -1.71     18   <-- 17 FAIL
+icache/direct -> cache RAM             1T      7.96     -1.55    261   <-- 2 FAIL
+logic -> cache RAM                     1T      7.35     -0.94      6   <-- 2 FAIL
+adapter->kernel -> cache RAM           1T      6.88     -0.48      3   <-- 1 FAIL
+bus outputs -> read-data latch         2T     12.86     -0.05     66   <-- 1 FAIL
+bus outputs -> window decode           1T      6.21      0.20      2
+clkena -> logic                        1T      6.00      0.41     10
+bus outputs -> logic                   2T     12.18      0.64    999
+config regs -> window decode           1T      4.14      2.27      1
+clkena -> cache RAM                    1T      3.94      2.46      3
+clkena -> read-data latch              1T      2.68      3.73      2
+adapter ctrl -> kernel                 1T      1.73      4.68      3
+config regs -> kernel                  4T     13.10     12.53     98
+config regs -> logic                   4T     12.27     13.36    427
+config regs -> cache RAM               4T     10.69     14.94      3
+config regs -> read-data latch         4T     10.16     15.47     18
+early fetch addr -> icache (1T)        1T      9.35     -2.94      1   <-- 1 FAIL
+sdram data pins, setup  limit  4.50  worst  3.38  slack +1.12  (pin 12 -> cpu.k_din_dw_ff12)
+sdram data pins, hold   limit  1.55  worst  1.99  slack +0.44  (pin 10 -> cpu.dp_q_ff10)
+
+[kernel -> kernel] slack -14.40 ns, delay 40.03 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (38 more)
+      cpu.core.cpu.n10191_o_LUT4_B_Z_LUT4_C_Z_PFUMX_ALUT_Z_L6MUX21_D0_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.regfile.2.5_RAD_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.regfile.2.5_RAD_TRELLIS_FF_Q
+[kernel -> kernel] slack -13.63 ns, delay 39.26 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (38 more)
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_31_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_31
+[kernel -> kernel] slack -13.33 ns, delay 38.96 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (39 more)
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_1_DI_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_1_DI_LUT4_D
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_1_DI_LUT4_D_Z_TRELLIS_FF_DI
+[kernel -> kernel] slack -13.30 ns, delay 38.93 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (37 more)
+      cpu.core.cpu.n10113_o_TRELLIS_FF_Q_DI_LUT4_D_Z_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.regfile.1.2_RAD_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.regfile.1.2_RAD_TRELLIS_FF_Q
+[kernel -> kernel] slack -13.21 ns, delay 38.84 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (38 more)
+      cpu.core.cpu.n1186_o_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z_1_D_LUT4_Z_D_LUT4_Z_D_LUT4_B_Z_LUT4_C_Z_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.regfile.2.5_RAD_2_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.regfile.2.5_RAD_2_TRELLIS_FF_Q
+[kernel -> kernel] slack -12.91 ns, delay 38.53 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (38 more)
+      cpu.core.cpu.n10191_o_LUT4_B_Z_LUT4_C_Z_PFUMX_ALUT_Z_L6MUX21_D0_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_2_DI_LUT4_Z
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_2
+[kernel -> logic] slack -10.65 ns, delay 29.88 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (21 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc0_TRELLIS_FF_Q
+[kernel -> logic] slack -10.65 ns, delay 29.88 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (21 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc1_TRELLIS_FF_Q
+[kernel -> logic] slack -10.64 ns, delay 29.86 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (21 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc2_TRELLIS_FF_Q
+[kernel -> logic] slack -10.24 ns, delay 29.46 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (21 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q
+[kernel -> logic] slack -10.24 ns, delay 29.46 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (21 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_1
+[kernel -> logic] slack -10.24 ns, delay 29.46 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (21 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_2
+[kernel -> read-data latch] slack -9.85 ns, delay 29.08 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (20 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_10
+[kernel -> read-data latch] slack -9.84 ns, delay 29.07 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (20 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_12
+[kernel -> read-data latch] slack -9.84 ns, delay 29.07 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (20 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_3
+[kernel -> read-data latch] slack -9.79 ns, delay 29.01 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (20 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_7
+[kernel -> read-data latch] slack -9.77 ns, delay 28.99 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (20 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_9
+[kernel -> read-data latch] slack -9.76 ns, delay 28.98 ns
+      cpu.core.cpu.regfile.2.5_RAD_1_TRELLIS_FF_Q
+      cpu.core.cpu.regfile.2.0$DPRAM_COMB0
+      cpu.core.cpu.addr_out_CCU2C_S1_15_A0_LUT4_Z
+      ... (20 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_13
+[kernel -> cache RAM] slack -6.02 ns, delay 18.84 ns
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_1_DI_LUT4_D_Z_TRELLIS_FF_DI
+      cpu.core.cpu.regfile.2.3$DPRAM_COMB3
+      cpu.core.cpu.addr_out_CCU2C_S1_8_A1_LUT4_Z
+      ... (21 more)
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[kernel -> cache RAM] slack -5.87 ns, delay 18.69 ns
+      cpu.core.cpu.n10303_q_TRELLIS_FF_Q_1_DI_LUT4_D_Z_TRELLIS_FF_DI
+      cpu.core.cpu.regfile.2.3$DPRAM_COMB3
+      cpu.core.cpu.addr_out_CCU2C_S1_8_A1_LUT4_Z
+      ... (21 more)
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[kernel -> cache RAM] slack -4.60 ns, delay 17.42 ns
+      cpu.core.cpu.n7292_o_TRELLIS_FF_Q
+      cpu.core.cpu.n1003_o_TRELLIS_FF_Q_LSR_LUT4_Z_C_LUT4_D_1_Z_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu.n1003_o_TRELLIS_FF_Q_LSR_LUT4_Z_C_LUT4_D_1_Z_LUT4_Z
+      ... (11 more)
+      cpu.ack_idle_LUT4_A_Z_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+[kernel -> cache RAM] slack -1.79 ns, delay 14.60 ns
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q
+      cpu.core.cpu.addr_out_CCU2C_S1_B1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1
+      cpu.core.cpu.addr_out_CCU2C_S1_B1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0
+      ... (9 more)
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1_DI_LUT4_Z_D_LUT4_Z
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1
+[kernel -> cache RAM] slack -1.63 ns, delay 14.44 ns
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q
+      cpu.core.cpu.addr_out_CCU2C_S1_B1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1
+      cpu.core.cpu.addr_out_CCU2C_S1_B1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0
+      ... (14 more)
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1_DI_LUT4_Z_D_PFUMX_Z_1_BLUT_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1
+[kernel -> cache RAM] slack -1.47 ns, delay 14.29 ns
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q
+      cpu.core.cpu.addr_out_CCU2C_S1_B1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB1
+      cpu.core.cpu.addr_out_CCU2C_S1_B1_CCU2C_S1_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT$CCU2_COMB0
+      ... (8 more)
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q
+[logic -> read-data latch] slack -5.62 ns, delay 18.44 ns
+      g_sd.u_sd.rom_mem.0.10
+      g_sd.u_sd.rom_mem.0.9_DOA6_LUT4_C_Z_LUT4_Z
+      g_sd.u_sd.rom_mem.0.9_DOA6_LUT4_C_Z_LUT4_D
+      ... (3 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.ic_wd_TRELLIS_FF_Q_14_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.ic_wd_TRELLIS_FF_Q_14
+[logic -> read-data latch] slack -5.58 ns, delay 18.40 ns
+      g_sd.u_sd.rom_mem.0.10
+      g_sd.u_sd.rom_mem.0.9_DOA6_LUT4_C_Z_LUT4_Z
+      g_sd.u_sd.rom_mem.0.9_DOA6_LUT4_C_Z_LUT4_D
+      ... (3 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_14_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_14
+[logic -> read-data latch] slack -5.23 ns, delay 18.05 ns
+      g_sd.u_sd.rom_mem.0.10
+      g_sd.u_sd.rom_mem.0.9_DOA6_LUT4_C_Z_LUT4_Z
+      g_sd.u_sd.rom_mem.0.9_DOA6_LUT4_C_Z_LUT4_D
+      ... (3 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_15_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_15
+[logic -> read-data latch] slack -4.55 ns, delay 17.37 ns
+      g_sd.u_sd.rom_mem.0.12
+      g_sd.u_sd.rom_mem.0.11_DOA2_LUT4_C
+      g_sd.u_sd.rom_mem.0.7_DOA6_LUT4_C_Z_LUT4_Z
+      ... (3 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_12_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_12
+[logic -> read-data latch] slack -4.49 ns, delay 17.31 ns
+      g_sd.u_sd.rom_mem.0.10
+      g_sd.u_sd.rom_mem.0.7_DOA3_LUT4_C_Z_LUT4_Z_1
+      g_sd.u_sd.rom_mem.0.2_DOA0_LUT4_D_Z_LUT4_D_Z_PFUMX_Z_BLUT_LUT4_Z
+      ... (3 more)
+      cpu.k_din_TRELLIS_FF_Q_9_DI_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_9_DI_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_9
+[logic -> read-data latch] slack -4.49 ns, delay 17.30 ns
+      g_sd.u_sd.rom_mem.0.12
+      g_sd.u_sd.rom_mem.0.11_DOA2_LUT4_C
+      g_sd.u_sd.rom_mem.0.7_DOA6_LUT4_C_Z_LUT4_Z
+      ... (3 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_13_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_13
+[adapter ctrl -> logic] slack -4.09 ns, delay 10.50 ns
+      cpu.dp_kind_TRELLIS_FF_Q_1
+      cpu.dp_kind_LUT4_D
+      cpu.ack_idle_LUT4_C_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc0_TRELLIS_FF_Q
+[adapter ctrl -> logic] slack -4.09 ns, delay 10.50 ns
+      cpu.dp_kind_TRELLIS_FF_Q_1
+      cpu.dp_kind_LUT4_D
+      cpu.ack_idle_LUT4_C_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc1_TRELLIS_FF_Q
+[adapter ctrl -> logic] slack -4.08 ns, delay 10.49 ns
+      cpu.dp_kind_TRELLIS_FF_Q_1
+      cpu.dp_kind_LUT4_D
+      cpu.ack_idle_LUT4_C_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc2_TRELLIS_FF_Q
+[adapter ctrl -> logic] slack -3.80 ns, delay 10.20 ns
+      cpu.cc_want_k_TRELLIS_FF_Q_11
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_LUT4_Z_1
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2
+      ... (3 more)
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_5_DI_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_5
+[adapter ctrl -> logic] slack -3.68 ns, delay 10.08 ns
+      cpu.dp_kind_TRELLIS_FF_Q_1
+      cpu.dp_kind_LUT4_D
+      cpu.ack_idle_LUT4_C_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q
+[adapter ctrl -> logic] slack -3.68 ns, delay 10.08 ns
+      cpu.dp_kind_TRELLIS_FF_Q_1
+      cpu.dp_kind_LUT4_D
+      cpu.ack_idle_LUT4_C_Z_L6MUX21_Z_1_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_1
+[adapter->kernel -> logic] slack -3.95 ns, delay 10.35 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc0_TRELLIS_FF_Q
+[adapter->kernel -> logic] slack -3.95 ns, delay 10.35 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc1_TRELLIS_FF_Q
+[adapter->kernel -> logic] slack -3.93 ns, delay 10.34 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc2_TRELLIS_FF_Q
+[adapter->kernel -> logic] slack -3.53 ns, delay 9.94 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q
+[adapter->kernel -> logic] slack -3.53 ns, delay 9.94 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_1
+[adapter->kernel -> logic] slack -3.53 ns, delay 9.94 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_2
+[icache/direct -> logic] slack -3.87 ns, delay 10.27 ns
+      cpu.ic_qt_e_TRELLIS_FF_Q_8
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_PFUMX_Z_C0_LUT4_Z
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_PFUMX_Z_BLUT_LUT4_Z
+      ... (4 more)
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_5_DI_L6MUX21_Z_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_5
+[icache/direct -> logic] slack -3.80 ns, delay 10.21 ns
+      cpu.ic_tag_o.0.1
+      cpu.ic_tag_e.0.1_DOB3_LUT4_D_Z_LUT4_Z
+      cpu.ic_qt_o_TRELLIS_FF_Q_11_DI_LUT4_Z
+      cpu.ic_qt_o_TRELLIS_FF_Q_11
+[icache/direct -> logic] slack -3.73 ns, delay 10.14 ns
+      cpu.ic_tag_o.0.1
+      cpu.ic_tag_e.0.1_DOB1_LUT4_D_Z_LUT4_Z
+      cpu.ic_qt_o_TRELLIS_FF_Q_9_DI_LUT4_Z
+      cpu.ic_qt_o_TRELLIS_FF_Q_9
+[icache/direct -> logic] slack -3.71 ns, delay 10.12 ns
+      cpu.ic_tag_o.0.1
+      cpu.ic_tag_e.0.1_DOB0_LUT4_D_Z_LUT4_Z
+      cpu.ic_qt_o_TRELLIS_FF_Q_8_DI_LUT4_Z
+      cpu.ic_qt_o_TRELLIS_FF_Q_8
+[icache/direct -> logic] slack -3.69 ns, delay 10.10 ns
+      cpu.ic_qt_e_TRELLIS_FF_Q_8
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_PFUMX_Z_C0_LUT4_Z
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_PFUMX_Z_BLUT_LUT4_Z
+      ... (4 more)
+      cpu.k_clkena_lw_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_clkena_lw_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_clkena_lw3_TRELLIS_FF_Q
+[icache/direct -> logic] slack -3.69 ns, delay 10.10 ns
+      cpu.ic_qt_e_TRELLIS_FF_Q_8
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_PFUMX_Z_C0_LUT4_Z
+      cpu.dp_fast_LUT4_C_1_Z_PFUMX_Z_C0_LUT4_Z_2_D_PFUMX_Z_BLUT_LUT4_Z
+      ... (4 more)
+      cpu.k_clkena_lw_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_clkena_lw_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+[logic -> logic] slack -3.58 ns, delay 9.89 ns
+      rp_act_TRELLIS_FF_Q
+      tick_rq_LUT4_D_Z_LUT4_D_Z_PFUMX_Z_BLUT_LUT4_Z
+      tick_rq_LUT4_D_1_Z_LUT4_Z
+      wb_a.0.3_DO_3_LUT4_B
+      cpu_a[16]$tr_io$IOL
+[logic -> logic] slack -3.36 ns, delay 9.77 ns
+      g_sdram.u_sdram.timer_TRELLIS_FF_Q_2
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z_D_LUT4_Z
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z
+      ... (3 more)
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_Z
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_D
+      g_sdram.u_sdram.open_row[1]_TRELLIS_FF_Q_10
+[logic -> logic] slack -3.27 ns, delay 9.68 ns
+      g_sdram.u_sdram.timer_TRELLIS_FF_Q_2
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z_D_LUT4_Z
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z
+      ... (3 more)
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_Z
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_D
+      g_sdram.u_sdram.open_row[1]_TRELLIS_FF_Q_12
+[logic -> logic] slack -3.21 ns, delay 9.19 ns
+      g_sd.u_sd.sdcontrol.D_IN_TRELLIS_FF_Q_4
+      g_fastmem.u_fastmem.fm_cfg_match_TRELLIS_FF_Q_7_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_1_Z_LUT4_Z_1_D_LUT4_Z
+      g_fastmem.u_fastmem.fm_cfg_match_TRELLIS_FF_Q_7_DI_LUT4_Z_D_LUT4_Z_C_LUT4_D_1_Z_LUT4_Z_1
+      g_fastmem.u_turbomem.spd_wr_q_PFUMX_C0_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z
+      g_fastmem.u_turbomem.spd_wr_q_PFUMX_C0_Z_LUT4_D
+      g_fastmem.u_turbomem.spd_val_TRELLIS_FF_Q_CE_LUT4_Z
+      g_fastmem.u_turbomem.spd_val_TRELLIS_FF_Q_1_LSR_LUT4_Z
+      g_fastmem.u_turbomem.spd_val_TRELLIS_FF_Q_1
+[logic -> logic] slack -3.20 ns, delay 9.61 ns
+      g_sdram.u_sdram.timer_TRELLIS_FF_Q_2
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z_D_LUT4_Z
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z
+      ... (3 more)
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_Z
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_D
+      g_sdram.u_sdram.open_row[1]_TRELLIS_FF_Q_7
+[logic -> logic] slack -3.20 ns, delay 9.61 ns
+      g_sdram.u_sdram.timer_TRELLIS_FF_Q_2
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z_D_LUT4_Z
+      g_sdram.u_sdram.ref_blk_LUT4_C_Z_LUT4_Z
+      ... (3 more)
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_Z
+      g_sdram.u_sdram.ras_timer[1]_TRELLIS_FF_Q_LSR_LUT4_D
+      g_sdram.u_sdram.open_row[1]_TRELLIS_FF_Q_8
+[adapter ctrl -> read-data latch] slack -3.39 ns, delay 9.80 ns
+      cpu.ef_tq_TRELLIS_FF_Q_9
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z_D_LUT4_Z
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z
+      ... (3 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_10
+[adapter ctrl -> read-data latch] slack -3.38 ns, delay 9.79 ns
+      cpu.ef_tq_TRELLIS_FF_Q_9
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z_D_LUT4_Z
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z
+      ... (3 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_12
+[adapter ctrl -> read-data latch] slack -3.38 ns, delay 9.79 ns
+      cpu.ef_tq_TRELLIS_FF_Q_9
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z_D_LUT4_Z
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z
+      ... (3 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_3
+[adapter ctrl -> read-data latch] slack -3.33 ns, delay 9.74 ns
+      cpu.ef_tq_TRELLIS_FF_Q_9
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z_D_LUT4_Z
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z
+      ... (3 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_7
+[adapter ctrl -> read-data latch] slack -3.31 ns, delay 9.72 ns
+      cpu.ef_tq_TRELLIS_FF_Q_9
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z_D_LUT4_Z
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z
+      ... (3 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_9
+[adapter ctrl -> read-data latch] slack -3.30 ns, delay 9.71 ns
+      cpu.ef_tq_TRELLIS_FF_Q_9
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z_D_LUT4_Z
+      cpu.ef_t_LUT4_C_Z_PFUMX_ALUT_Z_LUT4_Z
+      ... (3 more)
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_13
+[adapter->kernel -> kernel] slack -3.32 ns, delay 16.14 ns
+      cpu.k_din_esel_TRELLIS_FF_Q
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z
+      ... (9 more)
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_19_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_19
+[adapter->kernel -> kernel] slack -3.08 ns, delay 15.89 ns
+      cpu.k_din_esel_TRELLIS_FF_Q
+      cpu.core.cpu_data_in_13_PFUMX_Z_C0_PFUMX_Z_C0_PFUMX_Z_C0_LUT4_Z
+      cpu.core.cpu_data_in_13_PFUMX_Z_C0_PFUMX_Z_C0_PFUMX_Z_BLUT_LUT4_Z
+      ... (9 more)
+      cpu.core.cpu.n10349_q_LUT4_A_1_Z_LUT4_D
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_14_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_14
+[adapter->kernel -> kernel] slack -2.99 ns, delay 15.81 ns
+      cpu.k_din_esel_TRELLIS_FF_Q
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z
+      ... (10 more)
+      cpu.core.cpu.alu_op1out_LUT4_C_Z_LUT4_C_Z_LUT4_D
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_19_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_19
+[adapter->kernel -> kernel] slack -2.96 ns, delay 15.77 ns
+      cpu.k_din_esel_TRELLIS_FF_Q
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z
+      ... (8 more)
+      cpu.core.cpu.alu_op2out_12_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_LUT4_D_Z_PFUMX_C0_Z_LUT4_C_Z_CCU2C_S0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_D_Z_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_20_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_20
+[adapter->kernel -> kernel] slack -2.90 ns, delay 15.71 ns
+      cpu.k_din_esel_TRELLIS_FF_Q
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z
+      ... (9 more)
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_22_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_22
+[adapter->kernel -> kernel] slack -2.60 ns, delay 15.41 ns
+      cpu.k_din_esel_TRELLIS_FF_Q
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z_D_PFUMX_Z_C0_LUT4_Z
+      ... (9 more)
+      cpu.core.cpu.alu_op2out_12_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_LUT4_D_Z_PFUMX_C0_Z_LUT4_C_Z_CCU2C_S0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_D_Z_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q
+[clkena -> kernel] slack -3.22 ns, delay 9.63 ns
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+      cpu.core.cpu.n10340_q_TRELLIS_FF_Q_DI_LUT4_Z_A_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_3_D_LUT4_D_Z_LUT4_Z_3
+      cpu.core.cpu.n1983_o_LUT4_C
+      cpu.core.cpu.n10375_q_TRELLIS_FF_Q
+[clkena -> kernel] slack -3.21 ns, delay 9.62 ns
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+      cpu.core.cpu.n10340_q_TRELLIS_FF_Q_DI_LUT4_Z_A_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_3_D_LUT4_D_Z_LUT4_Z_3
+      cpu.core.cpu.n1983_o_LUT4_C
+      cpu.core.cpu.n10375_q_TRELLIS_FF_Q_2
+[clkena -> kernel] slack -3.19 ns, delay 9.60 ns
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+      cpu.core.cpu.n10340_q_TRELLIS_FF_Q_DI_LUT4_Z_A_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_3_D_LUT4_D_Z_LUT4_Z_3
+      cpu.core.cpu.n1695_o_TRELLIS_FF_Q_DI_LUT4_Z_C_LUT4_D_Z_LUT4_D_2
+      cpu.core.cpu.n10378_q_TRELLIS_FF_Q_2_DI_CCU2C_S1_B1_LUT4_D_Z_CCU2C_B1_S1_CCU2C_S0_S1_LUT4_Z_D_LUT4_D_Z_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10368_q_TRELLIS_FF_Q_CE_LUT4_D_Z_LUT4_Z_D_LUT4_D_Z_LUT4_Z_1
+      cpu.core.cpu.wbmemmask_TRELLIS_FF_Q_2_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.core.cpu.wbmemmask_TRELLIS_FF_Q_2
+[clkena -> kernel] slack -3.16 ns, delay 9.57 ns
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+      cpu.core.cpu.n10340_q_TRELLIS_FF_Q_DI_LUT4_Z_A_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_3_D_LUT4_D_Z_LUT4_Z_3
+      cpu.core.cpu.n1983_o_LUT4_C
+      cpu.core.cpu.n10379_q_TRELLIS_FF_Q_2
+[clkena -> kernel] slack -3.16 ns, delay 9.57 ns
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+      cpu.core.cpu.n10340_q_TRELLIS_FF_Q_DI_LUT4_Z_A_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_3_D_LUT4_D_Z_LUT4_Z_3
+      cpu.core.cpu.n1983_o_LUT4_C
+      cpu.core.cpu.n10379_q_TRELLIS_FF_Q_3
+[clkena -> kernel] slack -3.16 ns, delay 9.56 ns
+      cpu.k_clkena_lw_TRELLIS_FF_Q
+      cpu.core.cpu.n10340_q_TRELLIS_FF_Q_DI_LUT4_Z_A_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_3_D_LUT4_D_Z_LUT4_Z_3
+      cpu.core.cpu.n1983_o_LUT4_C
+      cpu.core.cpu.n10375_q_TRELLIS_FF_Q_4
+[icache/direct -> read-data latch] slack -3.18 ns, delay 9.59 ns
+      cpu.g_dcache.dc_data_o.0.0
+      cpu.k_din_q1_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z
+      cpu.k_din_co_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.k_din_co_TRELLIS_FF_Q_1
+[icache/direct -> read-data latch] slack -3.10 ns, delay 9.51 ns
+      cpu.ic_data_o.0.0
+      cpu.ic_data_o.0.0_DOB5_LUT4_C
+      cpu.k_din_co_TRELLIS_FF_Q_5_DI_LUT4_Z
+      cpu.k_din_co_TRELLIS_FF_Q_5
+[icache/direct -> read-data latch] slack -3.10 ns, delay 9.51 ns
+      cpu.ic_data_o.0.0
+      cpu.ic_data_o.0.0_DOB5_LUT4_C
+      cpu.k_din_fp_TRELLIS_FF_Q_4_DI_LUT4_Z
+      cpu.k_din_fp_TRELLIS_FF_Q_4
+[icache/direct -> read-data latch] slack -3.08 ns, delay 9.48 ns
+      cpu.ic_data_o.0.0
+      cpu.ic_data_o.0.0_DOB2_LUT4_C
+      cpu.k_din_ef_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.k_din_ef_TRELLIS_FF_Q_1
+[icache/direct -> read-data latch] slack -3.08 ns, delay 9.48 ns
+      cpu.ic_data_o.0.0
+      cpu.ic_data_o.0.0_DOB2_LUT4_C
+      cpu.k_din_fp_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.k_din_fp_TRELLIS_FF_Q_1
+[icache/direct -> read-data latch] slack -3.07 ns, delay 9.47 ns
+      cpu.ic_data_o.0.0
+      cpu.ic_data_o.0.0_DOB0_LUT4_B
+      cpu.k_din_co_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_din_co_TRELLIS_FF_Q
+[bus outputs -> kernel] slack -2.44 ns, delay 15.25 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_22
+      cpu.core.cpu_data_in_13_PFUMX_Z_C0_LUT4_Z
+      cpu.core.cpu_data_in_13_PFUMX_Z_BLUT_LUT4_Z
+      ... (7 more)
+      cpu.core.cpu.n10349_q_LUT4_A_1_Z_LUT4_D
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_14_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_14
+[bus outputs -> kernel] slack -1.87 ns, delay 14.68 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_22
+      cpu.core.cpu_data_in_15_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z
+      ... (7 more)
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_19_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_19
+[bus outputs -> kernel] slack -1.73 ns, delay 14.54 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_22
+      cpu.core.cpu_data_in_11_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_11_LUT4_Z
+      ... (7 more)
+      cpu.core.cpu.alu.n13430_q_LUT4_C_D_LUT4_D_Z_LUT4_Z_C_LUT4_Z_C_LUT4_D_Z_LUT4_Z
+      cpu.core.cpu.alu.n12998_o_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.alu.n12998_o_TRELLIS_FF_Q
+[bus outputs -> kernel] slack -1.54 ns, delay 14.35 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_22
+      cpu.core.cpu_data_in_15_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z
+      ... (8 more)
+      cpu.core.cpu.alu_op1out_LUT4_C_Z_LUT4_C_Z_LUT4_D
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_19_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_19
+[bus outputs -> kernel] slack -1.50 ns, delay 14.31 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_22
+      cpu.core.cpu_data_in_15_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z
+      ... (6 more)
+      cpu.core.cpu.alu_op2out_12_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_LUT4_D_Z_PFUMX_C0_Z_LUT4_C_Z_CCU2C_S0_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_COUT_CCU2C_CIN_S0_LUT4_D_Z_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_20_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.n10317_q_TRELLIS_FF_Q_20
+[bus outputs -> kernel] slack -1.44 ns, delay 14.25 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_22
+      cpu.core.cpu_data_in_15_LUT4_Z_D_LUT4_Z
+      cpu.core.cpu_data_in_15_LUT4_Z
+      ... (7 more)
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_C_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_22_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_22
+[adapter ctrl -> cache RAM] slack -2.41 ns, delay 8.82 ns
+      cpu.fp_rsel_n_TRELLIS_FF_Q
+      cpu.ic_tag_o.0.1_ADB8_PFUMX_Z_ALUT_LUT4_Z
+      cpu.ic_tag_o.0.1_ADB8_PFUMX_Z_BLUT_LUT4_Z
+      cpu.ic_tag_o.0.1_ADB13_LUT4_D_Z_LUT4_Z_D_LUT4_Z_3
+      cpu.ic_tag_o.0.1_ADB13_LUT4_D_Z_LUT4_Z
+      cpu.ic_tag_o.0.1_ADB13_LUT4_D_Z_LUT4_D
+      cpu.ic_tag_o.0.1_DOB3_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.ic_tag_o.0.1_DOB3_TRELLIS_FF_Q_1
+[adapter ctrl -> cache RAM] slack -2.14 ns, delay 8.54 ns
+      cpu.dp_rsel_TRELLIS_FF_Q
+      cpu.dp_rsel_LUT4_C_2_Z_LUT4_Z_1
+      cpu.g_dcache.dc_tag_o.0.0_ADB7_LUT4_Z_1
+      cpu.g_dcache.dc_tag_o.0.0_ADB12_LUT4_B_D_PFUMX_Z_BLUT_LUT4_Z
+      cpu.g_dcache.dc_tag_o.0.0_ADB12_LUT4_B
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q
+[adapter ctrl -> cache RAM] slack -1.46 ns, delay 7.86 ns
+      cpu.dp_a_TRELLIS_FF_Q_9
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z_D_LUT4_Z_2
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z
+      cpu.dc_we_LUT4_A_D_LUT4_Z
+      cpu.dc_we_LUT4_A
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[adapter ctrl -> cache RAM] slack -1.30 ns, delay 7.71 ns
+      cpu.dp_a_TRELLIS_FF_Q_9
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z_D_LUT4_Z_2
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z
+      cpu.dc_we_LUT4_A_D_LUT4_Z
+      cpu.dc_we_LUT4_A
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[adapter ctrl -> cache RAM] slack -1.16 ns, delay 7.57 ns
+      cpu.fp_rsel_n_TRELLIS_FF_Q
+      cpu.iw_k2_LUT4_C_Z_PFUMX_BLUT_C0_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_D_TRELLIS_FF_DI_Q_PFUMX_Z_1_C0_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_PFUMX_C0_ALUT_LUT4_Z
+      cpu.iw_k2_LUT4_C_Z_PFUMX_BLUT_C0_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_D_TRELLIS_FF_DI_Q_PFUMX_Z_1_C0_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_PFUMX_C0_BLUT_LUT4_Z
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_2
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1_DI_LUT4_Z_D_LUT4_Z
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.ic_data_e.0.1_DOB6_TRELLIS_FF_Q_1
+[adapter ctrl -> cache RAM] slack -0.84 ns, delay 7.25 ns
+      cpu.dp_rsel_TRELLIS_FF_Q
+      cpu.iw_k2_LUT4_C_Z_PFUMX_BLUT_C0_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_D_TRELLIS_FF_DI_Q_PFUMX_Z_1_C0_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_D
+      cpu.iw_k2_LUT4_C_Z_PFUMX_BLUT_C0_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_D_TRELLIS_FF_DI_Q_PFUMX_Z_1_C0_LUT4_D_Z_LUT4_Z_1
+      cpu.iw_k2_LUT4_C_Z_PFUMX_BLUT_C0_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_D_TRELLIS_FF_DI_Q_PFUMX_Z_1_C0_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1_DI_LUT4_Z_D_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1
+[bus outputs -> SDRAM open-row decision] slack -2.40 ns, delay 8.80 ns
+      g_sdram.u_sdram.a_bank_TRELLIS_FF_Q_DI_LUT4_D_Z_TRELLIS_FF_DI
+      g_sdram.u_sdram.a_bank_TRELLIS_FF_Q_1_DI_LUT4_D_Z_TRELLIS_FF_DI_Q_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_1_D_PFUMX_Z_BLUT_LUT4_Z
+      ... (3 more)
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_1_D_LUT4_C_Z_LUT4_Z
+      g_sdram.u_sdram.pre_hit_TRELLIS_FF_Q_DI_LUT4_Z
+      g_sdram.u_sdram.pre_hit_TRELLIS_FF_Q
+[bus outputs -> SDRAM open-row decision] slack 2.05 ns, delay 4.35 ns
+      g_sdram.u_sdram.a_bank_TRELLIS_FF_Q_DI_LUT4_D_Z_TRELLIS_FF_DI
+      g_sdram.u_sdram.pre_ras_TRELLIS_FF_Q_DI_LUT4_Z_D_PFUMX_Z_2_BLUT_LUT4_Z
+      g_sdram.u_sdram.pre_ras_TRELLIS_FF_Q_DI_LUT4_Z
+      g_sdram.u_sdram.pre_ras_TRELLIS_FF_Q
+[bus outputs -> SDRAM open-row decision] slack 3.62 ns, delay 2.79 ns
+      g_sdram.u_sdram.a_bank_TRELLIS_FF_Q
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q
+[logic -> SDRAM open-row decision] slack -1.77 ns, delay 8.18 ns
+      g_sdram.u_sdram.open_row[1]_TRELLIS_FF_Q_12
+      g_sdram.u_sdram.a_bank_TRELLIS_FF_Q_1_DI_LUT4_D_Z_TRELLIS_FF_DI_Q_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_1_D_PFUMX_Z_BLUT_LUT4_Z
+      ... (3 more)
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_1_D_LUT4_C_Z_LUT4_Z
+      g_sdram.u_sdram.pre_hit_TRELLIS_FF_Q_DI_LUT4_Z
+      g_sdram.u_sdram.pre_hit_TRELLIS_FF_Q
+[logic -> SDRAM open-row decision] slack 2.17 ns, delay 4.24 ns
+      g_sdram.u_sdram.ras_timer[0]_TRELLIS_FF_Q
+      g_sdram.u_sdram.a_bank_TRELLIS_FF_Q_DI_LUT4_D_Z_TRELLIS_FF_DI_Q_LUT4_Z_1
+      g_sdram.u_sdram.pre_ras_TRELLIS_FF_Q_DI_LUT4_Z_D_PFUMX_Z_2_BLUT_LUT4_Z
+      g_sdram.u_sdram.pre_ras_TRELLIS_FF_Q_DI_LUT4_Z
+      g_sdram.u_sdram.pre_ras_TRELLIS_FF_Q
+[logic -> SDRAM open-row decision] slack 3.99 ns, delay 2.42 ns
+      g_sdram.u_sdram.row_open_TRELLIS_FF_Q_1
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_D_PFUMX_Z_ALUT_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q_DI_LUT4_Z
+      g_sdram.u_sdram.pre_open_TRELLIS_FF_Q
+[adapter->kernel -> read-data latch] slack -1.71 ns, delay 8.12 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      ... (4 more)
+      cpu.k_din_sel_TRELLIS_FF_Q_DI_PFUMX_Z_C0_LUT4_Z
+      cpu.k_din_sel_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_sel_TRELLIS_FF_Q
+[adapter->kernel -> read-data latch] slack -1.38 ns, delay 7.78 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_10
+[adapter->kernel -> read-data latch] slack -1.37 ns, delay 7.77 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_12
+[adapter->kernel -> read-data latch] slack -1.37 ns, delay 7.77 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_3
+[adapter->kernel -> read-data latch] slack -1.31 ns, delay 7.72 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_7
+[adapter->kernel -> read-data latch] slack -1.29 ns, delay 7.70 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_9
+[icache/direct -> cache RAM] slack -1.55 ns, delay 7.96 ns
+      cpu.dc_wa_TRELLIS_FF_Q_10
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z_D_LUT4_Z_2
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z
+      cpu.dc_we_LUT4_A_D_LUT4_Z
+      cpu.dc_we_LUT4_A
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[icache/direct -> cache RAM] slack -1.40 ns, delay 7.81 ns
+      cpu.dc_wa_TRELLIS_FF_Q_10
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z_D_LUT4_Z_2
+      cpu.dc_we_LUT4_A_D_LUT4_Z_D_LUT4_Z
+      cpu.dc_we_LUT4_A_D_LUT4_Z
+      cpu.dc_we_LUT4_A
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[icache/direct -> cache RAM] slack 1.20 ns, delay 5.20 ns
+      cpu.ic_on_r_TRELLIS_FF_Q
+      cpu.k_din_esel_TRELLIS_FF_Q_DI_LUT4_Z_3_D_LUT4_Z
+      cpu.k_din_esel_TRELLIS_FF_Q_DI_LUT4_Z_3
+      cpu.ef_ok_TRELLIS_FF_Q_DI_PFUMX_Z_ALUT_LUT4_Z
+      cpu.ef_ok_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.ef_ok_TRELLIS_FF_Q
+[icache/direct -> cache RAM] slack 1.96 ns, delay 4.45 ns
+      cpu.dc_we_LUT4_D_1_Z_TRELLIS_FF_DI
+      cpu.iw_k2_LUT4_C_Z_PFUMX_BLUT_C0_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_D_TRELLIS_FF_DI_Q_PFUMX_Z_1_C0_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_D_Z_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1_DI_LUT4_Z_D_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1_DI_LUT4_Z
+      cpu.g_dcache.dc_data_e.0.0_DOB1_TRELLIS_FF_Q_1
+[icache/direct -> cache RAM] slack 2.19 ns, delay 4.22 ns
+      cpu.dc_we_LUT4_D_Z_TRELLIS_FF_DI_Q_TRELLIS_FF_Q
+      cpu.g_dcache.dc_tag_o.0.0_ADB12_LUT4_B_Z_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q_DI_LUT4_Z_D_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.g_dcache.dc_data_o.0.0_DOB1_TRELLIS_FF_Q
+[icache/direct -> cache RAM] slack 2.77 ns, delay 3.42 ns
+      cpu.ic_data_o.0.0_DIA1_TRELLIS_FF_Q
+      cpu.ic_data_e.0.0
+[logic -> cache RAM] slack -0.94 ns, delay 7.35 ns
+      tg_halt_n_TRELLIS_FF_Q
+      tg_halt_n_LUT4_D
+      tg_halt_n_LUT4_D_Z_LUT4_D
+      cpu.ack_idle_LUT4_A_C_LUT4_B
+      cpu.dc_we_LUT4_A_Z_LUT4_C_Z_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[logic -> cache RAM] slack -0.17 ns, delay 6.58 ns
+      tg_halt_n_TRELLIS_FF_Q
+      tg_halt_n_LUT4_D
+      tg_halt_n_LUT4_D_Z_LUT4_D
+      cpu.ack_idle_LUT4_A_C_LUT4_B
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[logic -> cache RAM] slack 0.83 ns, delay 5.58 ns
+      tg_halt_n_TRELLIS_FF_Q
+      tg_halt_n_LUT4_D
+      tg_halt_n_LUT4_D_Z_LUT4_D
+      cpu.ack_idle_LUT4_A
+      cpu.k_long_ack_w_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+[logic -> cache RAM] slack 4.16 ns, delay 1.83 ns
+      ext_reset_TRELLIS_FF_Q
+      cpu.dp_sgo_TRELLIS_FF_Q
+[logic -> cache RAM] slack 4.16 ns, delay 1.83 ns
+      ext_reset_TRELLIS_FF_Q
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[logic -> cache RAM] slack 4.55 ns, delay 1.43 ns
+      ext_reset_TRELLIS_FF_Q
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+[adapter->kernel -> cache RAM] slack -0.48 ns, delay 6.88 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.ack_idle_LUT4_A_C_LUT4_B
+      cpu.dc_we_LUT4_A_Z_LUT4_C_Z_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[adapter->kernel -> cache RAM] slack 0.30 ns, delay 6.11 ns
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+      cpu.dp_am_LUT4_B
+      cpu.ack_idle_LUT4_A_C_LUT4_B
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[adapter->kernel -> cache RAM] slack 4.17 ns, delay 2.24 ns
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+      cpu.ack_idle_LUT4_A_Z_LUT4_Z_1
+      cpu.k_long_ack_w_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+[bus outputs -> read-data latch] slack -0.05 ns, delay 12.86 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (4 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_12_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_TRELLIS_FF_Q_12
+[bus outputs -> read-data latch] slack 0.02 ns, delay 12.80 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (4 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_13_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_13
+[bus outputs -> read-data latch] slack 0.10 ns, delay 12.71 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (4 more)
+      g_sd.u_sd_autoconfig.d_out_TRELLIS_FF_Q_2_DI_LUT4_C_Z_LUT4_Z_D_LUT4_Z_C_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.ic_wd_TRELLIS_FF_Q_12_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.ic_wd_TRELLIS_FF_Q_12
+[bus outputs -> read-data latch] slack 0.17 ns, delay 12.65 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (3 more)
+      cpu.ic_wd_TRELLIS_FF_Q_13_DI_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_14_DI_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_14
+[bus outputs -> read-data latch] slack 0.27 ns, delay 12.54 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (3 more)
+      g_sd.u_sd.rom_mem.0.9_DOA3_LUT4_C_Z_LUT4_D_Z_LUT4_D_Z_LUT4_D_1_Z_LUT4_D_Z_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_4_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dc_wd_TRELLIS_FF_Q_4
+[bus outputs -> read-data latch] slack 0.35 ns, delay 12.46 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (3 more)
+      cpu.ic_wd_TRELLIS_FF_Q_13_DI_LUT4_Z_D_PFUMX_Z_BLUT_LUT4_Z
+      cpu.ic_wd_TRELLIS_FF_Q_13_DI_LUT4_Z
+      cpu.ic_wd_TRELLIS_FF_Q_13
+[bus outputs -> window decode] slack 0.20 ns, delay 6.21 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      g_fastmem.u_fastmem.owns_r_TRELLIS_FF_Q_DI_LUT4_Z
+      g_fastmem.u_fastmem.owns_r_TRELLIS_FF_Q
+[bus outputs -> window decode] slack 2.46 ns, delay 3.94 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_14
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2
+      g_fastmem.u_fastmem.cpu_win_r_TRELLIS_FF_Q
+[clkena -> logic] slack 0.41 ns, delay 6.00 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.rp_go_LUT4_B_C_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_2_C_L6MUX21_Z_2_D1_L6MUX21_Z_D0_PFUMX_Z_BLUT_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_2_C_L6MUX21_Z_2_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_2_C_L6MUX21_Z_2_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_2
+      cpu.k_long_ack_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_long_ack_TRELLIS_FF_Q
+[clkena -> logic] slack 2.60 ns, delay 3.81 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.k_nreset_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_nreset_TRELLIS_FF_Q
+[clkena -> logic] slack 3.20 ns, delay 3.21 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.dp_kill_TRELLIS_FF_Q_CE_LUT4_Z
+      cpu.dp_kill_TRELLIS_FF_Q
+[clkena -> logic] slack 3.30 ns, delay 3.11 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.fp_kill_TRELLIS_FF_Q_CE_LUT4_Z
+      cpu.fp_kill_TRELLIS_FF_Q
+[clkena -> logic] slack 3.47 ns, delay 2.94 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.dp_kill_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.dp_kill_TRELLIS_FF_Q
+[clkena -> logic] slack 3.92 ns, delay 2.48 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.ef_rsel_TRELLIS_FF_Q
+[bus outputs -> logic] slack 0.64 ns, delay 12.18 ns
+      cpu.pf_a_TRELLIS_FF_Q_8
+      cpu.dp_kind_LUT4_D_Z_L6MUX21_Z_SD_LUT4_Z_1
+      cpu.dp_kind_LUT4_D_Z_L6MUX21_Z_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (6 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc0_TRELLIS_FF_Q
+[bus outputs -> logic] slack 0.64 ns, delay 12.18 ns
+      cpu.pf_a_TRELLIS_FF_Q_8
+      cpu.dp_kind_LUT4_D_Z_L6MUX21_Z_SD_LUT4_Z_1
+      cpu.dp_kind_LUT4_D_Z_L6MUX21_Z_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (6 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc1_TRELLIS_FF_Q
+[bus outputs -> logic] slack 0.65 ns, delay 12.16 ns
+      cpu.pf_a_TRELLIS_FF_Q_8
+      cpu.dp_kind_LUT4_D_Z_L6MUX21_Z_SD_LUT4_Z_1
+      cpu.dp_kind_LUT4_D_Z_L6MUX21_Z_D1_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      ... (6 more)
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc2_TRELLIS_FF_Q
+[bus outputs -> logic] slack 1.02 ns, delay 11.79 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (3 more)
+      cpu.tmr_TRELLIS_FF_Q_2_DI_PFUMX_Z_BLUT_LUT4_Z_C_LUT4_Z_C_CCU2C_S0_CIN_CCU2C_COUT_S1_LUT4_C_Z_LUT4_Z
+      cpu.tmr_TRELLIS_FF_Q_1_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.tmr_TRELLIS_FF_Q_1
+[bus outputs -> logic] slack 1.02 ns, delay 11.79 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (4 more)
+      cpu.tmr_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_BLUT_LUT4_Z
+      cpu.tmr_TRELLIS_FF_Q_DI_L6MUX21_Z_D1_PFUMX_Z_ALUT_LUT4_Z
+      cpu.tmr_TRELLIS_FF_Q
+[bus outputs -> logic] slack 1.04 ns, delay 11.77 ns
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_16
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_ALUT_LUT4_Z
+      cpu.dc_wt_TRELLIS_FF_Q_10_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_LUT4_Z_2_D_LUT4_Z_D_PFUMX_C0_BLUT_LUT4_Z
+      ... (3 more)
+      cpu.tmr_TRELLIS_FF_Q_2_DI_PFUMX_Z_BLUT_LUT4_Z_C_LUT4_Z_C_CCU2C_S0_CIN_CCU2C_COUT_S1_LUT4_C_Z_LUT4_Z
+      cpu.tmr_TRELLIS_FF_Q_4_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.tmr_TRELLIS_FF_Q_4
+[config regs -> window decode] slack 2.27 ns, delay 4.14 ns
+      g_fastmem.u_fastmem.fm_cfg_match_TRELLIS_FF_Q_3
+      g_fastmem.u_fastmem.configured_LUT4_D_Z_LUT4_Z_1_D_LUT4_Z_1
+      g_fastmem.u_fastmem.configured_LUT4_D_Z_LUT4_Z_1
+      g_fastmem.u_fastmem.owns_r_TRELLIS_FF_Q_DI_LUT4_Z
+      g_fastmem.u_fastmem.owns_r_TRELLIS_FF_Q
+[clkena -> cache RAM] slack 2.46 ns, delay 3.94 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.ack_idle_LUT4_A_C_LUT4_B_Z_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[clkena -> cache RAM] slack 2.73 ns, delay 3.68 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.dc_we_LUT4_A_Z_LUT4_C_Z_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[clkena -> cache RAM] slack 2.90 ns, delay 3.51 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.ack_idle_LUT4_A_Z_LUT4_Z_1
+      cpu.k_long_ack_w_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+[clkena -> read-data latch] slack 3.73 ns, delay 2.68 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.k_din_hsel_TRELLIS_FF_Q_CE_LUT4_Z
+      cpu.k_din_hsel_TRELLIS_FF_Q
+[clkena -> read-data latch] slack 3.77 ns, delay 2.64 ns
+      cpu.k_clkena_TRELLIS_FF_Q
+      cpu.k_din_sel_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_sel_TRELLIS_FF_Q
+[adapter ctrl -> kernel] slack 4.68 ns, delay 1.73 ns
+      cpu.IPL0n_TRELLIS_FF_Q
+      cpu.core.ipl_TRELLIS_FF_Q
+[adapter ctrl -> kernel] slack 4.91 ns, delay 1.49 ns
+      cpu.IPL1n_TRELLIS_FF_Q
+      cpu.core.ipl_TRELLIS_FF_Q_1
+[adapter ctrl -> kernel] slack 4.93 ns, delay 1.48 ns
+      cpu.IPL2n_TRELLIS_FF_Q
+      cpu.core.ipl_TRELLIS_FF_Q_2
+[config regs -> kernel] slack 12.53 ns, delay 13.10 ns
+      g_fastmem.u_turbomem.kopt_br_TRELLIS_FF_Q
+      cpu.core.cpu.brspec_en_LUT4_D
+      cpu.core.cpu.brspec_en_LUT4_D_Z_LUT4_C
+      ... (3 more)
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_5_DI_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_5
+[config regs -> kernel] slack 12.95 ns, delay 12.68 ns
+      g_fastmem.u_turbomem.kopt_br_TRELLIS_FF_Q
+      cpu.core.cpu.brspec_en_LUT4_D
+      cpu.core.cpu.brspec_en_LUT4_D_Z_LUT4_C
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z_2
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_LUT4_Z
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_4_DI_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_4
+[config regs -> kernel] slack 13.22 ns, delay 12.41 ns
+      g_fastmem.u_turbomem.kopt_br_TRELLIS_FF_Q
+      cpu.core.cpu.brspec_en_LUT4_D
+      cpu.core.cpu.brspec_en_LUT4_D_Z_LUT4_C
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z_2
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_LUT4_Z
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_10_DI_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_10
+[config regs -> kernel] slack 13.26 ns, delay 12.37 ns
+      g_fastmem.u_turbomem.kopt_br_TRELLIS_FF_Q
+      cpu.core.cpu.brspec_en_LUT4_D
+      cpu.core.cpu.brspec_en_LUT4_D_Z_LUT4_C
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z_2
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_LUT4_Z
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z_1
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_11_DI_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_11
+[config regs -> kernel] slack 13.27 ns, delay 12.36 ns
+      g_fastmem.u_turbomem.kopt_br_TRELLIS_FF_Q
+      cpu.core.cpu.brspec_en_LUT4_D
+      cpu.core.cpu.brspec_en_LUT4_D_Z_LUT4_C
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z_2
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_LUT4_Z
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_12_DI_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_12
+[config regs -> kernel] slack 13.41 ns, delay 12.22 ns
+      g_fastmem.u_turbomem.kopt_br_TRELLIS_FF_Q
+      cpu.core.cpu.brspec_en_LUT4_D
+      cpu.core.cpu.brspec_en_LUT4_D_Z_LUT4_C
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_Z_2
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S0_LUT4_C_Z_LUT4_Z
+      cpu.core.cpu.n10390_q_TRELLIS_FF_Q_28_DI_CCU2C_S0_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_CIN_CCU2C_COUT_S1_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_8_DI_LUT4_Z
+      cpu.core.cpu.addr_early_TRELLIS_FF_Q_8
+[config regs -> logic] slack 13.36 ns, delay 12.27 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc0_TRELLIS_FF_Q
+[config regs -> logic] slack 13.36 ns, delay 12.27 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc1_TRELLIS_FF_Q
+[config regs -> logic] slack 13.37 ns, delay 12.26 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      core_fc2_TRELLIS_FF_Q
+[config regs -> logic] slack 13.77 ns, delay 11.86 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q
+[config regs -> logic] slack 13.77 ns, delay 11.86 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_1
+[config regs -> logic] slack 13.77 ns, delay 11.86 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_Z
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_Z_1
+      cpu.rp_go_LUT4_B_Z_PFUMX_BLUT_Z_L6MUX21_D0_Z_LUT4_D
+      g_fastmem.u_fastmem.a_TRELLIS_FF_Q_2
+[config regs -> cache RAM] slack 14.94 ns, delay 10.69 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_Z
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.dp_sgo_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.dp_sgo_TRELLIS_FF_Q
+[config regs -> cache RAM] slack 15.10 ns, delay 10.53 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_Z
+      cpu.dc_we_LUT4_A_Z_LUT4_C
+      cpu.k_long_ack_p_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_p_TRELLIS_FF_Q
+[config regs -> cache RAM] slack 16.99 ns, delay 8.63 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.q_TRELLIS_FF_Q_11_DI_LUT4_Z_D_LUT4_Z_D_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q_DI_LUT4_Z
+      cpu.k_long_ack_w_TRELLIS_FF_Q
+[config regs -> read-data latch] slack 15.47 ns, delay 10.16 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_D
+      cpu.pw2_land_LUT4_A_Z_PFUMX_ALUT_Z_L6MUX21_D0_Z_L6MUX21_D0_D1_L6MUX21_Z_D0_PFUMX_Z_ALUT_LUT4_Z
+      cpu.k_din_psel_TRELLIS_FF_Q_DI_PFUMX_Z_BLUT_LUT4_Z
+      cpu.k_din_psel_TRELLIS_FF_Q
+[config regs -> read-data latch] slack 15.68 ns, delay 9.95 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_D
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_10
+[config regs -> read-data latch] slack 15.69 ns, delay 9.94 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_D
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_12
+[config regs -> read-data latch] slack 15.69 ns, delay 9.94 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_D
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_3
+[config regs -> read-data latch] slack 15.74 ns, delay 9.89 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_D
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_7
+[config regs -> read-data latch] slack 15.76 ns, delay 9.87 ns
+      cpu.mr_active_TRELLIS_FF_Q
+      cpu.mr_load_LUT4_C
+      g_fastmem.u_fastmem.configured_LUT4_A_Z_LUT4_D_Z_PFUMX_ALUT_Z_LUT4_Z_1
+      cpu.dp_am_LUT4_B_Z_PFUMX_Z_BLUT_LUT4_Z
+      cpu.pf_valid_LUT4_C_Z_LUT4_D
+      cpu.BGn_TRELLIS_FF_Q_DI_LUT4_Z_B_LUT4_D_Z_LUT4_D_Z_LUT4_C_Z_LUT4_D
+      cpu.k_din_TRELLIS_FF_Q_9
+RESULT: FAIL
