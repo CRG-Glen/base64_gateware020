@@ -22,6 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--seed', type=int, default=1)
 ap.add_argument('--out', default='isa_test.s')
 ap.add_argument('--n', type=int, default=10)
+ap.add_argument('--only', default='', help='comma-separated form-name prefixes (step 38: e.g. div for a divide stress test)')
 args = ap.parse_args()
 R = random.Random(args.seed)
 
@@ -340,7 +341,10 @@ form('trap')(lambda c, L: [R.choice(['trap #%d' % R.randrange(16), 'trapv', 't%s
 # ---- the program -----------------------------------------------------------------
 cases = []
 count = collections.Counter()
+ONLY = [p for p in args.only.split(',') if p]
 for name, f in FORMS.items():
+    if ONLY and not any(name.startswith(p) for p in ONLY):
+        continue
     for _ in range(args.n):
         c = Case()
         L = str(len(cases))

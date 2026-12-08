@@ -174,6 +174,11 @@ architecture logic of TG68K_ALU is
 	signal div_neg				: std_logic;
 	signal div_bit				: std_logic;
 	signal div_sub				: std_logic_vector(32 downto 0);
+	-- Base64 change 10 (step 38): a second restoring stage, so div3 and div4
+	-- shift two quotient bits a step (radix 4)
+	signal div_sub2				: std_logic_vector(32 downto 0);
+	signal div_bit2				: std_logic;
+	signal div_quot2			: std_logic_vector(63 downto 0);
 	signal div_over			: std_logic_vector(32 downto 0);
 	signal nozero				: std_logic;
 	signal div_qsign			: std_logic;
@@ -1231,7 +1236,7 @@ PROCESS (clk)
 -------------------------------------------------------------------------------
 		
 PROCESS (execOPC, OP1out, OP2out, div_reg, div_neg, div_bit, div_sub, div_quot, OP1_sign, div_over, result_div, reg_QA, opcode, sndOPC, divs, exe_opcode, reg_QB, 
-	     signedOP, nozero, div_qsign, OP2outext, result_div_pre)
+	     signedOP, nozero, div_qsign, OP2outext, result_div_pre, div_sub2, div_bit2)
 	BEGIN
 		divs <= (opcode(15) AND opcode(8)) OR (NOT opcode(15) AND sndOPC(11));
 		dividend(15 downto 0) <= (OTHERS=> '0');
@@ -1267,6 +1272,23 @@ PROCESS (execOPC, OP1out, OP2out, div_reg, div_neg, div_bit, div_sub, div_quot, 
 			div_quot(63 downto 32) <= div_sub(31 downto 0);	
 		END IF;	
 		div_quot(31 downto 0) <= div_reg(30 downto 0)&NOT div_bit;
+		-- Base64 change 10: the same stage again, on div_quot
+		IF signedOP='1' AND OP2out(31) ='1' THEN
+			div_sub2 <= (div_quot(63 downto 31))+('1'&OP2out(31 downto 0));
+		ELSE
+			div_sub2 <= (div_quot(63 downto 31))-('0'&OP2outext(15 downto 0)&OP2out(15 downto 0));
+		END IF;
+		IF DIV_Mode=0 THEN
+			div_bit2 <= div_sub2(16);
+		ELSE
+			div_bit2 <= div_sub2(32);
+		END IF;
+		IF div_bit2='1' THEN
+			div_quot2(63 downto 32) <= div_quot(62 downto 31);
+		ELSE
+			div_quot2(63 downto 32) <= div_sub2(31 downto 0);
+		END IF;
+		div_quot2(31 downto 0) <= div_quot(30 downto 0)&NOT div_bit2;
 		
 		IF div_neg='1' THEN
 			result_div_pre(31 downto 0) <= 0-div_quot(31 downto 0);
@@ -1300,6 +1322,11 @@ PROCESS (clk)
 						OP1_sign <= '0';
 						div_reg <= dividend;
 					END IF;	
+				ELSIF micro_state=div3 OR micro_state=div4 THEN
+					-- Base64 change 10: two quotient bits (the kernel runs half
+					-- as many div4 steps; div2 and div_end1 stay single)
+					div_reg <= div_quot2;
+					nozero <= NOT div_bit OR NOT div_bit2 OR nozero;
 				ELSE
 					div_reg <= div_quot;	
 					nozero <= NOT div_bit OR nozero;

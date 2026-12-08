@@ -4215,10 +4215,13 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					set(ld_rot_cnt) <= '1'; 
 					setstate <="01";
 				WHEN div3	=>		-- divu
+					-- Base64 change 10 (step 38): div3 and div4 shift two quotient
+					-- bits a step (TG68K_ALU), so div2 (1) + div3 (2) + div4 (2 x 6,
+					-- 2 x 14) + div_end1 (1) = 16 / 32 bits (were 13 / 29 div4 steps)
 					IF opcode(15)='1' OR DIV_Mode=0 THEN
-						set_rot_cnt <= "001101";
+						set_rot_cnt <= "000110";
 					ELSE
-						set_rot_cnt <= "011101";
+						set_rot_cnt <= "001110";
 					END IF;
 					setstate <="01";
 					next_micro_state <= div4;

@@ -79,6 +79,9 @@ module tg68k_alu_1_1_1_1
   wire div_neg;
   wire div_bit;
   wire [32:0] div_sub;
+  wire [32:0] div_sub2;
+  wire div_bit2;
+  wire [63:0] div_quot2;
   wire [32:0] div_over;
   wire nozero;
   wire div_qsign;
@@ -2070,167 +2073,163 @@ module tg68k_alu_1_1_1_1
   wire [30:0] n12840_o;
   wire n12841_o;
   wire [31:0] n12842_o;
-  wire [31:0] n12843_o;
-  wire [31:0] n12845_o;
-  wire [31:0] n12846_o;
-  wire [31:0] n12847_o;
-  wire n12848_o;
-  wire n12849_o;
-  wire n12850_o;
-  wire n12851_o;
-  wire n12852_o;
-  wire n12853_o;
-  wire n12854_o;
-  wire n12855_o;
+  wire n12843_o;
+  wire n12844_o;
+  wire [32:0] n12845_o;
+  wire [32:0] n12847_o;
+  wire [32:0] n12848_o;
+  wire [32:0] n12849_o;
+  wire [16:0] n12851_o;
+  wire [15:0] n12852_o;
+  wire [32:0] n12853_o;
+  wire [32:0] n12854_o;
+  wire [32:0] n12855_o;
   wire n12856_o;
-  wire n12857_o;
-  wire n12858_o;
-  wire n12859_o;
+  wire [31:0] n12857_o;
+  wire [31:0] n12858_o;
+  wire [31:0] n12859_o;
+  wire [30:0] n12860_o;
   wire n12861_o;
-  wire n12864_o;
+  wire [31:0] n12862_o;
+  wire [31:0] n12863_o;
+  wire [31:0] n12865_o;
+  wire [31:0] n12866_o;
+  wire [31:0] n12867_o;
+  wire n12868_o;
+  wire n12869_o;
   wire n12870_o;
+  wire n12871_o;
+  wire n12872_o;
   wire n12873_o;
   wire n12874_o;
   wire n12875_o;
-  wire [63:0] n12877_o;
-  wire [63:0] n12878_o;
+  wire n12876_o;
+  wire n12877_o;
+  wire n12878_o;
+  wire n12879_o;
   wire n12881_o;
-  wire n12882_o;
-  wire n12883_o;
-  wire [63:0] n12884_o;
-  wire n12886_o;
-  wire n12889_o;
+  wire n12884_o;
   wire n12890_o;
-  wire n12891_o;
-  wire n12892_o;
-  wire [31:0] n12893_o;
-  wire [32:0] n12895_o;
-  wire [16:0] n12897_o;
-  wire [15:0] n12898_o;
-  wire [32:0] n12899_o;
-  wire [32:0] n12900_o;
+  wire n12893_o;
+  wire n12894_o;
+  wire n12895_o;
+  wire [63:0] n12897_o;
+  wire [63:0] n12898_o;
+  wire n12901_o;
   wire n12903_o;
-  wire n12904_o;
-  wire [31:0] n12905_o;
-  wire [31:0] n12907_o;
-  wire [31:0] n12908_o;
-  wire [31:0] n12909_o;
-  wire [63:0] n12910_o;
+  wire n12905_o;
+  wire n12906_o;
+  wire n12907_o;
+  wire n12908_o;
+  wire n12909_o;
+  wire n12910_o;
+  wire n12911_o;
   wire n12912_o;
-  wire n12913_o;
-  wire n12915_o;
-  wire n12916_o;
-  wire n12919_o;
-  wire [31:0] n12929_o;
-  wire [2:0] n12930_o;
-  wire [3:0] n12931_o;
-  reg [3:0] n12932_q;
-  wire [8:0] n12933_o;
-  wire [63:0] n12934_o;
-  reg [63:0] n12935_q;
-  wire n12936_o;
-  reg n12937_q;
-  reg n12938_q;
-  wire n12940_o;
-  reg n12941_q;
-  wire n12942_o;
-  reg n12943_q;
-  wire [31:0] n12947_o;
-  wire [31:0] n12948_o;
-  reg [31:0] n12949_q;
-  wire [63:0] n12951_o;
-  wire [63:0] n12953_o;
-  reg [63:0] n12954_q;
-  wire [63:0] n12955_o;
-  wire n12957_o;
-  reg n12958_q;
-  wire [32:0] n12959_o;
-  reg [32:0] n12960_q;
-  wire n12961_o;
-  reg n12962_q;
-  wire [63:0] n12963_o;
-  wire n12964_o;
-  reg n12965_q;
-  wire n12966_o;
-  reg n12967_q;
-  wire [31:0] n12970_o;
-  wire [39:0] n12972_o;
-  wire [31:0] n12973_o;
-  wire [39:0] n12975_o;
-  wire [4:0] n12976_o;
-  wire n12977_o;
-  reg n12978_q;
-  wire n12979_o;
-  reg n12980_q;
-  wire n12981_o;
-  reg n12982_q;
-  wire n12983_o;
-  reg n12984_q;
-  wire n12985_o;
-  reg n12986_q;
-  wire n12987_o;
-  reg n12988_q;
-  wire n12989_o;
-  reg n12990_q;
-  wire [32:0] n12992_o;
-  wire [32:0] n12993_o;
-  wire [32:0] n12994_o;
-  wire [31:0] n12995_o;
-  wire [7:0] n12996_o;
-  reg [7:0] n12997_q;
-  reg [7:0] n12998_q;
-  wire n12999_o;
-  wire n13000_o;
-  wire n13001_o;
-  wire n13002_o;
-  wire n13003_o;
-  wire n13004_o;
-  wire n13005_o;
-  wire n13006_o;
-  wire n13007_o;
-  wire n13008_o;
+  wire [63:0] n12913_o;
+  wire n12914_o;
+  wire [63:0] n12915_o;
+  wire n12917_o;
+  wire n12920_o;
+  wire n12921_o;
+  wire n12922_o;
+  wire n12923_o;
+  wire [31:0] n12924_o;
+  wire [32:0] n12926_o;
+  wire [16:0] n12928_o;
+  wire [15:0] n12929_o;
+  wire [32:0] n12930_o;
+  wire [32:0] n12931_o;
+  wire n12934_o;
+  wire n12935_o;
+  wire [31:0] n12936_o;
+  wire [31:0] n12938_o;
+  wire [31:0] n12939_o;
+  wire [31:0] n12940_o;
+  wire [63:0] n12941_o;
+  wire n12943_o;
+  wire n12944_o;
+  wire n12946_o;
+  wire n12947_o;
+  wire n12950_o;
+  wire [31:0] n12960_o;
+  wire [2:0] n12961_o;
+  wire [3:0] n12962_o;
+  reg [3:0] n12963_q;
+  wire [8:0] n12964_o;
+  wire [63:0] n12965_o;
+  reg [63:0] n12966_q;
+  wire n12967_o;
+  reg n12968_q;
+  reg n12969_q;
+  wire n12971_o;
+  reg n12972_q;
+  wire n12973_o;
+  reg n12974_q;
+  wire [31:0] n12978_o;
+  wire [31:0] n12979_o;
+  reg [31:0] n12980_q;
+  wire [63:0] n12982_o;
+  wire [63:0] n12984_o;
+  reg [63:0] n12985_q;
+  wire [63:0] n12986_o;
+  wire n12988_o;
+  reg n12989_q;
+  wire [63:0] n12990_o;
+  wire [32:0] n12991_o;
+  reg [32:0] n12992_q;
+  wire n12993_o;
+  reg n12994_q;
+  wire [63:0] n12995_o;
+  wire n12996_o;
+  reg n12997_q;
+  wire n12998_o;
+  reg n12999_q;
+  wire [31:0] n13002_o;
+  wire [39:0] n13004_o;
+  wire [31:0] n13005_o;
+  wire [39:0] n13007_o;
+  wire [4:0] n13008_o;
   wire n13009_o;
-  wire n13010_o;
+  reg n13010_q;
   wire n13011_o;
-  wire n13012_o;
+  reg n13012_q;
   wire n13013_o;
-  wire n13014_o;
+  reg n13014_q;
   wire n13015_o;
-  wire n13016_o;
+  reg n13016_q;
   wire n13017_o;
-  wire n13018_o;
+  reg n13018_q;
   wire n13019_o;
-  wire n13020_o;
+  reg n13020_q;
   wire n13021_o;
-  wire n13022_o;
-  wire n13023_o;
-  wire n13024_o;
-  wire n13025_o;
-  wire n13026_o;
-  wire n13027_o;
-  wire n13028_o;
-  wire n13029_o;
-  wire n13030_o;
-  wire [1:0] n13031_o;
-  reg n13032_o;
-  wire [1:0] n13033_o;
-  reg n13034_o;
-  wire [1:0] n13035_o;
-  reg n13036_o;
-  wire [1:0] n13037_o;
-  reg n13038_o;
-  wire [1:0] n13039_o;
-  reg n13040_o;
-  wire [1:0] n13041_o;
-  reg n13042_o;
-  wire [1:0] n13043_o;
-  reg n13044_o;
-  wire [1:0] n13045_o;
-  reg n13046_o;
-  wire [1:0] n13047_o;
-  reg n13048_o;
-  wire [1:0] n13049_o;
-  reg n13050_o;
+  reg n13022_q;
+  wire [32:0] n13024_o;
+  wire [32:0] n13025_o;
+  wire [32:0] n13026_o;
+  wire [31:0] n13027_o;
+  wire [7:0] n13028_o;
+  reg [7:0] n13029_q;
+  reg [7:0] n13030_q;
+  wire n13031_o;
+  wire n13032_o;
+  wire n13033_o;
+  wire n13034_o;
+  wire n13035_o;
+  wire n13036_o;
+  wire n13037_o;
+  wire n13038_o;
+  wire n13039_o;
+  wire n13040_o;
+  wire n13041_o;
+  wire n13042_o;
+  wire n13043_o;
+  wire n13044_o;
+  wire n13045_o;
+  wire n13046_o;
+  wire n13047_o;
+  wire n13048_o;
+  wire n13049_o;
+  wire n13050_o;
   wire n13051_o;
   wire n13052_o;
   wire n13053_o;
@@ -2243,26 +2242,26 @@ module tg68k_alu_1_1_1_1
   wire n13060_o;
   wire n13061_o;
   wire n13062_o;
-  wire n13063_o;
-  wire n13064_o;
-  wire n13065_o;
-  wire n13066_o;
-  wire n13067_o;
-  wire n13068_o;
-  wire n13069_o;
-  wire n13070_o;
-  wire n13071_o;
-  wire n13072_o;
-  wire n13073_o;
-  wire n13074_o;
-  wire n13075_o;
-  wire n13076_o;
-  wire n13077_o;
-  wire n13078_o;
-  wire n13079_o;
-  wire n13080_o;
-  wire n13081_o;
-  wire n13082_o;
+  wire [1:0] n13063_o;
+  reg n13064_o;
+  wire [1:0] n13065_o;
+  reg n13066_o;
+  wire [1:0] n13067_o;
+  reg n13068_o;
+  wire [1:0] n13069_o;
+  reg n13070_o;
+  wire [1:0] n13071_o;
+  reg n13072_o;
+  wire [1:0] n13073_o;
+  reg n13074_o;
+  wire [1:0] n13075_o;
+  reg n13076_o;
+  wire [1:0] n13077_o;
+  reg n13078_o;
+  wire [1:0] n13079_o;
+  reg n13080_o;
+  wire [1:0] n13081_o;
+  reg n13082_o;
   wire n13083_o;
   wire n13084_o;
   wire n13085_o;
@@ -2367,7 +2366,7 @@ module tg68k_alu_1_1_1_1
   wire n13184_o;
   wire n13185_o;
   wire n13186_o;
-  wire [31:0] n13187_o;
+  wire n13187_o;
   wire n13188_o;
   wire n13189_o;
   wire n13190_o;
@@ -2399,27 +2398,27 @@ module tg68k_alu_1_1_1_1
   wire n13216_o;
   wire n13217_o;
   wire n13218_o;
-  wire n13219_o;
-  wire [1:0] n13220_o;
-  reg n13221_o;
-  wire [1:0] n13222_o;
-  reg n13223_o;
-  wire [1:0] n13224_o;
-  reg n13225_o;
-  wire [1:0] n13226_o;
-  reg n13227_o;
-  wire [1:0] n13228_o;
-  reg n13229_o;
-  wire [1:0] n13230_o;
-  reg n13231_o;
-  wire [1:0] n13232_o;
-  reg n13233_o;
-  wire [1:0] n13234_o;
-  reg n13235_o;
-  wire [1:0] n13236_o;
-  reg n13237_o;
-  wire [1:0] n13238_o;
-  reg n13239_o;
+  wire [31:0] n13219_o;
+  wire n13220_o;
+  wire n13221_o;
+  wire n13222_o;
+  wire n13223_o;
+  wire n13224_o;
+  wire n13225_o;
+  wire n13226_o;
+  wire n13227_o;
+  wire n13228_o;
+  wire n13229_o;
+  wire n13230_o;
+  wire n13231_o;
+  wire n13232_o;
+  wire n13233_o;
+  wire n13234_o;
+  wire n13235_o;
+  wire n13236_o;
+  wire n13237_o;
+  wire n13238_o;
+  wire n13239_o;
   wire n13240_o;
   wire n13241_o;
   wire n13242_o;
@@ -2432,26 +2431,26 @@ module tg68k_alu_1_1_1_1
   wire n13249_o;
   wire n13250_o;
   wire n13251_o;
-  wire n13252_o;
-  wire n13253_o;
-  wire n13254_o;
-  wire n13255_o;
-  wire n13256_o;
-  wire n13257_o;
-  wire n13258_o;
-  wire n13259_o;
-  wire n13260_o;
-  wire n13261_o;
-  wire n13262_o;
-  wire n13263_o;
-  wire n13264_o;
-  wire n13265_o;
-  wire n13266_o;
-  wire n13267_o;
-  wire n13268_o;
-  wire n13269_o;
-  wire n13270_o;
-  wire n13271_o;
+  wire [1:0] n13252_o;
+  reg n13253_o;
+  wire [1:0] n13254_o;
+  reg n13255_o;
+  wire [1:0] n13256_o;
+  reg n13257_o;
+  wire [1:0] n13258_o;
+  reg n13259_o;
+  wire [1:0] n13260_o;
+  reg n13261_o;
+  wire [1:0] n13262_o;
+  reg n13263_o;
+  wire [1:0] n13264_o;
+  reg n13265_o;
+  wire [1:0] n13266_o;
+  reg n13267_o;
+  wire [1:0] n13268_o;
+  reg n13269_o;
+  wire [1:0] n13270_o;
+  reg n13271_o;
   wire n13272_o;
   wire n13273_o;
   wire n13274_o;
@@ -2570,15 +2569,47 @@ module tg68k_alu_1_1_1_1
   wire n13387_o;
   wire n13388_o;
   wire n13389_o;
-  wire [33:0] n13390_o;
-  assign bf_ext_out = n12997_q;
-  assign set_v_flag = n12864_o;
-  assign flags = n12998_q;
+  wire n13390_o;
+  wire n13391_o;
+  wire n13392_o;
+  wire n13393_o;
+  wire n13394_o;
+  wire n13395_o;
+  wire n13396_o;
+  wire n13397_o;
+  wire n13398_o;
+  wire n13399_o;
+  wire n13400_o;
+  wire n13401_o;
+  wire n13402_o;
+  wire n13403_o;
+  wire n13404_o;
+  wire n13405_o;
+  wire n13406_o;
+  wire n13407_o;
+  wire n13408_o;
+  wire n13409_o;
+  wire n13410_o;
+  wire n13411_o;
+  wire n13412_o;
+  wire n13413_o;
+  wire n13414_o;
+  wire n13415_o;
+  wire n13416_o;
+  wire n13417_o;
+  wire n13418_o;
+  wire n13419_o;
+  wire n13420_o;
+  wire n13421_o;
+  wire [33:0] n13422_o;
+  assign bf_ext_out = n13029_q;
+  assign set_v_flag = n12884_o;
+  assign flags = n13030_q;
   assign c_out = n10234_o;
   assign addsub_q = n10212_o;
   assign aluout = n9994_o;
   /* TG68K_ALU.vhd:123:16  */
-  assign op1in = n12929_o; // (signal)
+  assign op1in = n12960_o; // (signal)
   /* TG68K_ALU.vhd:124:16  */
   assign addsub_a = n10100_o; // (signal)
   /* TG68K_ALU.vhd:125:16  */
@@ -2588,11 +2619,11 @@ module tg68k_alu_1_1_1_1
   /* TG68K_ALU.vhd:127:16  */
   assign add_result = n10200_o; // (signal)
   /* TG68K_ALU.vhd:128:16  */
-  assign addsub_ofl = n12930_o; // (signal)
+  assign addsub_ofl = n12961_o; // (signal)
   /* TG68K_ALU.vhd:129:16  */
   assign opaddsub = n10162_o; // (signal)
   /* TG68K_ALU.vhd:130:16  */
-  assign c_in = n12931_o; // (signal)
+  assign c_in = n12962_o; // (signal)
   /* TG68K_ALU.vhd:131:16  */
   assign flag_z = n12336_o; // (signal)
   /* TG68K_ALU.vhd:132:16  */
@@ -2600,11 +2631,11 @@ module tg68k_alu_1_1_1_1
   /* TG68K_ALU.vhd:133:16  */
   assign ccrin = n12310_o; // (signal)
   /* TG68K_ALU.vhd:134:16  */
-  assign last_flags1 = n12932_q; // (signal)
+  assign last_flags1 = n12963_q; // (signal)
   /* TG68K_ALU.vhd:137:16  */
   assign bcd_pur = n10240_o; // (signal)
   /* TG68K_ALU.vhd:138:16  */
-  assign bcd_kor = n12933_o; // (signal)
+  assign bcd_kor = n12964_o; // (signal)
   /* TG68K_ALU.vhd:139:16  */
   assign halve_carry = n10245_o; // (signal)
   /* TG68K_ALU.vhd:140:16  */
@@ -2616,13 +2647,13 @@ module tg68k_alu_1_1_1_1
   /* TG68K_ALU.vhd:143:16  */
   assign result_mulu = n12683_o; // (signal)
   /* TG68K_ALU.vhd:144:16  */
-  assign result_div = n12935_q; // (signal)
+  assign result_div = n12966_q; // (signal)
   /* TG68K_ALU.vhd:145:16  */
-  assign result_div_pre = n12847_o; // (signal)
+  assign result_div_pre = n12867_o; // (signal)
   /* TG68K_ALU.vhd:146:16  */
   assign set_mv_flag = n12701_o; // (signal)
   /* TG68K_ALU.vhd:147:16  */
-  assign v_flag = n12937_q; // (signal)
+  assign v_flag = n12968_q; // (signal)
   /* TG68K_ALU.vhd:149:16  */
   assign rot_rot = n11791_o; // (signal)
   /* TG68K_ALU.vhd:152:16  */
@@ -2632,743 +2663,749 @@ module tg68k_alu_1_1_1_1
   /* TG68K_ALU.vhd:154:16  */
   assign rot_out = n11846_o; // (signal)
   /* TG68K_ALU.vhd:155:16  */
-  assign asl_vflag = n12938_q; // (signal)
+  assign asl_vflag = n12969_q; // (signal)
   /* TG68K_ALU.vhd:157:16  */
   assign bit_number = n10342_o; // (signal)
   /* TG68K_ALU.vhd:158:16  */
-  assign bits_out = n13187_o; // (signal)
+  assign bits_out = n13219_o; // (signal)
   /* TG68K_ALU.vhd:159:16  */
-  assign one_bit_in = n13052_o; // (signal)
+  assign one_bit_in = n13084_o; // (signal)
   /* TG68K_ALU.vhd:160:16  */
-  assign bchg = n12941_q; // (signal)
+  assign bchg = n12972_q; // (signal)
   /* TG68K_ALU.vhd:161:16  */
-  assign bset = n12943_q; // (signal)
+  assign bset = n12974_q; // (signal)
   /* TG68K_ALU.vhd:166:16  */
-  assign mulu_reg = n12951_o; // (signal)
+  assign mulu_reg = n12982_o; // (signal)
   /* TG68K_ALU.vhd:168:16  */
   assign faktora = n12670_o; // (signal)
   /* TG68K_ALU.vhd:169:16  */
   assign faktorb = n12672_o; // (signal)
   /* TG68K_ALU.vhd:171:16  */
-  assign div_reg = n12954_q; // (signal)
+  assign div_reg = n12985_q; // (signal)
   /* TG68K_ALU.vhd:172:16  */
-  assign div_quot = n12955_o; // (signal)
+  assign div_quot = n12986_o; // (signal)
   /* TG68K_ALU.vhd:174:16  */
-  assign div_neg = n12958_q; // (signal)
+  assign div_neg = n12989_q; // (signal)
   /* TG68K_ALU.vhd:175:16  */
   assign div_bit = n12836_o; // (signal)
   /* TG68K_ALU.vhd:176:16  */
   assign div_sub = n12835_o; // (signal)
-  /* TG68K_ALU.vhd:177:16  */
-  assign div_over = n12960_q; // (signal)
-  /* TG68K_ALU.vhd:178:16  */
-  assign nozero = n12962_q; // (signal)
   /* TG68K_ALU.vhd:179:16  */
-  assign div_qsign = n12807_o; // (signal)
+  assign div_sub2 = n12855_o; // (signal)
   /* TG68K_ALU.vhd:180:16  */
-  assign dividend = n12963_o; // (signal)
+  assign div_bit2 = n12856_o; // (signal)
   /* TG68K_ALU.vhd:181:16  */
-  assign divs = n12721_o; // (signal)
+  assign div_quot2 = n12990_o; // (signal)
   /* TG68K_ALU.vhd:182:16  */
-  assign signedop = n12965_q; // (signal)
+  assign div_over = n12992_q; // (signal)
   /* TG68K_ALU.vhd:183:16  */
-  assign op1_sign = n12967_q; // (signal)
+  assign nozero = n12994_q; // (signal)
+  /* TG68K_ALU.vhd:184:16  */
+  assign div_qsign = n12807_o; // (signal)
   /* TG68K_ALU.vhd:185:16  */
-  assign op2outext = n12822_o; // (signal)
+  assign dividend = n12995_o; // (signal)
+  /* TG68K_ALU.vhd:186:16  */
+  assign divs = n12721_o; // (signal)
+  /* TG68K_ALU.vhd:187:16  */
+  assign signedop = n12997_q; // (signal)
   /* TG68K_ALU.vhd:188:16  */
-  assign datareg = n12970_o; // (signal)
+  assign op1_sign = n12999_q; // (signal)
   /* TG68K_ALU.vhd:190:16  */
-  assign bf_datareg = n10901_o; // (signal)
-  /* TG68K_ALU.vhd:191:16  */
-  assign result = n12972_o; // (signal)
-  /* TG68K_ALU.vhd:192:16  */
-  assign result_tmp = n10990_o; // (signal)
+  assign op2outext = n12822_o; // (signal)
   /* TG68K_ALU.vhd:193:16  */
-  assign unshifted_bitmask = n12973_o; // (signal)
+  assign datareg = n13002_o; // (signal)
   /* TG68K_ALU.vhd:195:16  */
-  assign inmux0 = n10956_o; // (signal)
+  assign bf_datareg = n10901_o; // (signal)
   /* TG68K_ALU.vhd:196:16  */
-  assign inmux1 = n10961_o; // (signal)
+  assign result = n13004_o; // (signal)
   /* TG68K_ALU.vhd:197:16  */
-  assign inmux2 = n10966_o; // (signal)
+  assign result_tmp = n10990_o; // (signal)
   /* TG68K_ALU.vhd:198:16  */
-  assign inmux3 = n10972_o; // (signal)
-  /* TG68K_ALU.vhd:199:16  */
-  assign shifted_bitmask = n10946_o; // (signal)
+  assign unshifted_bitmask = n13005_o; // (signal)
   /* TG68K_ALU.vhd:200:16  */
-  assign bitmaskmux0 = n10933_o; // (signal)
+  assign inmux0 = n10956_o; // (signal)
   /* TG68K_ALU.vhd:201:16  */
-  assign bitmaskmux1 = n10922_o; // (signal)
+  assign inmux1 = n10961_o; // (signal)
   /* TG68K_ALU.vhd:202:16  */
-  assign bitmaskmux2 = n10911_o; // (signal)
+  assign inmux2 = n10966_o; // (signal)
   /* TG68K_ALU.vhd:203:16  */
-  assign bitmaskmux3 = n10906_o; // (signal)
+  assign inmux3 = n10972_o; // (signal)
   /* TG68K_ALU.vhd:204:16  */
-  assign bf_set2 = n10977_o; // (signal)
+  assign shifted_bitmask = n10946_o; // (signal)
   /* TG68K_ALU.vhd:205:16  */
-  assign shift = n12975_o; // (signal)
+  assign bitmaskmux0 = n10933_o; // (signal)
   /* TG68K_ALU.vhd:206:16  */
-  assign bf_firstbit = n11660_o; // (signal)
+  assign bitmaskmux1 = n10922_o; // (signal)
   /* TG68K_ALU.vhd:207:16  */
-  assign mux = n11737_o; // (signal)
+  assign bitmaskmux2 = n10911_o; // (signal)
   /* TG68K_ALU.vhd:208:16  */
-  assign bitnr = n12976_o; // (signal)
+  assign bitmaskmux3 = n10906_o; // (signal)
   /* TG68K_ALU.vhd:209:16  */
-  assign mask = datareg; // (signal)
+  assign bf_set2 = n10977_o; // (signal)
   /* TG68K_ALU.vhd:210:16  */
-  assign mask_not_zero = n11772_o; // (signal)
+  assign shift = n13007_o; // (signal)
   /* TG68K_ALU.vhd:211:16  */
-  assign bf_bset = n12978_q; // (signal)
+  assign bf_firstbit = n11660_o; // (signal)
   /* TG68K_ALU.vhd:212:16  */
-  assign bf_nflag = n13241_o; // (signal)
+  assign mux = n11737_o; // (signal)
   /* TG68K_ALU.vhd:213:16  */
-  assign bf_bchg = n12980_q; // (signal)
+  assign bitnr = n13008_o; // (signal)
   /* TG68K_ALU.vhd:214:16  */
-  assign bf_ins = n12982_q; // (signal)
+  assign mask = datareg; // (signal)
   /* TG68K_ALU.vhd:215:16  */
-  assign bf_exts = n12984_q; // (signal)
+  assign mask_not_zero = n11772_o; // (signal)
   /* TG68K_ALU.vhd:216:16  */
-  assign bf_fffo = n12986_q; // (signal)
+  assign bf_bset = n13010_q; // (signal)
   /* TG68K_ALU.vhd:217:16  */
-  assign bf_d32 = n12988_q; // (signal)
+  assign bf_nflag = n13273_o; // (signal)
   /* TG68K_ALU.vhd:218:16  */
-  assign bf_s32 = n12990_q; // (signal)
-  /* TG68K_ALU.vhd:224:16  */
-  assign hot_msb = n13390_o; // (signal)
-  /* TG68K_ALU.vhd:225:16  */
-  assign vector = n12992_o; // (signal)
-  /* TG68K_ALU.vhd:226:16  */
-  assign result_bs = n12294_o; // (signal)
-  /* TG68K_ALU.vhd:227:16  */
-  assign bit_nr = n12198_o; // (signal)
-  /* TG68K_ALU.vhd:228:16  */
-  assign bit_msb = n11914_o; // (signal)
+  assign bf_bchg = n13012_q; // (signal)
+  /* TG68K_ALU.vhd:219:16  */
+  assign bf_ins = n13014_q; // (signal)
+  /* TG68K_ALU.vhd:220:16  */
+  assign bf_exts = n13016_q; // (signal)
+  /* TG68K_ALU.vhd:221:16  */
+  assign bf_fffo = n13018_q; // (signal)
+  /* TG68K_ALU.vhd:222:16  */
+  assign bf_d32 = n13020_q; // (signal)
+  /* TG68K_ALU.vhd:223:16  */
+  assign bf_s32 = n13022_q; // (signal)
   /* TG68K_ALU.vhd:229:16  */
-  assign bs_shift = n11904_o; // (signal)
+  assign hot_msb = n13422_o; // (signal)
   /* TG68K_ALU.vhd:230:16  */
-  assign bs_shift_mod = n12168_o; // (signal)
+  assign vector = n13024_o; // (signal)
   /* TG68K_ALU.vhd:231:16  */
-  assign asl_over = n11946_o; // (signal)
+  assign result_bs = n12294_o; // (signal)
   /* TG68K_ALU.vhd:232:16  */
-  assign asl_over_xor = n12993_o; // (signal)
+  assign bit_nr = n12198_o; // (signal)
   /* TG68K_ALU.vhd:233:16  */
-  assign asr_sign = n12994_o; // (signal)
+  assign bit_msb = n11914_o; // (signal)
   /* TG68K_ALU.vhd:234:16  */
-  assign msb = n12273_o; // (signal)
+  assign bs_shift = n11904_o; // (signal)
   /* TG68K_ALU.vhd:235:16  */
-  assign ring = n11884_o; // (signal)
+  assign bs_shift_mod = n12168_o; // (signal)
   /* TG68K_ALU.vhd:236:16  */
-  assign alu = n12068_o; // (signal)
+  assign asl_over = n11946_o; // (signal)
   /* TG68K_ALU.vhd:237:16  */
-  assign bsout = n12995_o; // (signal)
+  assign asl_over_xor = n13025_o; // (signal)
   /* TG68K_ALU.vhd:238:16  */
-  assign bs_v = n12081_o; // (signal)
+  assign asr_sign = n13026_o; // (signal)
   /* TG68K_ALU.vhd:239:16  */
-  assign bs_c = n12215_o; // (signal)
+  assign msb = n12273_o; // (signal)
   /* TG68K_ALU.vhd:240:16  */
+  assign ring = n11884_o; // (signal)
+  /* TG68K_ALU.vhd:241:16  */
+  assign alu = n12068_o; // (signal)
+  /* TG68K_ALU.vhd:242:16  */
+  assign bsout = n13027_o; // (signal)
+  /* TG68K_ALU.vhd:243:16  */
+  assign bs_v = n12081_o; // (signal)
+  /* TG68K_ALU.vhd:244:16  */
+  assign bs_c = n12215_o; // (signal)
+  /* TG68K_ALU.vhd:245:16  */
   assign bs_x = n12083_o; // (signal)
-  /* TG68K_ALU.vhd:252:35  */
+  /* TG68K_ALU.vhd:257:35  */
   assign n9984_o = op1in[7];
-  /* TG68K_ALU.vhd:252:39  */
+  /* TG68K_ALU.vhd:257:39  */
   assign n9985_o = n9984_o | exec_tas;
   assign n9986_o = op1in[31:8];
   assign n9987_o = op1in[6:0];
-  /* TG68K_ALU.vhd:253:24  */
+  /* TG68K_ALU.vhd:258:24  */
   assign n9988_o = exec[76];
-  /* TG68K_ALU.vhd:254:41  */
+  /* TG68K_ALU.vhd:259:41  */
   assign n9989_o = result[31:0];
-  /* TG68K_ALU.vhd:256:57  */
+  /* TG68K_ALU.vhd:261:57  */
   assign n9990_o = {26'b0, bf_firstbit};  //  uext
-  /* TG68K_ALU.vhd:256:57  */
+  /* TG68K_ALU.vhd:261:57  */
   assign n9991_o = bf_ffo_offset - n9990_o;
-  /* TG68K_ALU.vhd:255:25  */
+  /* TG68K_ALU.vhd:260:25  */
   assign n9992_o = bf_fffo ? n9991_o : n9989_o;
+  /* TG68KdotC_Kernel.vhd:1838:17  */
   assign n9993_o = {n9986_o, n9985_o, n9987_o};
-  /* TG68K_ALU.vhd:253:17  */
+  /* TG68K_ALU.vhd:258:17  */
   assign n9994_o = n9988_o ? n9992_o : n9993_o;
-  /* TG68K_ALU.vhd:261:24  */
+  /* TG68K_ALU.vhd:266:24  */
   assign n9995_o = exec[12];
-  /* TG68K_ALU.vhd:261:45  */
+  /* TG68K_ALU.vhd:266:45  */
   assign n9996_o = exec[13];
-  /* TG68K_ALU.vhd:261:38  */
+  /* TG68K_ALU.vhd:266:38  */
   assign n9997_o = n9995_o | n9996_o;
-  /* TG68K_ALU.vhd:262:51  */
+  /* TG68K_ALU.vhd:267:51  */
   assign n9998_o = bcd_a[7:0];
-  /* TG68K_ALU.vhd:263:27  */
+  /* TG68K_ALU.vhd:268:27  */
   assign n9999_o = exec[20];
-  /* TG68K_ALU.vhd:263:41  */
+  /* TG68K_ALU.vhd:268:41  */
   assign n10001_o = 1'b1 & n9999_o;
-  /* TG68K_ALU.vhd:271:40  */
+  /* TG68K_ALU.vhd:276:40  */
   assign n10002_o = exec[67];
-  /* TG68K_ALU.vhd:272:61  */
+  /* TG68K_ALU.vhd:277:61  */
   assign n10003_o = result_mulu[31:0];
-  /* TG68K_ALU.vhd:275:58  */
+  /* TG68K_ALU.vhd:280:58  */
   assign n10004_o = mulu_reg[31:0];
-  /* TG68K_ALU.vhd:271:33  */
+  /* TG68K_ALU.vhd:276:33  */
   assign n10005_o = n10002_o ? n10003_o : n10004_o;
-  /* TG68K_ALU.vhd:278:27  */
+  /* TG68K_ALU.vhd:283:27  */
   assign n10006_o = exec[21];
-  /* TG68K_ALU.vhd:278:41  */
+  /* TG68K_ALU.vhd:283:41  */
   assign n10008_o = 1'b1 & n10006_o;
-  /* TG68K_ALU.vhd:279:38  */
+  /* TG68K_ALU.vhd:284:38  */
   assign n10009_o = exe_opcode[15];
-  /* TG68K_ALU.vhd:279:47  */
+  /* TG68K_ALU.vhd:284:47  */
   assign n10011_o = n10009_o | 1'b0;
-  /* TG68K_ALU.vhd:281:52  */
+  /* TG68K_ALU.vhd:286:52  */
   assign n10012_o = result_div[47:32];
-  /* TG68K_ALU.vhd:281:77  */
+  /* TG68K_ALU.vhd:286:77  */
   assign n10013_o = result_div[15:0];
-  /* TG68K_ALU.vhd:281:66  */
+  /* TG68K_ALU.vhd:286:66  */
   assign n10014_o = {n10012_o, n10013_o};
-  /* TG68K_ALU.vhd:283:40  */
+  /* TG68K_ALU.vhd:288:40  */
   assign n10015_o = exec[68];
-  /* TG68K_ALU.vhd:284:60  */
+  /* TG68K_ALU.vhd:289:60  */
   assign n10016_o = result_div[63:32];
-  /* TG68K_ALU.vhd:286:60  */
+  /* TG68K_ALU.vhd:291:60  */
   assign n10017_o = result_div[31:0];
-  /* TG68K_ALU.vhd:283:33  */
+  /* TG68K_ALU.vhd:288:33  */
   assign n10018_o = n10015_o ? n10016_o : n10017_o;
-  /* TG68K_ALU.vhd:279:25  */
+  /* TG68K_ALU.vhd:284:25  */
   assign n10019_o = n10011_o ? n10014_o : n10018_o;
-  /* TG68K_ALU.vhd:289:27  */
+  /* TG68K_ALU.vhd:294:27  */
   assign n10020_o = exec[5];
-  /* TG68K_ALU.vhd:290:41  */
+  /* TG68K_ALU.vhd:295:41  */
   assign n10021_o = op2out | op1out;
-  /* TG68K_ALU.vhd:291:27  */
+  /* TG68K_ALU.vhd:296:27  */
   assign n10022_o = exec[6];
-  /* TG68K_ALU.vhd:292:41  */
+  /* TG68K_ALU.vhd:297:41  */
   assign n10023_o = op2out & op1out;
-  /* TG68K_ALU.vhd:293:27  */
+  /* TG68K_ALU.vhd:298:27  */
   assign n10024_o = exec[16];
   assign n10025_o = {exe_condition, exe_condition, exe_condition, exe_condition};
   assign n10026_o = {exe_condition, exe_condition, exe_condition, exe_condition};
   assign n10027_o = {n10025_o, n10026_o};
-  /* TG68K_ALU.vhd:295:27  */
+  /* TG68K_ALU.vhd:300:27  */
   assign n10028_o = exec[7];
-  /* TG68K_ALU.vhd:296:41  */
+  /* TG68K_ALU.vhd:301:41  */
   assign n10029_o = op2out ^ op1out;
-  /* TG68K_ALU.vhd:298:27  */
-  assign n10030_o = exec[85];
-  /* TG68K_ALU.vhd:301:27  */
-  assign n10031_o = exec[9];
   /* TG68K_ALU.vhd:303:27  */
+  assign n10030_o = exec[85];
+  /* TG68K_ALU.vhd:306:27  */
+  assign n10031_o = exec[9];
+  /* TG68K_ALU.vhd:308:27  */
   assign n10032_o = exec[81];
-  /* TG68K_ALU.vhd:305:27  */
+  /* TG68K_ALU.vhd:310:27  */
   assign n10033_o = exec[15];
-  /* TG68K_ALU.vhd:306:40  */
+  /* TG68K_ALU.vhd:311:40  */
   assign n10034_o = op1out[15:0];
-  /* TG68K_ALU.vhd:306:61  */
+  /* TG68K_ALU.vhd:311:61  */
   assign n10035_o = op1out[31:16];
-  /* TG68K_ALU.vhd:306:53  */
+  /* TG68K_ALU.vhd:311:53  */
   assign n10036_o = {n10034_o, n10035_o};
-  /* TG68K_ALU.vhd:307:27  */
+  /* TG68K_ALU.vhd:312:27  */
   assign n10037_o = exec[14];
-  /* TG68K_ALU.vhd:309:27  */
+  /* TG68K_ALU.vhd:314:27  */
   assign n10038_o = exec[75];
-  /* TG68K_ALU.vhd:311:27  */
+  /* TG68K_ALU.vhd:316:27  */
   assign n10039_o = exec[2];
-  /* TG68K_ALU.vhd:313:38  */
+  /* TG68K_ALU.vhd:318:38  */
   assign n10040_o = exe_opcode[9];
-  /* TG68K_ALU.vhd:313:25  */
+  /* TG68K_ALU.vhd:318:25  */
   assign n10042_o = n10040_o ? 8'b00000000 : flagssr;
-  /* TG68K_ALU.vhd:318:27  */
+  /* TG68K_ALU.vhd:323:27  */
   assign n10043_o = exec[77];
-  /* TG68K_ALU.vhd:319:54  */
+  /* TG68K_ALU.vhd:324:54  */
   assign n10044_o = n10212_o[11:8];
-  /* TG68K_ALU.vhd:319:78  */
+  /* TG68K_ALU.vhd:324:78  */
   assign n10045_o = n10212_o[3:0];
-  /* TG68K_ALU.vhd:319:68  */
+  /* TG68K_ALU.vhd:324:68  */
   assign n10046_o = {n10044_o, n10045_o};
   assign n10047_o = n10212_o[7:0];
-  /* TG68K_ALU.vhd:318:17  */
+  /* TG68K_ALU.vhd:323:17  */
   assign n10048_o = n10043_o ? n10046_o : n10047_o;
-  assign n10049_o = {n10042_o, n12998_q};
+  assign n10049_o = {n10042_o, n13030_q};
   assign n10050_o = n10049_o[7:0];
-  /* TG68K_ALU.vhd:311:17  */
+  /* TG68K_ALU.vhd:316:17  */
   assign n10051_o = n10039_o ? n10050_o : n10048_o;
   assign n10052_o = n10049_o[15:8];
   assign n10053_o = n10212_o[15:8];
-  /* TG68K_ALU.vhd:311:17  */
+  /* TG68K_ALU.vhd:316:17  */
   assign n10054_o = n10039_o ? n10052_o : n10053_o;
   assign n10055_o = {n10054_o, n10051_o};
   assign n10056_o = bf_datareg[15:0];
-  /* TG68K_ALU.vhd:309:17  */
+  /* TG68K_ALU.vhd:314:17  */
   assign n10057_o = n10038_o ? n10056_o : n10055_o;
   assign n10058_o = bf_datareg[31:16];
   assign n10059_o = n10212_o[31:16];
-  /* TG68K_ALU.vhd:309:17  */
+  /* TG68K_ALU.vhd:314:17  */
   assign n10060_o = n10038_o ? n10058_o : n10059_o;
   assign n10061_o = {n10060_o, n10057_o};
-  /* TG68K_ALU.vhd:307:17  */
+  /* TG68K_ALU.vhd:312:17  */
   assign n10062_o = n10037_o ? bits_out : n10061_o;
-  /* TG68K_ALU.vhd:305:17  */
+  /* TG68K_ALU.vhd:310:17  */
   assign n10063_o = n10033_o ? n10036_o : n10062_o;
-  /* TG68K_ALU.vhd:303:17  */
+  /* TG68K_ALU.vhd:308:17  */
   assign n10064_o = n10032_o ? bsout : n10063_o;
-  /* TG68K_ALU.vhd:301:17  */
+  /* TG68K_ALU.vhd:306:17  */
   assign n10065_o = n10031_o ? rot_out : n10064_o;
-  /* TG68K_ALU.vhd:298:17  */
+  /* TG68K_ALU.vhd:303:17  */
   assign n10066_o = n10030_o ? op2out : n10065_o;
-  /* TG68K_ALU.vhd:295:17  */
+  /* TG68K_ALU.vhd:300:17  */
   assign n10067_o = n10028_o ? n10029_o : n10066_o;
   assign n10068_o = n10067_o[7:0];
-  /* TG68K_ALU.vhd:293:17  */
+  /* TG68K_ALU.vhd:298:17  */
   assign n10069_o = n10024_o ? n10027_o : n10068_o;
   assign n10070_o = n10067_o[31:8];
   assign n10071_o = n10212_o[31:8];
-  /* TG68K_ALU.vhd:293:17  */
+  /* TG68K_ALU.vhd:298:17  */
   assign n10072_o = n10024_o ? n10071_o : n10070_o;
   assign n10073_o = {n10072_o, n10069_o};
-  /* TG68K_ALU.vhd:291:17  */
+  /* TG68K_ALU.vhd:296:17  */
   assign n10074_o = n10022_o ? n10023_o : n10073_o;
-  /* TG68K_ALU.vhd:289:17  */
+  /* TG68K_ALU.vhd:294:17  */
   assign n10075_o = n10020_o ? n10021_o : n10074_o;
-  /* TG68K_ALU.vhd:278:17  */
+  /* TG68K_ALU.vhd:283:17  */
   assign n10076_o = n10008_o ? n10019_o : n10075_o;
-  /* TG68K_ALU.vhd:263:17  */
+  /* TG68K_ALU.vhd:268:17  */
   assign n10077_o = n10001_o ? n10005_o : n10076_o;
   assign n10078_o = n10077_o[7:0];
-  /* TG68K_ALU.vhd:261:17  */
+  /* TG68K_ALU.vhd:266:17  */
   assign n10079_o = n9997_o ? n9998_o : n10078_o;
   assign n10080_o = n10077_o[31:8];
   assign n10081_o = n10212_o[31:8];
-  /* TG68K_ALU.vhd:261:17  */
+  /* TG68K_ALU.vhd:266:17  */
   assign n10082_o = n9997_o ? n10081_o : n10080_o;
-  /* TG68K_ALU.vhd:330:24  */
+  /* TG68K_ALU.vhd:335:24  */
   assign n10087_o = exec[29];
-  /* TG68K_ALU.vhd:331:34  */
+  /* TG68K_ALU.vhd:336:34  */
   assign n10088_o = sndopc[11];
-  /* TG68K_ALU.vhd:332:51  */
+  /* TG68K_ALU.vhd:337:51  */
   assign n10089_o = op1out[31];
-  /* TG68K_ALU.vhd:332:62  */
+  /* TG68K_ALU.vhd:337:62  */
   assign n10090_o = op1out[31];
-  /* TG68K_ALU.vhd:332:55  */
+  /* TG68K_ALU.vhd:337:55  */
   assign n10091_o = {n10089_o, n10090_o};
-  /* TG68K_ALU.vhd:332:73  */
+  /* TG68K_ALU.vhd:337:73  */
   assign n10092_o = op1out[31];
-  /* TG68K_ALU.vhd:332:66  */
+  /* TG68K_ALU.vhd:337:66  */
   assign n10093_o = {n10091_o, n10092_o};
-  /* TG68K_ALU.vhd:332:84  */
+  /* TG68K_ALU.vhd:337:84  */
   assign n10094_o = op1out[31:3];
-  /* TG68K_ALU.vhd:332:77  */
+  /* TG68K_ALU.vhd:337:77  */
   assign n10095_o = {n10093_o, n10094_o};
-  /* TG68K_ALU.vhd:334:84  */
+  /* TG68K_ALU.vhd:339:84  */
   assign n10096_o = sndopc[10:9];
-  /* TG68K_ALU.vhd:334:77  */
+  /* TG68K_ALU.vhd:339:77  */
   assign n10098_o = {30'b000000000000000000000000000000, n10096_o};
-  /* TG68K_ALU.vhd:331:25  */
+  /* TG68K_ALU.vhd:336:25  */
   assign n10099_o = n10088_o ? n10095_o : n10098_o;
-  /* TG68K_ALU.vhd:330:17  */
+  /* TG68K_ALU.vhd:335:17  */
   assign n10100_o = n10087_o ? n10099_o : op1out;
-  /* TG68K_ALU.vhd:338:24  */
+  /* TG68K_ALU.vhd:343:24  */
   assign n10101_o = exec[48];
-  /* TG68K_ALU.vhd:338:17  */
+  /* TG68K_ALU.vhd:343:17  */
   assign n10104_o = n10101_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:346:24  */
+  /* TG68K_ALU.vhd:351:24  */
   assign n10106_o = exec[78];
-  /* TG68K_ALU.vhd:347:65  */
+  /* TG68K_ALU.vhd:352:65  */
   assign n10107_o = op2out[7:4];
-  /* TG68K_ALU.vhd:347:57  */
+  /* TG68K_ALU.vhd:352:57  */
   assign n10109_o = {4'b0000, n10107_o};
-  /* TG68K_ALU.vhd:347:78  */
+  /* TG68K_ALU.vhd:352:78  */
   assign n10111_o = {n10109_o, 4'b0000};
-  /* TG68K_ALU.vhd:347:95  */
+  /* TG68K_ALU.vhd:352:95  */
   assign n10112_o = op2out[3:0];
-  /* TG68K_ALU.vhd:347:87  */
+  /* TG68K_ALU.vhd:352:87  */
   assign n10113_o = {n10111_o, n10112_o};
-  /* TG68K_ALU.vhd:348:30  */
+  /* TG68K_ALU.vhd:353:30  */
   assign n10114_o = ~execopc;
-  /* TG68K_ALU.vhd:348:43  */
+  /* TG68K_ALU.vhd:353:43  */
   assign n10115_o = exec[53];
-  /* TG68K_ALU.vhd:348:55  */
+  /* TG68K_ALU.vhd:353:55  */
   assign n10116_o = ~n10115_o;
-  /* TG68K_ALU.vhd:348:35  */
+  /* TG68K_ALU.vhd:353:35  */
   assign n10117_o = n10116_o & n10114_o;
-  /* TG68K_ALU.vhd:348:68  */
+  /* TG68K_ALU.vhd:353:68  */
   assign n10118_o = exec[29];
-  /* TG68K_ALU.vhd:348:82  */
+  /* TG68K_ALU.vhd:353:82  */
   assign n10119_o = ~n10118_o;
-  /* TG68K_ALU.vhd:348:60  */
+  /* TG68K_ALU.vhd:353:60  */
   assign n10120_o = n10119_o & n10117_o;
-  /* TG68K_ALU.vhd:349:38  */
+  /* TG68K_ALU.vhd:354:38  */
   assign n10121_o = ~long_start;
-  /* TG68K_ALU.vhd:349:59  */
+  /* TG68K_ALU.vhd:354:59  */
   assign n10123_o = exe_datatype == 2'b00;
-  /* TG68K_ALU.vhd:349:43  */
+  /* TG68K_ALU.vhd:354:43  */
   assign n10124_o = n10123_o & n10121_o;
-  /* TG68K_ALU.vhd:349:73  */
+  /* TG68K_ALU.vhd:354:73  */
   assign n10125_o = exec[50];
-  /* TG68K_ALU.vhd:349:81  */
+  /* TG68K_ALU.vhd:354:81  */
   assign n10126_o = ~n10125_o;
-  /* TG68K_ALU.vhd:349:65  */
+  /* TG68K_ALU.vhd:354:65  */
   assign n10127_o = n10126_o & n10124_o;
-  /* TG68K_ALU.vhd:351:41  */
+  /* TG68K_ALU.vhd:356:41  */
   assign n10128_o = ~long_start;
-  /* TG68K_ALU.vhd:351:62  */
+  /* TG68K_ALU.vhd:356:62  */
   assign n10130_o = exe_datatype == 2'b10;
-  /* TG68K_ALU.vhd:351:46  */
+  /* TG68K_ALU.vhd:356:46  */
   assign n10131_o = n10130_o & n10128_o;
-  /* TG68K_ALU.vhd:351:77  */
+  /* TG68K_ALU.vhd:356:77  */
   assign n10132_o = exec[47];
-  /* TG68K_ALU.vhd:351:93  */
+  /* TG68K_ALU.vhd:356:93  */
   assign n10133_o = exec[46];
-  /* TG68K_ALU.vhd:351:86  */
+  /* TG68K_ALU.vhd:356:86  */
   assign n10134_o = n10132_o | n10133_o;
-  /* TG68K_ALU.vhd:351:103  */
+  /* TG68K_ALU.vhd:356:103  */
   assign n10135_o = n10134_o | movem_presub;
-  /* TG68K_ALU.vhd:351:68  */
+  /* TG68K_ALU.vhd:356:68  */
   assign n10136_o = n10135_o & n10131_o;
-  /* TG68K_ALU.vhd:352:40  */
+  /* TG68K_ALU.vhd:357:40  */
   assign n10137_o = exec[69];
-  /* TG68K_ALU.vhd:352:33  */
+  /* TG68K_ALU.vhd:357:33  */
   assign n10140_o = n10137_o ? 32'b00000000000000000000000000000110 : 32'b00000000000000000000000000000100;
-  /* TG68K_ALU.vhd:351:25  */
+  /* TG68K_ALU.vhd:356:25  */
   assign n10142_o = n10136_o ? n10140_o : 32'b00000000000000000000000000000010;
-  /* TG68K_ALU.vhd:349:25  */
+  /* TG68K_ALU.vhd:354:25  */
   assign n10144_o = n10127_o ? 32'b00000000000000000000000000000001 : n10142_o;
-  /* TG68K_ALU.vhd:361:33  */
+  /* TG68K_ALU.vhd:366:33  */
   assign n10145_o = exec[28];
-  /* TG68K_ALU.vhd:361:59  */
-  assign n10146_o = n12998_q[4];
-  /* TG68K_ALU.vhd:361:50  */
+  /* TG68K_ALU.vhd:366:59  */
+  assign n10146_o = n13030_q[4];
+  /* TG68K_ALU.vhd:366:50  */
   assign n10147_o = n10146_o & n10145_o;
-  /* TG68K_ALU.vhd:361:75  */
+  /* TG68K_ALU.vhd:366:75  */
   assign n10148_o = exec[31];
-  /* TG68K_ALU.vhd:361:68  */
+  /* TG68K_ALU.vhd:366:68  */
   assign n10149_o = n10147_o | n10148_o;
-  /* TG68K_ALU.vhd:361:25  */
+  /* TG68K_ALU.vhd:366:25  */
   assign n10151_o = n10149_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:364:41  */
+  /* TG68K_ALU.vhd:369:41  */
   assign n10152_o = exec[56];
-  /* TG68K_ALU.vhd:348:17  */
+  /* TG68K_ALU.vhd:353:17  */
   assign n10153_o = n10120_o ? n10144_o : op2out;
-  /* TG68K_ALU.vhd:348:17  */
+  /* TG68K_ALU.vhd:353:17  */
   assign n10154_o = n10120_o ? n10104_o : n10152_o;
-  /* TG68K_ALU.vhd:348:17  */
+  /* TG68K_ALU.vhd:353:17  */
   assign n10155_o = n10120_o ? 1'b0 : n10151_o;
   assign n10156_o = n10153_o[15:0];
-  /* TG68K_ALU.vhd:346:17  */
+  /* TG68K_ALU.vhd:351:17  */
   assign n10157_o = n10106_o ? n10113_o : n10156_o;
   assign n10158_o = n10153_o[31:16];
   assign n10159_o = op2out[31:16];
-  /* TG68K_ALU.vhd:346:17  */
+  /* TG68K_ALU.vhd:351:17  */
   assign n10160_o = n10106_o ? n10159_o : n10158_o;
-  /* TG68K_ALU.vhd:346:17  */
+  /* TG68K_ALU.vhd:351:17  */
   assign n10162_o = n10106_o ? n10104_o : n10154_o;
-  /* TG68K_ALU.vhd:346:17  */
+  /* TG68K_ALU.vhd:351:17  */
   assign n10163_o = n10106_o ? 1'b0 : n10155_o;
-  /* TG68K_ALU.vhd:368:24  */
+  /* TG68K_ALU.vhd:373:24  */
   assign n10164_o = exec[69];
-  /* TG68K_ALU.vhd:368:43  */
+  /* TG68K_ALU.vhd:373:43  */
   assign n10165_o = n10164_o | check_aligned;
-  /* TG68K_ALU.vhd:369:36  */
+  /* TG68K_ALU.vhd:374:36  */
   assign n10166_o = ~movem_presub;
-  /* TG68K_ALU.vhd:370:64  */
+  /* TG68K_ALU.vhd:375:64  */
   assign n10167_o = ~long_start;
-  /* TG68K_ALU.vhd:370:48  */
+  /* TG68K_ALU.vhd:375:48  */
   assign n10168_o = n10167_o & non_aligned;
-  /* TG68KdotC_Kernel.vhd:1536:17  */
+  /* TG68KdotC_Kernel.vhd:1505:17  */
   assign n10170_o = {n10160_o, n10157_o};
-  /* TG68K_ALU.vhd:370:25  */
+  /* TG68K_ALU.vhd:375:25  */
   assign n10171_o = n10168_o ? 32'b00000000000000000000000000000000 : n10170_o;
-  /* TG68K_ALU.vhd:374:64  */
+  /* TG68K_ALU.vhd:379:64  */
   assign n10172_o = ~long_start;
-  /* TG68K_ALU.vhd:374:48  */
+  /* TG68K_ALU.vhd:379:48  */
   assign n10173_o = n10172_o & non_aligned;
-  /* TG68K_ALU.vhd:375:44  */
+  /* TG68K_ALU.vhd:380:44  */
   assign n10175_o = exe_datatype == 2'b10;
-  /* TG68K_ALU.vhd:375:27  */
+  /* TG68K_ALU.vhd:380:27  */
   assign n10178_o = n10175_o ? 32'b00000000000000000000000000001000 : 32'b00000000000000000000000000000100;
   assign n10179_o = {n10160_o, n10157_o};
-  /* TG68K_ALU.vhd:374:25  */
+  /* TG68K_ALU.vhd:379:25  */
   assign n10180_o = n10173_o ? n10178_o : n10179_o;
-  /* TG68K_ALU.vhd:369:19  */
+  /* TG68K_ALU.vhd:374:19  */
   assign n10181_o = n10166_o ? n10171_o : n10180_o;
   assign n10182_o = {n10160_o, n10157_o};
-  /* TG68K_ALU.vhd:368:17  */
+  /* TG68K_ALU.vhd:373:17  */
   assign n10183_o = n10165_o ? n10181_o : n10182_o;
-  /* TG68K_ALU.vhd:384:28  */
+  /* TG68K_ALU.vhd:389:28  */
   assign n10184_o = ~opaddsub;
-  /* TG68K_ALU.vhd:384:33  */
+  /* TG68K_ALU.vhd:389:33  */
   assign n10185_o = n10184_o | long_start;
-  /* TG68K_ALU.vhd:385:43  */
+  /* TG68K_ALU.vhd:390:43  */
   assign n10187_o = {1'b0, addsub_b};
-  /* TG68K_ALU.vhd:385:57  */
+  /* TG68K_ALU.vhd:390:57  */
   assign n10188_o = c_in[0];
-  /* TG68K_ALU.vhd:385:52  */
+  /* TG68K_ALU.vhd:390:52  */
   assign n10189_o = {n10187_o, n10188_o};
-  /* TG68K_ALU.vhd:387:48  */
+  /* TG68K_ALU.vhd:392:48  */
   assign n10191_o = {1'b0, addsub_b};
-  /* TG68K_ALU.vhd:387:62  */
+  /* TG68K_ALU.vhd:392:62  */
   assign n10192_o = c_in[0];
-  /* TG68K_ALU.vhd:387:57  */
+  /* TG68K_ALU.vhd:392:57  */
   assign n10193_o = {n10191_o, n10192_o};
-  /* TG68K_ALU.vhd:387:40  */
+  /* TG68K_ALU.vhd:392:40  */
   assign n10194_o = ~n10193_o;
-  /* TG68K_ALU.vhd:384:17  */
+  /* TG68K_ALU.vhd:389:17  */
   assign n10195_o = n10185_o ? n10189_o : n10194_o;
-  /* TG68K_ALU.vhd:389:36  */
+  /* TG68K_ALU.vhd:394:36  */
   assign n10197_o = {1'b0, addsub_a};
-  /* TG68K_ALU.vhd:389:57  */
-  assign n10198_o = notaddsub_b[0];
-  /* TG68K_ALU.vhd:389:45  */
-  assign n10199_o = {n10197_o, n10198_o};
-  /* TG68K_ALU.vhd:389:61  */
-  assign n10200_o = n10199_o + notaddsub_b;
-  /* TG68K_ALU.vhd:390:38  */
-  assign n10201_o = add_result[9];
-  /* TG68K_ALU.vhd:390:54  */
-  assign n10202_o = addsub_a[8];
-  /* TG68K_ALU.vhd:390:42  */
-  assign n10203_o = n10201_o ^ n10202_o;
-  /* TG68K_ALU.vhd:390:70  */
-  assign n10204_o = addsub_b[8];
-  /* TG68K_ALU.vhd:390:58  */
-  assign n10205_o = n10203_o ^ n10204_o;
-  /* TG68K_ALU.vhd:391:38  */
-  assign n10206_o = add_result[17];
-  /* TG68K_ALU.vhd:391:55  */
-  assign n10207_o = addsub_a[16];
-  /* TG68K_ALU.vhd:391:43  */
-  assign n10208_o = n10206_o ^ n10207_o;
-  /* TG68K_ALU.vhd:391:72  */
-  assign n10209_o = addsub_b[16];
-  /* TG68K_ALU.vhd:391:60  */
-  assign n10210_o = n10208_o ^ n10209_o;
-  /* TG68K_ALU.vhd:392:38  */
-  assign n10211_o = add_result[33];
-  /* TG68K_ALU.vhd:393:39  */
-  assign n10212_o = add_result[32:1];
-  /* TG68K_ALU.vhd:394:39  */
-  assign n10213_o = c_in[1];
   /* TG68K_ALU.vhd:394:57  */
-  assign n10214_o = add_result[8];
-  /* TG68K_ALU.vhd:394:43  */
-  assign n10215_o = n10213_o ^ n10214_o;
-  /* TG68K_ALU.vhd:394:73  */
-  assign n10216_o = addsub_a[7];
+  assign n10198_o = notaddsub_b[0];
+  /* TG68K_ALU.vhd:394:45  */
+  assign n10199_o = {n10197_o, n10198_o};
   /* TG68K_ALU.vhd:394:61  */
-  assign n10217_o = n10215_o ^ n10216_o;
-  /* TG68K_ALU.vhd:394:89  */
-  assign n10218_o = addsub_b[7];
-  /* TG68K_ALU.vhd:394:77  */
-  assign n10219_o = n10217_o ^ n10218_o;
-  /* TG68K_ALU.vhd:395:39  */
-  assign n10220_o = c_in[2];
-  /* TG68K_ALU.vhd:395:57  */
-  assign n10221_o = add_result[16];
-  /* TG68K_ALU.vhd:395:43  */
-  assign n10222_o = n10220_o ^ n10221_o;
-  /* TG68K_ALU.vhd:395:74  */
-  assign n10223_o = addsub_a[15];
-  /* TG68K_ALU.vhd:395:62  */
-  assign n10224_o = n10222_o ^ n10223_o;
-  /* TG68K_ALU.vhd:395:91  */
-  assign n10225_o = addsub_b[15];
-  /* TG68K_ALU.vhd:395:79  */
-  assign n10226_o = n10224_o ^ n10225_o;
-  /* TG68K_ALU.vhd:396:39  */
-  assign n10227_o = c_in[3];
-  /* TG68K_ALU.vhd:396:57  */
-  assign n10228_o = add_result[32];
+  assign n10200_o = n10199_o + notaddsub_b;
+  /* TG68K_ALU.vhd:395:38  */
+  assign n10201_o = add_result[9];
+  /* TG68K_ALU.vhd:395:54  */
+  assign n10202_o = addsub_a[8];
+  /* TG68K_ALU.vhd:395:42  */
+  assign n10203_o = n10201_o ^ n10202_o;
+  /* TG68K_ALU.vhd:395:70  */
+  assign n10204_o = addsub_b[8];
+  /* TG68K_ALU.vhd:395:58  */
+  assign n10205_o = n10203_o ^ n10204_o;
+  /* TG68K_ALU.vhd:396:38  */
+  assign n10206_o = add_result[17];
+  /* TG68K_ALU.vhd:396:55  */
+  assign n10207_o = addsub_a[16];
   /* TG68K_ALU.vhd:396:43  */
+  assign n10208_o = n10206_o ^ n10207_o;
+  /* TG68K_ALU.vhd:396:72  */
+  assign n10209_o = addsub_b[16];
+  /* TG68K_ALU.vhd:396:60  */
+  assign n10210_o = n10208_o ^ n10209_o;
+  /* TG68K_ALU.vhd:397:38  */
+  assign n10211_o = add_result[33];
+  /* TG68K_ALU.vhd:398:39  */
+  assign n10212_o = add_result[32:1];
+  /* TG68K_ALU.vhd:399:39  */
+  assign n10213_o = c_in[1];
+  /* TG68K_ALU.vhd:399:57  */
+  assign n10214_o = add_result[8];
+  /* TG68K_ALU.vhd:399:43  */
+  assign n10215_o = n10213_o ^ n10214_o;
+  /* TG68K_ALU.vhd:399:73  */
+  assign n10216_o = addsub_a[7];
+  /* TG68K_ALU.vhd:399:61  */
+  assign n10217_o = n10215_o ^ n10216_o;
+  /* TG68K_ALU.vhd:399:89  */
+  assign n10218_o = addsub_b[7];
+  /* TG68K_ALU.vhd:399:77  */
+  assign n10219_o = n10217_o ^ n10218_o;
+  /* TG68K_ALU.vhd:400:39  */
+  assign n10220_o = c_in[2];
+  /* TG68K_ALU.vhd:400:57  */
+  assign n10221_o = add_result[16];
+  /* TG68K_ALU.vhd:400:43  */
+  assign n10222_o = n10220_o ^ n10221_o;
+  /* TG68K_ALU.vhd:400:74  */
+  assign n10223_o = addsub_a[15];
+  /* TG68K_ALU.vhd:400:62  */
+  assign n10224_o = n10222_o ^ n10223_o;
+  /* TG68K_ALU.vhd:400:91  */
+  assign n10225_o = addsub_b[15];
+  /* TG68K_ALU.vhd:400:79  */
+  assign n10226_o = n10224_o ^ n10225_o;
+  /* TG68K_ALU.vhd:401:39  */
+  assign n10227_o = c_in[3];
+  /* TG68K_ALU.vhd:401:57  */
+  assign n10228_o = add_result[32];
+  /* TG68K_ALU.vhd:401:43  */
   assign n10229_o = n10227_o ^ n10228_o;
-  /* TG68K_ALU.vhd:396:74  */
+  /* TG68K_ALU.vhd:401:74  */
   assign n10230_o = addsub_a[31];
-  /* TG68K_ALU.vhd:396:62  */
+  /* TG68K_ALU.vhd:401:62  */
   assign n10231_o = n10229_o ^ n10230_o;
-  /* TG68K_ALU.vhd:396:91  */
+  /* TG68K_ALU.vhd:401:91  */
   assign n10232_o = addsub_b[31];
-  /* TG68K_ALU.vhd:396:79  */
+  /* TG68K_ALU.vhd:401:79  */
   assign n10233_o = n10231_o ^ n10232_o;
-  /* TG68K_ALU.vhd:397:30  */
+  /* TG68K_ALU.vhd:402:30  */
   assign n10234_o = c_in[3:1];
-  /* TG68K_ALU.vhd:407:32  */
+  /* TG68K_ALU.vhd:412:32  */
   assign n10238_o = c_in[1];
-  /* TG68K_ALU.vhd:407:46  */
+  /* TG68K_ALU.vhd:412:46  */
   assign n10239_o = add_result[8:0];
-  /* TG68K_ALU.vhd:407:35  */
+  /* TG68K_ALU.vhd:412:35  */
   assign n10240_o = {n10238_o, n10239_o};
-  /* TG68K_ALU.vhd:409:38  */
+  /* TG68K_ALU.vhd:414:38  */
   assign n10241_o = op1out[4];
-  /* TG68K_ALU.vhd:409:52  */
+  /* TG68K_ALU.vhd:414:52  */
   assign n10242_o = op2out[4];
-  /* TG68K_ALU.vhd:409:42  */
+  /* TG68K_ALU.vhd:414:42  */
   assign n10243_o = n10241_o ^ n10242_o;
-  /* TG68K_ALU.vhd:409:67  */
+  /* TG68K_ALU.vhd:414:67  */
   assign n10244_o = bcd_pur[5];
-  /* TG68K_ALU.vhd:409:56  */
+  /* TG68K_ALU.vhd:414:56  */
   assign n10245_o = n10243_o ^ n10244_o;
-  /* TG68K_ALU.vhd:410:17  */
+  /* TG68K_ALU.vhd:415:17  */
   assign n10248_o = halve_carry ? 4'b0110 : 4'b0000;
-  /* TG68K_ALU.vhd:413:27  */
+  /* TG68K_ALU.vhd:418:27  */
   assign n10251_o = bcd_pur[9];
-  /* TG68KdotC_Kernel.vhd:205:16  */
   assign n10253_o = n10249_o[7:4];
-  /* TG68K_ALU.vhd:413:17  */
+  /* TG68K_ALU.vhd:418:17  */
   assign n10254_o = n10251_o ? 4'b0110 : n10253_o;
   assign n10255_o = n10249_o[8];
-  /* TG68K_ALU.vhd:416:24  */
+  /* TG68K_ALU.vhd:421:24  */
   assign n10256_o = exec[12];
-  /* TG68K_ALU.vhd:417:47  */
+  /* TG68K_ALU.vhd:422:47  */
   assign n10257_o = bcd_pur[8];
-  /* TG68K_ALU.vhd:417:36  */
+  /* TG68K_ALU.vhd:422:36  */
   assign n10258_o = ~n10257_o;
-  /* TG68K_ALU.vhd:417:60  */
+  /* TG68K_ALU.vhd:422:60  */
   assign n10259_o = bcd_a[7];
-  /* TG68K_ALU.vhd:417:51  */
+  /* TG68K_ALU.vhd:422:51  */
   assign n10260_o = n10258_o & n10259_o;
-  /* TG68K_ALU.vhd:419:41  */
+  /* TG68K_ALU.vhd:424:41  */
   assign n10261_o = bcd_pur[9:1];
-  /* TG68K_ALU.vhd:419:54  */
+  /* TG68K_ALU.vhd:424:54  */
   assign n10262_o = n10261_o + bcd_kor;
-  /* TG68K_ALU.vhd:420:36  */
+  /* TG68K_ALU.vhd:425:36  */
   assign n10263_o = bcd_pur[4];
-  /* TG68K_ALU.vhd:420:52  */
+  /* TG68K_ALU.vhd:425:52  */
   assign n10264_o = bcd_pur[3];
-  /* TG68K_ALU.vhd:420:66  */
+  /* TG68K_ALU.vhd:425:66  */
   assign n10265_o = bcd_pur[2];
-  /* TG68K_ALU.vhd:420:56  */
+  /* TG68K_ALU.vhd:425:56  */
   assign n10266_o = n10264_o | n10265_o;
-  /* TG68K_ALU.vhd:420:40  */
+  /* TG68K_ALU.vhd:425:40  */
   assign n10267_o = n10263_o & n10266_o;
-  /* TG68K_ALU.vhd:420:25  */
+  /* TG68K_ALU.vhd:425:25  */
   assign n10269_o = n10267_o ? 4'b0110 : n10248_o;
-  /* TG68K_ALU.vhd:423:36  */
+  /* TG68K_ALU.vhd:428:36  */
   assign n10270_o = bcd_pur[8];
-  /* TG68K_ALU.vhd:423:52  */
+  /* TG68K_ALU.vhd:428:52  */
   assign n10271_o = bcd_pur[7];
-  /* TG68K_ALU.vhd:423:66  */
+  /* TG68K_ALU.vhd:428:66  */
   assign n10272_o = bcd_pur[6];
-  /* TG68K_ALU.vhd:423:56  */
+  /* TG68K_ALU.vhd:428:56  */
   assign n10273_o = n10271_o | n10272_o;
-  /* TG68K_ALU.vhd:423:81  */
+  /* TG68K_ALU.vhd:428:81  */
   assign n10274_o = bcd_pur[5];
-  /* TG68K_ALU.vhd:423:96  */
+  /* TG68K_ALU.vhd:428:96  */
   assign n10275_o = bcd_pur[4];
-  /* TG68K_ALU.vhd:423:85  */
+  /* TG68K_ALU.vhd:428:85  */
   assign n10276_o = n10274_o & n10275_o;
-  /* TG68K_ALU.vhd:423:112  */
+  /* TG68K_ALU.vhd:428:112  */
   assign n10277_o = bcd_pur[3];
-  /* TG68K_ALU.vhd:423:126  */
+  /* TG68K_ALU.vhd:428:126  */
   assign n10278_o = bcd_pur[2];
-  /* TG68K_ALU.vhd:423:116  */
+  /* TG68K_ALU.vhd:428:116  */
   assign n10279_o = n10277_o | n10278_o;
-  /* TG68K_ALU.vhd:423:100  */
+  /* TG68K_ALU.vhd:428:100  */
   assign n10280_o = n10276_o & n10279_o;
-  /* TG68K_ALU.vhd:423:70  */
+  /* TG68K_ALU.vhd:428:70  */
   assign n10281_o = n10273_o | n10280_o;
-  /* TG68K_ALU.vhd:423:40  */
+  /* TG68K_ALU.vhd:428:40  */
   assign n10282_o = n10270_o & n10281_o;
-  /* TG68K_ALU.vhd:423:25  */
+  /* TG68K_ALU.vhd:428:25  */
   assign n10284_o = n10282_o ? 4'b0110 : n10254_o;
-  /* TG68K_ALU.vhd:427:43  */
+  /* TG68K_ALU.vhd:432:43  */
   assign n10285_o = bcd_pur[8];
-  /* TG68K_ALU.vhd:427:60  */
+  /* TG68K_ALU.vhd:432:60  */
   assign n10286_o = bcd_a[7];
-  /* TG68K_ALU.vhd:427:51  */
+  /* TG68K_ALU.vhd:432:51  */
   assign n10287_o = ~n10286_o;
-  /* TG68K_ALU.vhd:427:47  */
+  /* TG68K_ALU.vhd:432:47  */
   assign n10288_o = n10285_o & n10287_o;
-  /* TG68K_ALU.vhd:429:41  */
+  /* TG68K_ALU.vhd:434:41  */
   assign n10289_o = bcd_pur[9:1];
-  /* TG68K_ALU.vhd:429:54  */
+  /* TG68K_ALU.vhd:434:54  */
   assign n10290_o = n10289_o - bcd_kor;
   assign n10291_o = {n10284_o, n10269_o};
   assign n10292_o = {n10254_o, n10248_o};
-  /* TG68K_ALU.vhd:416:17  */
+  /* TG68K_ALU.vhd:421:17  */
   assign n10293_o = n10256_o ? n10291_o : n10292_o;
-  /* TG68K_ALU.vhd:416:17  */
+  /* TG68K_ALU.vhd:421:17  */
   assign n10294_o = n10256_o ? n10260_o : n10288_o;
-  /* TG68K_ALU.vhd:416:17  */
+  /* TG68K_ALU.vhd:421:17  */
   assign n10295_o = n10256_o ? n10262_o : n10290_o;
-  /* TG68K_ALU.vhd:431:23  */
+  /* TG68K_ALU.vhd:436:23  */
   assign n10296_o = cpu[1];
-  /* TG68K_ALU.vhd:431:17  */
+  /* TG68K_ALU.vhd:436:17  */
   assign n10298_o = n10296_o ? 1'b0 : n10294_o;
-  /* TG68K_ALU.vhd:434:39  */
+  /* TG68K_ALU.vhd:439:39  */
   assign n10299_o = bcd_pur[9];
-  /* TG68K_ALU.vhd:434:51  */
+  /* TG68K_ALU.vhd:439:51  */
   assign n10300_o = bcd_a[8];
-  /* TG68K_ALU.vhd:434:43  */
+  /* TG68K_ALU.vhd:439:43  */
   assign n10301_o = n10299_o | n10300_o;
-  /* TG68K_ALU.vhd:446:44  */
+  /* TG68K_ALU.vhd:451:44  */
   assign n10306_o = opcode[7:6];
-  /* TG68K_ALU.vhd:447:41  */
+  /* TG68K_ALU.vhd:452:41  */
   assign n10308_o = n10306_o == 2'b01;
-  /* TG68K_ALU.vhd:449:41  */
+  /* TG68K_ALU.vhd:454:41  */
   assign n10310_o = n10306_o == 2'b11;
   assign n10311_o = {n10310_o, n10308_o};
-  /* TG68K_ALU.vhd:446:33  */
+  /* TG68K_ALU.vhd:451:33  */
   always @*
     case (n10311_o)
       2'b10: n10314_o = 1'b0;
       2'b01: n10314_o = 1'b1;
       default: n10314_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:446:33  */
+  /* TG68K_ALU.vhd:451:33  */
   always @*
     case (n10311_o)
       2'b10: n10318_o = 1'b1;
       2'b01: n10318_o = 1'b0;
       default: n10318_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:456:30  */
+  /* TG68K_ALU.vhd:461:30  */
   assign n10324_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:456:33  */
+  /* TG68K_ALU.vhd:461:33  */
   assign n10325_o = ~n10324_o;
-  /* TG68K_ALU.vhd:457:38  */
+  /* TG68K_ALU.vhd:462:38  */
   assign n10326_o = exe_opcode[5:4];
-  /* TG68K_ALU.vhd:457:50  */
+  /* TG68K_ALU.vhd:462:50  */
   assign n10328_o = n10326_o == 2'b00;
-  /* TG68K_ALU.vhd:458:53  */
+  /* TG68K_ALU.vhd:463:53  */
   assign n10329_o = sndopc[4:0];
-  /* TG68K_ALU.vhd:460:58  */
+  /* TG68K_ALU.vhd:465:58  */
   assign n10330_o = sndopc[2:0];
-  /* TG68K_ALU.vhd:460:51  */
+  /* TG68K_ALU.vhd:465:51  */
   assign n10332_o = {2'b00, n10330_o};
-  /* TG68K_ALU.vhd:457:25  */
+  /* TG68K_ALU.vhd:462:25  */
   assign n10333_o = n10328_o ? n10329_o : n10332_o;
-  /* TG68K_ALU.vhd:463:38  */
+  /* TG68K_ALU.vhd:468:38  */
   assign n10334_o = exe_opcode[5:4];
-  /* TG68K_ALU.vhd:463:50  */
+  /* TG68K_ALU.vhd:468:50  */
   assign n10336_o = n10334_o == 2'b00;
-  /* TG68K_ALU.vhd:464:53  */
+  /* TG68K_ALU.vhd:469:53  */
   assign n10337_o = reg_qb[4:0];
-  /* TG68K_ALU.vhd:466:58  */
+  /* TG68K_ALU.vhd:471:58  */
   assign n10338_o = reg_qb[2:0];
-  /* TG68K_ALU.vhd:466:51  */
+  /* TG68K_ALU.vhd:471:51  */
   assign n10340_o = {2'b00, n10338_o};
-  /* TG68K_ALU.vhd:463:25  */
+  /* TG68K_ALU.vhd:468:25  */
   assign n10341_o = n10336_o ? n10337_o : n10340_o;
-  /* TG68K_ALU.vhd:456:17  */
+  /* TG68K_ALU.vhd:461:17  */
   assign n10342_o = n10325_o ? n10333_o : n10341_o;
-  /* TG68K_ALU.vhd:472:65  */
+  /* TG68K_ALU.vhd:477:65  */
   assign n10348_o = ~one_bit_in;
-  /* TG68K_ALU.vhd:472:61  */
+  /* TG68K_ALU.vhd:477:61  */
   assign n10349_o = bchg & n10348_o;
-  /* TG68K_ALU.vhd:472:81  */
+  /* TG68K_ALU.vhd:477:81  */
   assign n10350_o = n10349_o | bset;
-  /* TG68K_ALU.vhd:493:42  */
+  /* TG68K_ALU.vhd:498:42  */
   assign n10356_o = opcode[5:4];
-  /* TG68K_ALU.vhd:493:55  */
+  /* TG68K_ALU.vhd:498:55  */
   assign n10358_o = n10356_o == 2'b00;
-  /* TG68K_ALU.vhd:493:33  */
+  /* TG68K_ALU.vhd:498:33  */
   assign n10361_o = n10358_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:496:44  */
+  /* TG68K_ALU.vhd:501:44  */
   assign n10363_o = opcode[10:8];
-  /* TG68K_ALU.vhd:497:41  */
-  assign n10365_o = n10363_o == 3'b010;
-  /* TG68K_ALU.vhd:498:41  */
-  assign n10367_o = n10363_o == 3'b011;
-  /* TG68K_ALU.vhd:500:41  */
-  assign n10369_o = n10363_o == 3'b101;
-  /* TG68K_ALU.vhd:501:41  */
-  assign n10371_o = n10363_o == 3'b110;
   /* TG68K_ALU.vhd:502:41  */
+  assign n10365_o = n10363_o == 3'b010;
+  /* TG68K_ALU.vhd:503:41  */
+  assign n10367_o = n10363_o == 3'b011;
+  /* TG68K_ALU.vhd:505:41  */
+  assign n10369_o = n10363_o == 3'b101;
+  /* TG68K_ALU.vhd:506:41  */
+  assign n10371_o = n10363_o == 3'b110;
+  /* TG68K_ALU.vhd:507:41  */
   assign n10373_o = n10363_o == 3'b111;
   assign n10374_o = {n10373_o, n10371_o, n10369_o, n10367_o, n10365_o};
-  /* TG68K_ALU.vhd:496:33  */
+  /* TG68K_ALU.vhd:501:33  */
   always @*
     case (n10374_o)
       5'b10000: n10377_o = 1'b0;
@@ -3378,7 +3415,7 @@ module tg68k_alu_1_1_1_1
       5'b00001: n10377_o = 1'b0;
       default: n10377_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:496:33  */
+  /* TG68K_ALU.vhd:501:33  */
   always @*
     case (n10374_o)
       5'b10000: n10381_o = 1'b0;
@@ -3388,7 +3425,7 @@ module tg68k_alu_1_1_1_1
       5'b00001: n10381_o = 1'b1;
       default: n10381_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:496:33  */
+  /* TG68K_ALU.vhd:501:33  */
   always @*
     case (n10374_o)
       5'b10000: n10385_o = 1'b1;
@@ -3398,7 +3435,7 @@ module tg68k_alu_1_1_1_1
       5'b00001: n10385_o = 1'b0;
       default: n10385_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:496:33  */
+  /* TG68K_ALU.vhd:501:33  */
   always @*
     case (n10374_o)
       5'b10000: n10389_o = 1'b0;
@@ -3408,7 +3445,7 @@ module tg68k_alu_1_1_1_1
       5'b00001: n10389_o = 1'b0;
       default: n10389_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:496:33  */
+  /* TG68K_ALU.vhd:501:33  */
   always @*
     case (n10374_o)
       5'b10000: n10393_o = 1'b0;
@@ -3418,7 +3455,7 @@ module tg68k_alu_1_1_1_1
       5'b00001: n10393_o = 1'b0;
       default: n10393_o = 1'b0;
     endcase
-  /* TG68K_ALU.vhd:496:33  */
+  /* TG68K_ALU.vhd:501:33  */
   always @*
     case (n10374_o)
       5'b10000: n10396_o = 1'b1;
@@ -3428,1378 +3465,1378 @@ module tg68k_alu_1_1_1_1
       5'b00001: n10396_o = n10361_o;
       default: n10396_o = n10361_o;
     endcase
-  /* TG68K_ALU.vhd:506:42  */
+  /* TG68K_ALU.vhd:511:42  */
   assign n10397_o = opcode[4:3];
-  /* TG68K_ALU.vhd:506:54  */
+  /* TG68K_ALU.vhd:511:54  */
   assign n10399_o = n10397_o == 2'b00;
-  /* TG68K_ALU.vhd:506:33  */
+  /* TG68K_ALU.vhd:511:33  */
   assign n10402_o = n10399_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:509:53  */
+  /* TG68K_ALU.vhd:514:53  */
   assign n10404_o = result[39:32];
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10422_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10424_o = $unsigned(5'b00000) > $unsigned(n10422_o);
   assign n10427_o = reg_qb[0];
   assign n10428_o = bf_set2[0];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10429_o = bf_ins ? n10427_o : n10428_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10430_o = n10424_o ? 1'b0 : n10429_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10435_o = n10424_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10438_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10440_o = $unsigned(5'b00001) > $unsigned(n10438_o);
   assign n10443_o = reg_qb[1];
   assign n10444_o = bf_set2[1];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10445_o = bf_ins ? n10443_o : n10444_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10446_o = n10440_o ? 1'b0 : n10445_o;
   assign n10450_o = n10436_o[1];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10451_o = n10440_o ? 1'b1 : n10450_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10453_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10455_o = $unsigned(5'b00010) > $unsigned(n10453_o);
   assign n10458_o = reg_qb[2];
   assign n10459_o = bf_set2[2];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10460_o = bf_ins ? n10458_o : n10459_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10461_o = n10455_o ? 1'b0 : n10460_o;
   assign n10465_o = n10436_o[2];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10466_o = n10455_o ? 1'b1 : n10465_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10468_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10470_o = $unsigned(5'b00011) > $unsigned(n10468_o);
   assign n10473_o = reg_qb[3];
   assign n10474_o = bf_set2[3];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10475_o = bf_ins ? n10473_o : n10474_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10476_o = n10470_o ? 1'b0 : n10475_o;
   assign n10480_o = n10436_o[3];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10481_o = n10470_o ? 1'b1 : n10480_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10483_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10485_o = $unsigned(5'b00100) > $unsigned(n10483_o);
   assign n10488_o = reg_qb[4];
   assign n10489_o = bf_set2[4];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10490_o = bf_ins ? n10488_o : n10489_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10491_o = n10485_o ? 1'b0 : n10490_o;
   assign n10495_o = n10436_o[4];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10496_o = n10485_o ? 1'b1 : n10495_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10498_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10500_o = $unsigned(5'b00101) > $unsigned(n10498_o);
   assign n10503_o = reg_qb[5];
   assign n10504_o = bf_set2[5];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10505_o = bf_ins ? n10503_o : n10504_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10506_o = n10500_o ? 1'b0 : n10505_o;
   assign n10510_o = n10436_o[5];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10511_o = n10500_o ? 1'b1 : n10510_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10513_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10515_o = $unsigned(5'b00110) > $unsigned(n10513_o);
   assign n10518_o = reg_qb[6];
   assign n10519_o = bf_set2[6];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10520_o = bf_ins ? n10518_o : n10519_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10521_o = n10515_o ? 1'b0 : n10520_o;
   assign n10525_o = n10436_o[6];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10526_o = n10515_o ? 1'b1 : n10525_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10528_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10530_o = $unsigned(5'b00111) > $unsigned(n10528_o);
   assign n10533_o = reg_qb[7];
   assign n10534_o = bf_set2[7];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10535_o = bf_ins ? n10533_o : n10534_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10536_o = n10530_o ? 1'b0 : n10535_o;
   assign n10540_o = n10436_o[7];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10541_o = n10530_o ? 1'b1 : n10540_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10543_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10545_o = $unsigned(5'b01000) > $unsigned(n10543_o);
   assign n10548_o = reg_qb[8];
   assign n10549_o = bf_set2[8];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10550_o = bf_ins ? n10548_o : n10549_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10551_o = n10545_o ? 1'b0 : n10550_o;
   assign n10555_o = n10436_o[8];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10556_o = n10545_o ? 1'b1 : n10555_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10558_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10560_o = $unsigned(5'b01001) > $unsigned(n10558_o);
   assign n10563_o = reg_qb[9];
   assign n10564_o = bf_set2[9];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10565_o = bf_ins ? n10563_o : n10564_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10566_o = n10560_o ? 1'b0 : n10565_o;
   assign n10570_o = n10436_o[9];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10571_o = n10560_o ? 1'b1 : n10570_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10573_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10575_o = $unsigned(5'b01010) > $unsigned(n10573_o);
   assign n10578_o = reg_qb[10];
   assign n10579_o = bf_set2[10];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10580_o = bf_ins ? n10578_o : n10579_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10581_o = n10575_o ? 1'b0 : n10580_o;
   assign n10585_o = n10436_o[10];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10586_o = n10575_o ? 1'b1 : n10585_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10588_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10590_o = $unsigned(5'b01011) > $unsigned(n10588_o);
   assign n10593_o = reg_qb[11];
   assign n10594_o = bf_set2[11];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10595_o = bf_ins ? n10593_o : n10594_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10596_o = n10590_o ? 1'b0 : n10595_o;
   assign n10600_o = n10436_o[11];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10601_o = n10590_o ? 1'b1 : n10600_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10603_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10605_o = $unsigned(5'b01100) > $unsigned(n10603_o);
   assign n10608_o = reg_qb[12];
   assign n10609_o = bf_set2[12];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10610_o = bf_ins ? n10608_o : n10609_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10611_o = n10605_o ? 1'b0 : n10610_o;
   assign n10615_o = n10436_o[12];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10616_o = n10605_o ? 1'b1 : n10615_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10618_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10620_o = $unsigned(5'b01101) > $unsigned(n10618_o);
   assign n10623_o = reg_qb[13];
   assign n10624_o = bf_set2[13];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10625_o = bf_ins ? n10623_o : n10624_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10626_o = n10620_o ? 1'b0 : n10625_o;
   assign n10630_o = n10436_o[13];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10631_o = n10620_o ? 1'b1 : n10630_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10633_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10635_o = $unsigned(5'b01110) > $unsigned(n10633_o);
   assign n10638_o = reg_qb[14];
   assign n10639_o = bf_set2[14];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10640_o = bf_ins ? n10638_o : n10639_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10641_o = n10635_o ? 1'b0 : n10640_o;
   assign n10645_o = n10436_o[14];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10646_o = n10635_o ? 1'b1 : n10645_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10648_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10650_o = $unsigned(5'b01111) > $unsigned(n10648_o);
   assign n10653_o = reg_qb[15];
   assign n10654_o = bf_set2[15];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10655_o = bf_ins ? n10653_o : n10654_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10656_o = n10650_o ? 1'b0 : n10655_o;
   assign n10660_o = n10436_o[15];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10661_o = n10650_o ? 1'b1 : n10660_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10663_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10665_o = $unsigned(5'b10000) > $unsigned(n10663_o);
   assign n10668_o = reg_qb[16];
   assign n10669_o = bf_set2[16];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10670_o = bf_ins ? n10668_o : n10669_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10671_o = n10665_o ? 1'b0 : n10670_o;
   assign n10675_o = n10436_o[16];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10676_o = n10665_o ? 1'b1 : n10675_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10678_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10680_o = $unsigned(5'b10001) > $unsigned(n10678_o);
   assign n10683_o = reg_qb[17];
   assign n10684_o = bf_set2[17];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10685_o = bf_ins ? n10683_o : n10684_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10686_o = n10680_o ? 1'b0 : n10685_o;
   assign n10690_o = n10436_o[17];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10691_o = n10680_o ? 1'b1 : n10690_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10693_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10695_o = $unsigned(5'b10010) > $unsigned(n10693_o);
   assign n10698_o = reg_qb[18];
   assign n10699_o = bf_set2[18];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10700_o = bf_ins ? n10698_o : n10699_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10701_o = n10695_o ? 1'b0 : n10700_o;
   assign n10705_o = n10436_o[18];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10706_o = n10695_o ? 1'b1 : n10705_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10708_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10710_o = $unsigned(5'b10011) > $unsigned(n10708_o);
   assign n10713_o = reg_qb[19];
   assign n10714_o = bf_set2[19];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10715_o = bf_ins ? n10713_o : n10714_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10716_o = n10710_o ? 1'b0 : n10715_o;
   assign n10720_o = n10436_o[19];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10721_o = n10710_o ? 1'b1 : n10720_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10723_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10725_o = $unsigned(5'b10100) > $unsigned(n10723_o);
   assign n10728_o = reg_qb[20];
   assign n10729_o = bf_set2[20];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10730_o = bf_ins ? n10728_o : n10729_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10731_o = n10725_o ? 1'b0 : n10730_o;
   assign n10735_o = n10436_o[20];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10736_o = n10725_o ? 1'b1 : n10735_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10738_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10740_o = $unsigned(5'b10101) > $unsigned(n10738_o);
   assign n10743_o = reg_qb[21];
   assign n10744_o = bf_set2[21];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10745_o = bf_ins ? n10743_o : n10744_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10746_o = n10740_o ? 1'b0 : n10745_o;
   assign n10750_o = n10436_o[21];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10751_o = n10740_o ? 1'b1 : n10750_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10753_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10755_o = $unsigned(5'b10110) > $unsigned(n10753_o);
   assign n10758_o = reg_qb[22];
   assign n10759_o = bf_set2[22];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10760_o = bf_ins ? n10758_o : n10759_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10761_o = n10755_o ? 1'b0 : n10760_o;
   assign n10765_o = n10436_o[22];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10766_o = n10755_o ? 1'b1 : n10765_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10768_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10770_o = $unsigned(5'b10111) > $unsigned(n10768_o);
   assign n10773_o = reg_qb[23];
   assign n10774_o = bf_set2[23];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10775_o = bf_ins ? n10773_o : n10774_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10776_o = n10770_o ? 1'b0 : n10775_o;
   assign n10780_o = n10436_o[23];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10781_o = n10770_o ? 1'b1 : n10780_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10783_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10785_o = $unsigned(5'b11000) > $unsigned(n10783_o);
   assign n10788_o = reg_qb[24];
   assign n10789_o = bf_set2[24];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10790_o = bf_ins ? n10788_o : n10789_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10791_o = n10785_o ? 1'b0 : n10790_o;
   assign n10795_o = n10436_o[24];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10796_o = n10785_o ? 1'b1 : n10795_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10798_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10800_o = $unsigned(5'b11001) > $unsigned(n10798_o);
   assign n10803_o = reg_qb[25];
   assign n10804_o = bf_set2[25];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10805_o = bf_ins ? n10803_o : n10804_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10806_o = n10800_o ? 1'b0 : n10805_o;
   assign n10810_o = n10436_o[25];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10811_o = n10800_o ? 1'b1 : n10810_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10813_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10815_o = $unsigned(5'b11010) > $unsigned(n10813_o);
   assign n10818_o = reg_qb[26];
   assign n10819_o = bf_set2[26];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10820_o = bf_ins ? n10818_o : n10819_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10821_o = n10815_o ? 1'b0 : n10820_o;
   assign n10825_o = n10436_o[26];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10826_o = n10815_o ? 1'b1 : n10825_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10828_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10830_o = $unsigned(5'b11011) > $unsigned(n10828_o);
   assign n10833_o = reg_qb[27];
   assign n10834_o = bf_set2[27];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10835_o = bf_ins ? n10833_o : n10834_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10836_o = n10830_o ? 1'b0 : n10835_o;
   assign n10840_o = n10436_o[27];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10841_o = n10830_o ? 1'b1 : n10840_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10843_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10845_o = $unsigned(5'b11100) > $unsigned(n10843_o);
   assign n10848_o = reg_qb[28];
   assign n10849_o = bf_set2[28];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10850_o = bf_ins ? n10848_o : n10849_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10851_o = n10845_o ? 1'b0 : n10850_o;
   assign n10855_o = n10436_o[28];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10856_o = n10845_o ? 1'b1 : n10855_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10858_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10860_o = $unsigned(5'b11101) > $unsigned(n10858_o);
   assign n10863_o = reg_qb[29];
   assign n10864_o = bf_set2[29];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10865_o = bf_ins ? n10863_o : n10864_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10866_o = n10860_o ? 1'b0 : n10865_o;
   assign n10870_o = n10436_o[29];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10871_o = n10860_o ? 1'b1 : n10870_o;
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10873_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10875_o = $unsigned(5'b11110) > $unsigned(n10873_o);
   assign n10878_o = reg_qb[30];
   assign n10879_o = bf_set2[30];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10880_o = bf_ins ? n10878_o : n10879_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10881_o = n10875_o ? 1'b0 : n10880_o;
   assign n10882_o = reg_qb[31];
   assign n10883_o = bf_set2[31];
-  /* TG68K_ALU.vhd:513:17  */
+  /* TG68K_ALU.vhd:518:17  */
   assign n10884_o = bf_ins ? n10882_o : n10883_o;
   assign n10885_o = n10436_o[30];
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10886_o = n10875_o ? 1'b1 : n10885_o;
   assign n10887_o = n10436_o[31];
-  /* TG68K_ALU.vhd:527:38  */
+  /* TG68K_ALU.vhd:532:38  */
   assign n10888_o = bf_width[4:0];
-  /* TG68K_ALU.vhd:527:29  */
+  /* TG68K_ALU.vhd:532:29  */
   assign n10890_o = $unsigned(5'b11111) > $unsigned(n10888_o);
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10893_o = n10890_o ? 1'b0 : n10884_o;
-  /* TG68K_ALU.vhd:527:25  */
+  /* TG68K_ALU.vhd:532:25  */
   assign n10894_o = n10890_o ? 1'b1 : n10887_o;
-  /* TG68K_ALU.vhd:533:37  */
+  /* TG68K_ALU.vhd:538:37  */
   assign n10896_o = bf_width[4:0];  // trunc
-  /* TG68K_ALU.vhd:534:32  */
+  /* TG68K_ALU.vhd:539:32  */
   assign n10899_o = bf_nflag & bf_exts;
-  /* TG68K_ALU.vhd:535:47  */
+  /* TG68K_ALU.vhd:540:47  */
   assign n10900_o = datareg | unshifted_bitmask;
-  /* TG68K_ALU.vhd:534:17  */
+  /* TG68K_ALU.vhd:539:17  */
   assign n10901_o = n10899_o ? n10900_o : datareg;
-  /* TG68K_ALU.vhd:541:30  */
-  assign n10902_o = bf_loffset[4];
-  /* TG68K_ALU.vhd:542:57  */
-  assign n10903_o = unshifted_bitmask[15:0];
-  /* TG68K_ALU.vhd:542:88  */
-  assign n10904_o = unshifted_bitmask[31:16];
-  /* TG68K_ALU.vhd:542:70  */
-  assign n10905_o = {n10903_o, n10904_o};
-  /* TG68K_ALU.vhd:541:17  */
-  assign n10906_o = n10902_o ? n10905_o : unshifted_bitmask;
   /* TG68K_ALU.vhd:546:30  */
-  assign n10907_o = bf_loffset[3];
-  /* TG68K_ALU.vhd:547:64  */
-  assign n10908_o = bitmaskmux3[23:0];
-  /* TG68K_ALU.vhd:547:89  */
-  assign n10909_o = bitmaskmux3[31:24];
-  /* TG68K_ALU.vhd:547:77  */
-  assign n10910_o = {n10908_o, n10909_o};
+  assign n10902_o = bf_loffset[4];
+  /* TG68K_ALU.vhd:547:57  */
+  assign n10903_o = unshifted_bitmask[15:0];
+  /* TG68K_ALU.vhd:547:88  */
+  assign n10904_o = unshifted_bitmask[31:16];
+  /* TG68K_ALU.vhd:547:70  */
+  assign n10905_o = {n10903_o, n10904_o};
   /* TG68K_ALU.vhd:546:17  */
-  assign n10911_o = n10907_o ? n10910_o : bitmaskmux3;
+  assign n10906_o = n10902_o ? n10905_o : unshifted_bitmask;
   /* TG68K_ALU.vhd:551:30  */
+  assign n10907_o = bf_loffset[3];
+  /* TG68K_ALU.vhd:552:64  */
+  assign n10908_o = bitmaskmux3[23:0];
+  /* TG68K_ALU.vhd:552:89  */
+  assign n10909_o = bitmaskmux3[31:24];
+  /* TG68K_ALU.vhd:552:77  */
+  assign n10910_o = {n10908_o, n10909_o};
+  /* TG68K_ALU.vhd:551:17  */
+  assign n10911_o = n10907_o ? n10910_o : bitmaskmux3;
+  /* TG68K_ALU.vhd:556:30  */
   assign n10912_o = bf_loffset[2];
-  /* TG68K_ALU.vhd:552:51  */
+  /* TG68K_ALU.vhd:557:51  */
   assign n10914_o = {bitmaskmux2, 4'b1111};
-  /* TG68K_ALU.vhd:554:71  */
+  /* TG68K_ALU.vhd:559:71  */
   assign n10915_o = bitmaskmux2[31:28];
   assign n10916_o = n10914_o[3:0];
-  /* TG68K_ALU.vhd:553:25  */
+  /* TG68K_ALU.vhd:558:25  */
   assign n10917_o = bf_d32 ? n10915_o : n10916_o;
   assign n10918_o = n10914_o[35:4];
-  /* TG68K_ALU.vhd:557:46  */
+  /* TG68K_ALU.vhd:562:46  */
   assign n10920_o = {4'b1111, bitmaskmux2};
   assign n10921_o = {n10918_o, n10917_o};
-  /* TG68K_ALU.vhd:551:17  */
+  /* TG68K_ALU.vhd:556:17  */
   assign n10922_o = n10912_o ? n10921_o : n10920_o;
-  /* TG68K_ALU.vhd:559:30  */
+  /* TG68K_ALU.vhd:564:30  */
   assign n10923_o = bf_loffset[1];
-  /* TG68K_ALU.vhd:560:51  */
+  /* TG68K_ALU.vhd:565:51  */
   assign n10925_o = {bitmaskmux1, 2'b11};
-  /* TG68K_ALU.vhd:562:71  */
+  /* TG68K_ALU.vhd:567:71  */
   assign n10926_o = bitmaskmux1[31:30];
   assign n10927_o = n10925_o[1:0];
-  /* TG68K_ALU.vhd:561:25  */
+  /* TG68K_ALU.vhd:566:25  */
   assign n10928_o = bf_d32 ? n10926_o : n10927_o;
   assign n10929_o = n10925_o[37:2];
-  /* TG68K_ALU.vhd:565:44  */
+  /* TG68K_ALU.vhd:570:44  */
   assign n10931_o = {2'b11, bitmaskmux1};
   assign n10932_o = {n10929_o, n10928_o};
-  /* TG68K_ALU.vhd:559:17  */
+  /* TG68K_ALU.vhd:564:17  */
   assign n10933_o = n10923_o ? n10932_o : n10931_o;
-  /* TG68K_ALU.vhd:567:30  */
+  /* TG68K_ALU.vhd:572:30  */
   assign n10934_o = bf_loffset[0];
-  /* TG68K_ALU.vhd:568:47  */
+  /* TG68K_ALU.vhd:573:47  */
   assign n10936_o = {1'b1, bitmaskmux0};
-  /* TG68K_ALU.vhd:568:59  */
+  /* TG68K_ALU.vhd:573:59  */
   assign n10938_o = {n10936_o, 1'b1};
-  /* TG68K_ALU.vhd:570:66  */
+  /* TG68K_ALU.vhd:575:66  */
   assign n10939_o = bitmaskmux0[31];
   assign n10940_o = n10938_o[0];
-  /* TG68K_ALU.vhd:569:25  */
+  /* TG68K_ALU.vhd:574:25  */
   assign n10941_o = bf_d32 ? n10939_o : n10940_o;
   assign n10942_o = n10938_o[39:1];
-  /* TG68K_ALU.vhd:573:48  */
+  /* TG68K_ALU.vhd:578:48  */
   assign n10944_o = {2'b11, bitmaskmux0};
   assign n10945_o = {n10942_o, n10941_o};
-  /* TG68K_ALU.vhd:567:17  */
+  /* TG68K_ALU.vhd:572:17  */
   assign n10946_o = n10934_o ? n10945_o : n10944_o;
-  /* TG68K_ALU.vhd:578:35  */
+  /* TG68K_ALU.vhd:583:35  */
   assign n10947_o = {bf_ext_in, op2out};
-  /* TG68K_ALU.vhd:580:54  */
+  /* TG68K_ALU.vhd:585:54  */
   assign n10948_o = op2out[7:0];
   assign n10949_o = n10947_o[39:32];
-  /* TG68K_ALU.vhd:579:17  */
+  /* TG68K_ALU.vhd:584:17  */
   assign n10950_o = bf_s32 ? n10948_o : n10949_o;
   assign n10951_o = n10947_o[31:0];
-  /* TG68K_ALU.vhd:583:28  */
-  assign n10952_o = bf_shift[0];
-  /* TG68K_ALU.vhd:584:40  */
-  assign n10953_o = shift[0];
-  /* TG68K_ALU.vhd:584:49  */
-  assign n10954_o = shift[39:1];
-  /* TG68K_ALU.vhd:584:43  */
-  assign n10955_o = {n10953_o, n10954_o};
-  /* TG68K_ALU.vhd:583:17  */
-  assign n10956_o = n10952_o ? n10955_o : shift;
   /* TG68K_ALU.vhd:588:28  */
-  assign n10957_o = bf_shift[1];
-  /* TG68K_ALU.vhd:589:41  */
-  assign n10958_o = inmux0[1:0];
-  /* TG68K_ALU.vhd:589:60  */
-  assign n10959_o = inmux0[39:2];
-  /* TG68K_ALU.vhd:589:53  */
-  assign n10960_o = {n10958_o, n10959_o};
+  assign n10952_o = bf_shift[0];
+  /* TG68K_ALU.vhd:589:40  */
+  assign n10953_o = shift[0];
+  /* TG68K_ALU.vhd:589:49  */
+  assign n10954_o = shift[39:1];
+  /* TG68K_ALU.vhd:589:43  */
+  assign n10955_o = {n10953_o, n10954_o};
   /* TG68K_ALU.vhd:588:17  */
-  assign n10961_o = n10957_o ? n10960_o : inmux0;
+  assign n10956_o = n10952_o ? n10955_o : shift;
   /* TG68K_ALU.vhd:593:28  */
-  assign n10962_o = bf_shift[2];
+  assign n10957_o = bf_shift[1];
   /* TG68K_ALU.vhd:594:41  */
-  assign n10963_o = inmux1[3:0];
+  assign n10958_o = inmux0[1:0];
   /* TG68K_ALU.vhd:594:60  */
-  assign n10964_o = inmux1[39:4];
+  assign n10959_o = inmux0[39:2];
   /* TG68K_ALU.vhd:594:53  */
-  assign n10965_o = {n10963_o, n10964_o};
+  assign n10960_o = {n10958_o, n10959_o};
   /* TG68K_ALU.vhd:593:17  */
-  assign n10966_o = n10962_o ? n10965_o : inmux1;
+  assign n10961_o = n10957_o ? n10960_o : inmux0;
   /* TG68K_ALU.vhd:598:28  */
-  assign n10967_o = bf_shift[3];
+  assign n10962_o = bf_shift[2];
   /* TG68K_ALU.vhd:599:41  */
-  assign n10968_o = inmux2[7:0];
+  assign n10963_o = inmux1[3:0];
   /* TG68K_ALU.vhd:599:60  */
-  assign n10969_o = inmux2[31:8];
+  assign n10964_o = inmux1[39:4];
   /* TG68K_ALU.vhd:599:53  */
-  assign n10970_o = {n10968_o, n10969_o};
-  /* TG68K_ALU.vhd:601:41  */
-  assign n10971_o = inmux2[31:0];
+  assign n10965_o = {n10963_o, n10964_o};
   /* TG68K_ALU.vhd:598:17  */
-  assign n10972_o = n10967_o ? n10970_o : n10971_o;
+  assign n10966_o = n10962_o ? n10965_o : inmux1;
   /* TG68K_ALU.vhd:603:28  */
-  assign n10973_o = bf_shift[4];
-  /* TG68K_ALU.vhd:604:55  */
-  assign n10974_o = inmux3[15:0];
-  /* TG68K_ALU.vhd:604:75  */
-  assign n10975_o = inmux3[31:16];
-  /* TG68K_ALU.vhd:604:68  */
-  assign n10976_o = {n10974_o, n10975_o};
+  assign n10967_o = bf_shift[3];
+  /* TG68K_ALU.vhd:604:41  */
+  assign n10968_o = inmux2[7:0];
+  /* TG68K_ALU.vhd:604:60  */
+  assign n10969_o = inmux2[31:8];
+  /* TG68K_ALU.vhd:604:53  */
+  assign n10970_o = {n10968_o, n10969_o};
+  /* TG68K_ALU.vhd:606:41  */
+  assign n10971_o = inmux2[31:0];
   /* TG68K_ALU.vhd:603:17  */
+  assign n10972_o = n10967_o ? n10970_o : n10971_o;
+  /* TG68K_ALU.vhd:608:28  */
+  assign n10973_o = bf_shift[4];
+  /* TG68K_ALU.vhd:609:55  */
+  assign n10974_o = inmux3[15:0];
+  /* TG68K_ALU.vhd:609:75  */
+  assign n10975_o = inmux3[31:16];
+  /* TG68K_ALU.vhd:609:68  */
+  assign n10976_o = {n10974_o, n10975_o};
+  /* TG68K_ALU.vhd:608:17  */
   assign n10977_o = n10973_o ? n10976_o : inmux3;
-  /* TG68K_ALU.vhd:611:56  */
+  /* TG68K_ALU.vhd:616:56  */
   assign n10978_o = bf_set2[7:0];
-  /* TG68K_ALU.vhd:613:48  */
+  /* TG68K_ALU.vhd:618:48  */
   assign n10979_o = ~op2out;
-  /* TG68K_ALU.vhd:614:49  */
+  /* TG68K_ALU.vhd:619:49  */
   assign n10980_o = ~bf_ext_in;
   assign n10981_o = {n10980_o, n10979_o};
   assign n10984_o = {n10978_o, bf_set2};
-  /* TG68K_ALU.vhd:623:48  */
+  /* TG68K_ALU.vhd:628:48  */
   assign n10988_o = {bf_ext_in, op1out};
-  /* TG68K_ALU.vhd:625:48  */
+  /* TG68K_ALU.vhd:630:48  */
   assign n10989_o = {bf_ext_in, op2out};
-  /* TG68K_ALU.vhd:622:17  */
+  /* TG68K_ALU.vhd:627:17  */
   assign n10990_o = bf_ins ? n10988_o : n10989_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n10991_o = shifted_bitmask[0];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n10992_o = result_tmp[0];
   assign n10993_o = n10986_o[0];
   assign n10994_o = n10984_o[0];
   assign n10995_o = n10981_o[0];
   assign n10996_o = n10982_o[0];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n10997_o = bf_bchg ? n10995_o : n10996_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n10998_o = bf_ins ? n10994_o : n10997_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n10999_o = bf_bset ? n10993_o : n10998_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11000_o = n10991_o ? n10992_o : n10999_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11008_o = shifted_bitmask[1];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11009_o = result_tmp[1];
   assign n11010_o = n10986_o[1];
   assign n11011_o = n10984_o[1];
   assign n11012_o = n10981_o[1];
   assign n11013_o = n10982_o[1];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11014_o = bf_bchg ? n11012_o : n11013_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11015_o = bf_ins ? n11011_o : n11014_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11016_o = bf_bset ? n11010_o : n11015_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11017_o = n11008_o ? n11009_o : n11016_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11025_o = shifted_bitmask[2];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11026_o = result_tmp[2];
   assign n11027_o = n10986_o[2];
   assign n11028_o = n10984_o[2];
   assign n11029_o = n10981_o[2];
   assign n11030_o = n10982_o[2];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11031_o = bf_bchg ? n11029_o : n11030_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11032_o = bf_ins ? n11028_o : n11031_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11033_o = bf_bset ? n11027_o : n11032_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11034_o = n11025_o ? n11026_o : n11033_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11042_o = shifted_bitmask[3];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11043_o = result_tmp[3];
   assign n11044_o = n10986_o[3];
   assign n11045_o = n10984_o[3];
   assign n11046_o = n10981_o[3];
   assign n11047_o = n10982_o[3];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11048_o = bf_bchg ? n11046_o : n11047_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11049_o = bf_ins ? n11045_o : n11048_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11050_o = bf_bset ? n11044_o : n11049_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11051_o = n11042_o ? n11043_o : n11050_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11059_o = shifted_bitmask[4];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11060_o = result_tmp[4];
   assign n11061_o = n10986_o[4];
   assign n11062_o = n10984_o[4];
   assign n11063_o = n10981_o[4];
   assign n11064_o = n10982_o[4];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11065_o = bf_bchg ? n11063_o : n11064_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11066_o = bf_ins ? n11062_o : n11065_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11067_o = bf_bset ? n11061_o : n11066_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11068_o = n11059_o ? n11060_o : n11067_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11076_o = shifted_bitmask[5];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11077_o = result_tmp[5];
   assign n11078_o = n10986_o[5];
   assign n11079_o = n10984_o[5];
   assign n11080_o = n10981_o[5];
   assign n11081_o = n10982_o[5];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11082_o = bf_bchg ? n11080_o : n11081_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11083_o = bf_ins ? n11079_o : n11082_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11084_o = bf_bset ? n11078_o : n11083_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11085_o = n11076_o ? n11077_o : n11084_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11093_o = shifted_bitmask[6];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11094_o = result_tmp[6];
   assign n11095_o = n10986_o[6];
   assign n11096_o = n10984_o[6];
   assign n11097_o = n10981_o[6];
   assign n11098_o = n10982_o[6];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11099_o = bf_bchg ? n11097_o : n11098_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11100_o = bf_ins ? n11096_o : n11099_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11101_o = bf_bset ? n11095_o : n11100_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11102_o = n11093_o ? n11094_o : n11101_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11110_o = shifted_bitmask[7];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11111_o = result_tmp[7];
   assign n11112_o = n10986_o[7];
   assign n11113_o = n10984_o[7];
   assign n11114_o = n10981_o[7];
   assign n11115_o = n10982_o[7];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11116_o = bf_bchg ? n11114_o : n11115_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11117_o = bf_ins ? n11113_o : n11116_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11118_o = bf_bset ? n11112_o : n11117_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11119_o = n11110_o ? n11111_o : n11118_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11127_o = shifted_bitmask[8];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11128_o = result_tmp[8];
   assign n11129_o = n10986_o[8];
   assign n11130_o = n10984_o[8];
   assign n11131_o = n10981_o[8];
   assign n11132_o = n10982_o[8];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11133_o = bf_bchg ? n11131_o : n11132_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11134_o = bf_ins ? n11130_o : n11133_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11135_o = bf_bset ? n11129_o : n11134_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11136_o = n11127_o ? n11128_o : n11135_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11144_o = shifted_bitmask[9];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11145_o = result_tmp[9];
   assign n11146_o = n10986_o[9];
   assign n11147_o = n10984_o[9];
   assign n11148_o = n10981_o[9];
   assign n11149_o = n10982_o[9];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11150_o = bf_bchg ? n11148_o : n11149_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11151_o = bf_ins ? n11147_o : n11150_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11152_o = bf_bset ? n11146_o : n11151_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11153_o = n11144_o ? n11145_o : n11152_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11161_o = shifted_bitmask[10];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11162_o = result_tmp[10];
   assign n11163_o = n10986_o[10];
   assign n11164_o = n10984_o[10];
   assign n11165_o = n10981_o[10];
   assign n11166_o = n10982_o[10];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11167_o = bf_bchg ? n11165_o : n11166_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11168_o = bf_ins ? n11164_o : n11167_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11169_o = bf_bset ? n11163_o : n11168_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11170_o = n11161_o ? n11162_o : n11169_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11178_o = shifted_bitmask[11];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11179_o = result_tmp[11];
   assign n11180_o = n10986_o[11];
   assign n11181_o = n10984_o[11];
   assign n11182_o = n10981_o[11];
   assign n11183_o = n10982_o[11];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11184_o = bf_bchg ? n11182_o : n11183_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11185_o = bf_ins ? n11181_o : n11184_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11186_o = bf_bset ? n11180_o : n11185_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11187_o = n11178_o ? n11179_o : n11186_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11195_o = shifted_bitmask[12];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11196_o = result_tmp[12];
   assign n11197_o = n10986_o[12];
   assign n11198_o = n10984_o[12];
   assign n11199_o = n10981_o[12];
   assign n11200_o = n10982_o[12];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11201_o = bf_bchg ? n11199_o : n11200_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11202_o = bf_ins ? n11198_o : n11201_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11203_o = bf_bset ? n11197_o : n11202_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11204_o = n11195_o ? n11196_o : n11203_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11212_o = shifted_bitmask[13];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11213_o = result_tmp[13];
   assign n11214_o = n10986_o[13];
   assign n11215_o = n10984_o[13];
   assign n11216_o = n10981_o[13];
   assign n11217_o = n10982_o[13];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11218_o = bf_bchg ? n11216_o : n11217_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11219_o = bf_ins ? n11215_o : n11218_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11220_o = bf_bset ? n11214_o : n11219_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11221_o = n11212_o ? n11213_o : n11220_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11229_o = shifted_bitmask[14];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11230_o = result_tmp[14];
   assign n11231_o = n10986_o[14];
   assign n11232_o = n10984_o[14];
   assign n11233_o = n10981_o[14];
   assign n11234_o = n10982_o[14];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11235_o = bf_bchg ? n11233_o : n11234_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11236_o = bf_ins ? n11232_o : n11235_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11237_o = bf_bset ? n11231_o : n11236_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11238_o = n11229_o ? n11230_o : n11237_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11246_o = shifted_bitmask[15];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11247_o = result_tmp[15];
   assign n11248_o = n10986_o[15];
   assign n11249_o = n10984_o[15];
   assign n11250_o = n10981_o[15];
   assign n11251_o = n10982_o[15];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11252_o = bf_bchg ? n11250_o : n11251_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11253_o = bf_ins ? n11249_o : n11252_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11254_o = bf_bset ? n11248_o : n11253_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11255_o = n11246_o ? n11247_o : n11254_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11263_o = shifted_bitmask[16];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11264_o = result_tmp[16];
   assign n11265_o = n10986_o[16];
   assign n11266_o = n10984_o[16];
   assign n11267_o = n10981_o[16];
   assign n11268_o = n10982_o[16];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11269_o = bf_bchg ? n11267_o : n11268_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11270_o = bf_ins ? n11266_o : n11269_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11271_o = bf_bset ? n11265_o : n11270_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11272_o = n11263_o ? n11264_o : n11271_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11280_o = shifted_bitmask[17];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11281_o = result_tmp[17];
   assign n11282_o = n10986_o[17];
   assign n11283_o = n10984_o[17];
   assign n11284_o = n10981_o[17];
   assign n11285_o = n10982_o[17];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11286_o = bf_bchg ? n11284_o : n11285_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11287_o = bf_ins ? n11283_o : n11286_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11288_o = bf_bset ? n11282_o : n11287_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11289_o = n11280_o ? n11281_o : n11288_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11297_o = shifted_bitmask[18];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11298_o = result_tmp[18];
   assign n11299_o = n10986_o[18];
   assign n11300_o = n10984_o[18];
   assign n11301_o = n10981_o[18];
   assign n11302_o = n10982_o[18];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11303_o = bf_bchg ? n11301_o : n11302_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11304_o = bf_ins ? n11300_o : n11303_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11305_o = bf_bset ? n11299_o : n11304_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11306_o = n11297_o ? n11298_o : n11305_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11314_o = shifted_bitmask[19];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11315_o = result_tmp[19];
   assign n11316_o = n10986_o[19];
   assign n11317_o = n10984_o[19];
   assign n11318_o = n10981_o[19];
   assign n11319_o = n10982_o[19];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11320_o = bf_bchg ? n11318_o : n11319_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11321_o = bf_ins ? n11317_o : n11320_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11322_o = bf_bset ? n11316_o : n11321_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11323_o = n11314_o ? n11315_o : n11322_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11331_o = shifted_bitmask[20];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11332_o = result_tmp[20];
   assign n11333_o = n10986_o[20];
   assign n11334_o = n10984_o[20];
   assign n11335_o = n10981_o[20];
   assign n11336_o = n10982_o[20];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11337_o = bf_bchg ? n11335_o : n11336_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11338_o = bf_ins ? n11334_o : n11337_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11339_o = bf_bset ? n11333_o : n11338_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11340_o = n11331_o ? n11332_o : n11339_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11348_o = shifted_bitmask[21];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11349_o = result_tmp[21];
   assign n11350_o = n10986_o[21];
   assign n11351_o = n10984_o[21];
   assign n11352_o = n10981_o[21];
   assign n11353_o = n10982_o[21];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11354_o = bf_bchg ? n11352_o : n11353_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11355_o = bf_ins ? n11351_o : n11354_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11356_o = bf_bset ? n11350_o : n11355_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11357_o = n11348_o ? n11349_o : n11356_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11365_o = shifted_bitmask[22];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11366_o = result_tmp[22];
   assign n11367_o = n10986_o[22];
   assign n11368_o = n10984_o[22];
   assign n11369_o = n10981_o[22];
   assign n11370_o = n10982_o[22];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11371_o = bf_bchg ? n11369_o : n11370_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11372_o = bf_ins ? n11368_o : n11371_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11373_o = bf_bset ? n11367_o : n11372_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11374_o = n11365_o ? n11366_o : n11373_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11382_o = shifted_bitmask[23];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11383_o = result_tmp[23];
   assign n11384_o = n10986_o[23];
   assign n11385_o = n10984_o[23];
   assign n11386_o = n10981_o[23];
   assign n11387_o = n10982_o[23];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11388_o = bf_bchg ? n11386_o : n11387_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11389_o = bf_ins ? n11385_o : n11388_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11390_o = bf_bset ? n11384_o : n11389_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11391_o = n11382_o ? n11383_o : n11390_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11399_o = shifted_bitmask[24];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11400_o = result_tmp[24];
   assign n11401_o = n10986_o[24];
   assign n11402_o = n10984_o[24];
   assign n11403_o = n10981_o[24];
   assign n11404_o = n10982_o[24];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11405_o = bf_bchg ? n11403_o : n11404_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11406_o = bf_ins ? n11402_o : n11405_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11407_o = bf_bset ? n11401_o : n11406_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11408_o = n11399_o ? n11400_o : n11407_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11416_o = shifted_bitmask[25];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11417_o = result_tmp[25];
   assign n11418_o = n10986_o[25];
   assign n11419_o = n10984_o[25];
   assign n11420_o = n10981_o[25];
   assign n11421_o = n10982_o[25];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11422_o = bf_bchg ? n11420_o : n11421_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11423_o = bf_ins ? n11419_o : n11422_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11424_o = bf_bset ? n11418_o : n11423_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11425_o = n11416_o ? n11417_o : n11424_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11433_o = shifted_bitmask[26];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11434_o = result_tmp[26];
   assign n11435_o = n10986_o[26];
   assign n11436_o = n10984_o[26];
   assign n11437_o = n10981_o[26];
   assign n11438_o = n10982_o[26];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11439_o = bf_bchg ? n11437_o : n11438_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11440_o = bf_ins ? n11436_o : n11439_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11441_o = bf_bset ? n11435_o : n11440_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11442_o = n11433_o ? n11434_o : n11441_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11450_o = shifted_bitmask[27];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11451_o = result_tmp[27];
   assign n11452_o = n10986_o[27];
   assign n11453_o = n10984_o[27];
   assign n11454_o = n10981_o[27];
   assign n11455_o = n10982_o[27];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11456_o = bf_bchg ? n11454_o : n11455_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11457_o = bf_ins ? n11453_o : n11456_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11458_o = bf_bset ? n11452_o : n11457_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11459_o = n11450_o ? n11451_o : n11458_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11467_o = shifted_bitmask[28];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11468_o = result_tmp[28];
   assign n11469_o = n10986_o[28];
   assign n11470_o = n10984_o[28];
   assign n11471_o = n10981_o[28];
   assign n11472_o = n10982_o[28];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11473_o = bf_bchg ? n11471_o : n11472_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11474_o = bf_ins ? n11470_o : n11473_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11475_o = bf_bset ? n11469_o : n11474_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11476_o = n11467_o ? n11468_o : n11475_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11484_o = shifted_bitmask[29];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11485_o = result_tmp[29];
   assign n11486_o = n10986_o[29];
   assign n11487_o = n10984_o[29];
   assign n11488_o = n10981_o[29];
   assign n11489_o = n10982_o[29];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11490_o = bf_bchg ? n11488_o : n11489_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11491_o = bf_ins ? n11487_o : n11490_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11492_o = bf_bset ? n11486_o : n11491_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11493_o = n11484_o ? n11485_o : n11492_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11501_o = shifted_bitmask[30];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11502_o = result_tmp[30];
   assign n11503_o = n10986_o[30];
   assign n11504_o = n10984_o[30];
   assign n11505_o = n10981_o[30];
   assign n11506_o = n10982_o[30];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11507_o = bf_bchg ? n11505_o : n11506_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11508_o = bf_ins ? n11504_o : n11507_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11509_o = bf_bset ? n11503_o : n11508_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11510_o = n11501_o ? n11502_o : n11509_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11518_o = shifted_bitmask[31];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11519_o = result_tmp[31];
   assign n11520_o = n10986_o[31];
   assign n11521_o = n10984_o[31];
   assign n11522_o = n10981_o[31];
   assign n11523_o = n10982_o[31];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11524_o = bf_bchg ? n11522_o : n11523_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11525_o = bf_ins ? n11521_o : n11524_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11526_o = bf_bset ? n11520_o : n11525_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11527_o = n11518_o ? n11519_o : n11526_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11535_o = shifted_bitmask[32];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11536_o = result_tmp[32];
   assign n11537_o = n10986_o[32];
   assign n11538_o = n10984_o[32];
   assign n11539_o = n10981_o[32];
   assign n11540_o = n10982_o[32];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11541_o = bf_bchg ? n11539_o : n11540_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11542_o = bf_ins ? n11538_o : n11541_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11543_o = bf_bset ? n11537_o : n11542_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11544_o = n11535_o ? n11536_o : n11543_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11552_o = shifted_bitmask[33];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11553_o = result_tmp[33];
   assign n11554_o = n10986_o[33];
   assign n11555_o = n10984_o[33];
   assign n11556_o = n10981_o[33];
   assign n11557_o = n10982_o[33];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11558_o = bf_bchg ? n11556_o : n11557_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11559_o = bf_ins ? n11555_o : n11558_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11560_o = bf_bset ? n11554_o : n11559_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11561_o = n11552_o ? n11553_o : n11560_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11569_o = shifted_bitmask[34];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11570_o = result_tmp[34];
   assign n11571_o = n10986_o[34];
   assign n11572_o = n10984_o[34];
   assign n11573_o = n10981_o[34];
   assign n11574_o = n10982_o[34];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11575_o = bf_bchg ? n11573_o : n11574_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11576_o = bf_ins ? n11572_o : n11575_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11577_o = bf_bset ? n11571_o : n11576_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11578_o = n11569_o ? n11570_o : n11577_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11586_o = shifted_bitmask[35];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11587_o = result_tmp[35];
   assign n11588_o = n10986_o[35];
   assign n11589_o = n10984_o[35];
   assign n11590_o = n10981_o[35];
   assign n11591_o = n10982_o[35];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11592_o = bf_bchg ? n11590_o : n11591_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11593_o = bf_ins ? n11589_o : n11592_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11594_o = bf_bset ? n11588_o : n11593_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11595_o = n11586_o ? n11587_o : n11594_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11603_o = shifted_bitmask[36];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11604_o = result_tmp[36];
   assign n11605_o = n10986_o[36];
   assign n11606_o = n10984_o[36];
   assign n11607_o = n10981_o[36];
   assign n11608_o = n10982_o[36];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11609_o = bf_bchg ? n11607_o : n11608_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11610_o = bf_ins ? n11606_o : n11609_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11611_o = bf_bset ? n11605_o : n11610_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11612_o = n11603_o ? n11604_o : n11611_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11620_o = shifted_bitmask[37];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11621_o = result_tmp[37];
   assign n11622_o = n10986_o[37];
   assign n11623_o = n10984_o[37];
   assign n11624_o = n10981_o[37];
   assign n11625_o = n10982_o[37];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11626_o = bf_bchg ? n11624_o : n11625_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11627_o = bf_ins ? n11623_o : n11626_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11628_o = bf_bset ? n11622_o : n11627_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11629_o = n11620_o ? n11621_o : n11628_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11637_o = shifted_bitmask[38];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11638_o = result_tmp[38];
   assign n11639_o = n10986_o[38];
   assign n11640_o = n10984_o[38];
   assign n11641_o = n10981_o[38];
   assign n11642_o = n10982_o[38];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11643_o = bf_bchg ? n11641_o : n11642_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11644_o = bf_ins ? n11640_o : n11643_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11645_o = bf_bset ? n11639_o : n11644_o;
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11646_o = n11637_o ? n11638_o : n11645_o;
   assign n11647_o = n10986_o[39];
   assign n11648_o = n10984_o[39];
   assign n11649_o = n10981_o[39];
   assign n11650_o = n10982_o[39];
-  /* TG68K_ALU.vhd:612:17  */
+  /* TG68K_ALU.vhd:617:17  */
   assign n11651_o = bf_bchg ? n11649_o : n11650_o;
-  /* TG68K_ALU.vhd:609:17  */
+  /* TG68K_ALU.vhd:614:17  */
   assign n11652_o = bf_ins ? n11648_o : n11651_o;
-  /* TG68K_ALU.vhd:618:17  */
+  /* TG68K_ALU.vhd:623:17  */
   assign n11653_o = bf_bset ? n11647_o : n11652_o;
-  /* TG68K_ALU.vhd:628:43  */
+  /* TG68K_ALU.vhd:633:43  */
   assign n11654_o = shifted_bitmask[39];
-  /* TG68K_ALU.vhd:629:56  */
+  /* TG68K_ALU.vhd:634:56  */
   assign n11655_o = result_tmp[39];
-  /* TG68K_ALU.vhd:628:25  */
+  /* TG68K_ALU.vhd:633:25  */
   assign n11656_o = n11654_o ? n11655_o : n11653_o;
-  /* TG68K_ALU.vhd:635:36  */
+  /* TG68K_ALU.vhd:640:36  */
   assign n11658_o = {1'b0, bitnr};
-  /* TG68K_ALU.vhd:635:43  */
+  /* TG68K_ALU.vhd:640:43  */
   assign n11659_o = {5'b0, mask_not_zero};  //  uext
-  /* TG68K_ALU.vhd:635:43  */
+  /* TG68K_ALU.vhd:640:43  */
   assign n11660_o = n11658_o + n11659_o;
-  /* TG68K_ALU.vhd:638:24  */
+  /* TG68K_ALU.vhd:643:24  */
   assign n11661_o = mask[31:28];
-  /* TG68K_ALU.vhd:638:38  */
+  /* TG68K_ALU.vhd:643:38  */
   assign n11663_o = n11661_o == 4'b0000;
-  /* TG68K_ALU.vhd:639:32  */
+  /* TG68K_ALU.vhd:644:32  */
   assign n11664_o = mask[27:24];
-  /* TG68K_ALU.vhd:639:46  */
+  /* TG68K_ALU.vhd:644:46  */
   assign n11666_o = n11664_o == 4'b0000;
-  /* TG68K_ALU.vhd:640:40  */
+  /* TG68K_ALU.vhd:645:40  */
   assign n11667_o = mask[23:20];
-  /* TG68K_ALU.vhd:640:54  */
+  /* TG68K_ALU.vhd:645:54  */
   assign n11669_o = n11667_o == 4'b0000;
-  /* TG68K_ALU.vhd:641:48  */
+  /* TG68K_ALU.vhd:646:48  */
   assign n11670_o = mask[19:16];
-  /* TG68K_ALU.vhd:641:62  */
+  /* TG68K_ALU.vhd:646:62  */
   assign n11672_o = n11670_o == 4'b0000;
-  /* TG68K_ALU.vhd:643:56  */
+  /* TG68K_ALU.vhd:648:56  */
   assign n11674_o = mask[15:12];
-  /* TG68K_ALU.vhd:643:70  */
+  /* TG68K_ALU.vhd:648:70  */
   assign n11676_o = n11674_o == 4'b0000;
-  /* TG68K_ALU.vhd:644:64  */
+  /* TG68K_ALU.vhd:649:64  */
   assign n11677_o = mask[11:8];
-  /* TG68K_ALU.vhd:644:77  */
+  /* TG68K_ALU.vhd:649:77  */
   assign n11679_o = n11677_o == 4'b0000;
-  /* TG68K_ALU.vhd:646:72  */
+  /* TG68K_ALU.vhd:651:72  */
   assign n11681_o = mask[7:4];
-  /* TG68K_ALU.vhd:646:84  */
+  /* TG68K_ALU.vhd:651:84  */
   assign n11683_o = n11681_o == 4'b0000;
-  /* TG68K_ALU.vhd:648:84  */
+  /* TG68K_ALU.vhd:653:84  */
   assign n11685_o = mask[3:0];
-  /* TG68K_ALU.vhd:650:84  */
+  /* TG68K_ALU.vhd:655:84  */
   assign n11686_o = mask[7:4];
-  /* TG68K_ALU.vhd:646:65  */
+  /* TG68K_ALU.vhd:651:65  */
   assign n11687_o = n11683_o ? n11685_o : n11686_o;
-  /* TG68K_ALU.vhd:646:65  */
+  /* TG68K_ALU.vhd:651:65  */
   assign n11689_o = n11683_o ? 1'b0 : 1'b1;
-  /* TG68K_ALU.vhd:653:76  */
+  /* TG68K_ALU.vhd:658:76  */
   assign n11690_o = mask[11:8];
-  /* TG68K_ALU.vhd:644:57  */
+  /* TG68K_ALU.vhd:649:57  */
   assign n11692_o = n11679_o ? n11687_o : n11690_o;
   assign n11693_o = {1'b0, n11689_o};
   assign n11694_o = n11693_o[0];
-  /* TG68K_ALU.vhd:644:57  */
+  /* TG68K_ALU.vhd:649:57  */
   assign n11695_o = n11679_o ? n11694_o : 1'b0;
   assign n11696_o = n11693_o[1];
-  /* TG68K_ALU.vhd:644:57  */
+  /* TG68K_ALU.vhd:649:57  */
   assign n11698_o = n11679_o ? n11696_o : 1'b1;
-  /* TG68K_ALU.vhd:657:68  */
+  /* TG68K_ALU.vhd:662:68  */
   assign n11699_o = mask[15:12];
-  /* TG68K_ALU.vhd:643:49  */
+  /* TG68K_ALU.vhd:648:49  */
   assign n11700_o = n11676_o ? n11692_o : n11699_o;
   assign n11701_o = {n11698_o, n11695_o};
-  /* TG68K_ALU.vhd:643:49  */
+  /* TG68K_ALU.vhd:648:49  */
   assign n11703_o = n11676_o ? n11701_o : 2'b11;
-  /* TG68K_ALU.vhd:660:60  */
+  /* TG68K_ALU.vhd:665:60  */
   assign n11704_o = mask[19:16];
-  /* TG68K_ALU.vhd:641:41  */
+  /* TG68K_ALU.vhd:646:41  */
   assign n11707_o = n11672_o ? n11700_o : n11704_o;
   assign n11708_o = {1'b0, 1'b0};
   assign n11709_o = {1'b0, n11703_o};
   assign n11710_o = n11709_o[1:0];
-  /* TG68K_ALU.vhd:641:41  */
+  /* TG68K_ALU.vhd:646:41  */
   assign n11711_o = n11672_o ? n11710_o : n11708_o;
   assign n11712_o = n11709_o[2];
-  /* TG68K_ALU.vhd:641:41  */
+  /* TG68K_ALU.vhd:646:41  */
   assign n11714_o = n11672_o ? n11712_o : 1'b1;
-  /* TG68K_ALU.vhd:665:52  */
+  /* TG68K_ALU.vhd:670:52  */
   assign n11715_o = mask[23:20];
-  /* TG68K_ALU.vhd:640:33  */
+  /* TG68K_ALU.vhd:645:33  */
   assign n11717_o = n11669_o ? n11707_o : n11715_o;
   assign n11718_o = {n11714_o, n11711_o};
   assign n11719_o = n11718_o[0];
-  /* TG68K_ALU.vhd:640:33  */
+  /* TG68K_ALU.vhd:645:33  */
   assign n11721_o = n11669_o ? n11719_o : 1'b1;
   assign n11722_o = n11718_o[1];
-  /* TG68K_ALU.vhd:640:33  */
+  /* TG68K_ALU.vhd:645:33  */
   assign n11723_o = n11669_o ? n11722_o : 1'b0;
   assign n11724_o = n11718_o[2];
-  /* TG68K_ALU.vhd:640:33  */
+  /* TG68K_ALU.vhd:645:33  */
   assign n11726_o = n11669_o ? n11724_o : 1'b1;
-  /* TG68K_ALU.vhd:669:44  */
+  /* TG68K_ALU.vhd:674:44  */
   assign n11727_o = mask[27:24];
-  /* TG68K_ALU.vhd:639:25  */
+  /* TG68K_ALU.vhd:644:25  */
   assign n11729_o = n11666_o ? n11717_o : n11727_o;
   assign n11730_o = {n11726_o, n11723_o, n11721_o};
   assign n11731_o = n11730_o[0];
-  /* TG68K_ALU.vhd:639:25  */
+  /* TG68K_ALU.vhd:644:25  */
   assign n11732_o = n11666_o ? n11731_o : 1'b0;
   assign n11733_o = n11730_o[2:1];
-  /* TG68K_ALU.vhd:639:25  */
+  /* TG68K_ALU.vhd:644:25  */
   assign n11735_o = n11666_o ? n11733_o : 2'b11;
-  /* TG68K_ALU.vhd:673:36  */
+  /* TG68K_ALU.vhd:678:36  */
   assign n11736_o = mask[31:28];
-  /* TG68K_ALU.vhd:638:17  */
+  /* TG68K_ALU.vhd:643:17  */
   assign n11737_o = n11663_o ? n11729_o : n11736_o;
   assign n11738_o = {n11735_o, n11732_o};
-  /* TG68K_ALU.vhd:638:17  */
+  /* TG68K_ALU.vhd:643:17  */
   assign n11740_o = n11663_o ? n11738_o : 3'b111;
-  /* TG68K_ALU.vhd:676:23  */
+  /* TG68K_ALU.vhd:681:23  */
   assign n11743_o = mux[3:2];
-  /* TG68K_ALU.vhd:676:35  */
+  /* TG68K_ALU.vhd:681:35  */
   assign n11745_o = n11743_o == 2'b00;
-  /* TG68K_ALU.vhd:678:31  */
+  /* TG68K_ALU.vhd:683:31  */
   assign n11747_o = mux[1];
-  /* TG68K_ALU.vhd:678:34  */
+  /* TG68K_ALU.vhd:683:34  */
   assign n11748_o = ~n11747_o;
-  /* TG68K_ALU.vhd:680:39  */
+  /* TG68K_ALU.vhd:685:39  */
   assign n11750_o = mux[0];
-  /* TG68K_ALU.vhd:680:42  */
+  /* TG68K_ALU.vhd:685:42  */
   assign n11751_o = ~n11750_o;
-  /* TG68K_ALU.vhd:680:33  */
+  /* TG68K_ALU.vhd:685:33  */
   assign n11754_o = n11751_o ? 1'b0 : 1'b1;
   assign n11755_o = n11741_o[0];
-  /* TG68K_ALU.vhd:678:25  */
+  /* TG68K_ALU.vhd:683:25  */
   assign n11756_o = n11748_o ? 1'b0 : n11755_o;
-  /* TG68K_ALU.vhd:678:25  */
+  /* TG68K_ALU.vhd:683:25  */
   assign n11758_o = n11748_o ? n11754_o : 1'b1;
-  /* TG68K_ALU.vhd:685:31  */
+  /* TG68K_ALU.vhd:690:31  */
   assign n11759_o = mux[3];
-  /* TG68K_ALU.vhd:685:34  */
+  /* TG68K_ALU.vhd:690:34  */
   assign n11760_o = ~n11759_o;
   assign n11762_o = n11741_o[0];
-  /* TG68K_ALU.vhd:685:25  */
+  /* TG68K_ALU.vhd:690:25  */
   assign n11763_o = n11760_o ? 1'b0 : n11762_o;
   assign n11764_o = {1'b0, n11756_o};
   assign n11765_o = n11764_o[0];
-  /* TG68K_ALU.vhd:676:17  */
+  /* TG68K_ALU.vhd:681:17  */
   assign n11766_o = n11745_o ? n11765_o : n11763_o;
   assign n11767_o = n11764_o[1];
   assign n11768_o = n11741_o[1];
-  /* TG68K_ALU.vhd:676:17  */
+  /* TG68K_ALU.vhd:681:17  */
   assign n11769_o = n11745_o ? n11767_o : n11768_o;
-  /* TG68K_ALU.vhd:676:17  */
+  /* TG68K_ALU.vhd:681:17  */
   assign n11772_o = n11745_o ? n11758_o : 1'b1;
-  /* TG68K_ALU.vhd:696:32  */
+  /* TG68K_ALU.vhd:701:32  */
   assign n11777_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:698:66  */
+  /* TG68K_ALU.vhd:703:66  */
   assign n11778_o = op1out[7];
-  /* TG68K_ALU.vhd:697:25  */
+  /* TG68K_ALU.vhd:702:25  */
   assign n11780_o = n11777_o == 2'b00;
-  /* TG68K_ALU.vhd:700:66  */
+  /* TG68K_ALU.vhd:705:66  */
   assign n11781_o = op1out[15];
-  /* TG68K_ALU.vhd:699:25  */
+  /* TG68K_ALU.vhd:704:25  */
   assign n11783_o = n11777_o == 2'b01;
-  /* TG68K_ALU.vhd:699:34  */
+  /* TG68K_ALU.vhd:704:34  */
   assign n11785_o = n11777_o == 2'b11;
-  /* TG68K_ALU.vhd:699:34  */
+  /* TG68K_ALU.vhd:704:34  */
   assign n11786_o = n11783_o | n11785_o;
-  /* TG68K_ALU.vhd:702:66  */
+  /* TG68K_ALU.vhd:707:66  */
   assign n11787_o = op1out[31];
-  /* TG68K_ALU.vhd:701:25  */
+  /* TG68K_ALU.vhd:706:25  */
   assign n11789_o = n11777_o == 2'b10;
   assign n11790_o = {n11789_o, n11786_o, n11780_o};
-  /* TG68K_ALU.vhd:696:17  */
+  /* TG68K_ALU.vhd:701:17  */
   always @*
     case (n11790_o)
       3'b100: n11791_o = n11787_o;
@@ -4807,48 +4844,48 @@ module tg68k_alu_1_1_1_1
       3'b001: n11791_o = n11778_o;
       default: n11791_o = 'bx;
     endcase
-  /* TG68K_ALU.vhd:722:24  */
+  /* TG68K_ALU.vhd:727:24  */
   assign n11809_o = exec[23];
-  /* TG68K_ALU.vhd:724:39  */
-  assign n11810_o = n12998_q[4];
-  /* TG68K_ALU.vhd:725:36  */
+  /* TG68K_ALU.vhd:729:39  */
+  assign n11810_o = n13030_q[4];
+  /* TG68K_ALU.vhd:730:36  */
   assign n11812_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:726:47  */
-  assign n11813_o = n12998_q[4];
-  /* TG68K_ALU.vhd:725:25  */
+  /* TG68K_ALU.vhd:731:47  */
+  assign n11813_o = n13030_q[4];
+  /* TG68K_ALU.vhd:730:25  */
   assign n11815_o = n11812_o ? n11813_o : 1'b0;
-  /* TG68K_ALU.vhd:731:38  */
+  /* TG68K_ALU.vhd:736:38  */
   assign n11816_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:736:48  */
+  /* TG68K_ALU.vhd:741:48  */
   assign n11819_o = op1out[0];
-  /* TG68K_ALU.vhd:737:48  */
+  /* TG68K_ALU.vhd:742:48  */
   assign n11820_o = op1out[0];
-  /* TG68K_ALU.vhd:731:25  */
+  /* TG68K_ALU.vhd:736:25  */
   assign n11840_o = n11816_o ? rot_rot : n11819_o;
-  /* TG68K_ALU.vhd:731:25  */
+  /* TG68K_ALU.vhd:736:25  */
   assign n11841_o = n11816_o ? rot_rot : n11820_o;
-  /* TG68K_ALU.vhd:722:17  */
+  /* TG68K_ALU.vhd:727:17  */
   assign n11844_o = n11809_o ? n11810_o : n11840_o;
-  /* TG68K_ALU.vhd:722:17  */
+  /* TG68K_ALU.vhd:727:17  */
   assign n11845_o = n11809_o ? n11815_o : n11841_o;
-  /* TG68K_ALU.vhd:722:17  */
+  /* TG68K_ALU.vhd:727:17  */
   assign n11846_o = n11809_o ? op1out : bsout;
-  /* TG68K_ALU.vhd:760:28  */
+  /* TG68K_ALU.vhd:765:28  */
   assign n11851_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:761:40  */
+  /* TG68K_ALU.vhd:766:40  */
   assign n11852_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:762:33  */
+  /* TG68K_ALU.vhd:767:33  */
   assign n11854_o = n11852_o == 2'b00;
-  /* TG68K_ALU.vhd:764:33  */
+  /* TG68K_ALU.vhd:769:33  */
   assign n11856_o = n11852_o == 2'b01;
-  /* TG68K_ALU.vhd:764:42  */
+  /* TG68K_ALU.vhd:769:42  */
   assign n11858_o = n11852_o == 2'b11;
-  /* TG68K_ALU.vhd:764:42  */
+  /* TG68K_ALU.vhd:769:42  */
   assign n11859_o = n11856_o | n11858_o;
-  /* TG68K_ALU.vhd:766:33  */
+  /* TG68K_ALU.vhd:771:33  */
   assign n11861_o = n11852_o == 2'b10;
   assign n11862_o = {n11861_o, n11859_o, n11854_o};
-  /* TG68K_ALU.vhd:761:25  */
+  /* TG68K_ALU.vhd:766:25  */
   always @*
     case (n11862_o)
       3'b100: n11867_o = 6'b100001;
@@ -4856,20 +4893,20 @@ module tg68k_alu_1_1_1_1
       3'b001: n11867_o = 6'b001001;
       default: n11867_o = 6'b100000;
     endcase
-  /* TG68K_ALU.vhd:771:40  */
+  /* TG68K_ALU.vhd:776:40  */
   assign n11868_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:772:33  */
+  /* TG68K_ALU.vhd:777:33  */
   assign n11870_o = n11868_o == 2'b00;
-  /* TG68K_ALU.vhd:774:33  */
+  /* TG68K_ALU.vhd:779:33  */
   assign n11872_o = n11868_o == 2'b01;
-  /* TG68K_ALU.vhd:774:42  */
+  /* TG68K_ALU.vhd:779:42  */
   assign n11874_o = n11868_o == 2'b11;
-  /* TG68K_ALU.vhd:774:42  */
+  /* TG68K_ALU.vhd:779:42  */
   assign n11875_o = n11872_o | n11874_o;
-  /* TG68K_ALU.vhd:776:33  */
+  /* TG68K_ALU.vhd:781:33  */
   assign n11877_o = n11868_o == 2'b10;
   assign n11878_o = {n11877_o, n11875_o, n11870_o};
-  /* TG68K_ALU.vhd:771:25  */
+  /* TG68K_ALU.vhd:776:25  */
   always @*
     case (n11878_o)
       3'b100: n11883_o = 6'b100000;
@@ -4877,66 +4914,66 @@ module tg68k_alu_1_1_1_1
       3'b001: n11883_o = 6'b001000;
       default: n11883_o = 6'b100000;
     endcase
-  /* TG68K_ALU.vhd:760:17  */
+  /* TG68K_ALU.vhd:765:17  */
   assign n11884_o = n11851_o ? n11867_o : n11883_o;
-  /* TG68K_ALU.vhd:782:30  */
+  /* TG68K_ALU.vhd:787:30  */
   assign n11886_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:782:42  */
+  /* TG68K_ALU.vhd:787:42  */
   assign n11888_o = n11886_o == 2'b11;
-  /* TG68K_ALU.vhd:782:55  */
+  /* TG68K_ALU.vhd:787:55  */
   assign n11889_o = exec[81];
-  /* TG68K_ALU.vhd:782:64  */
+  /* TG68K_ALU.vhd:787:64  */
   assign n11890_o = ~n11889_o;
-  /* TG68K_ALU.vhd:782:48  */
+  /* TG68K_ALU.vhd:787:48  */
   assign n11891_o = n11888_o | n11890_o;
-  /* TG68K_ALU.vhd:784:33  */
+  /* TG68K_ALU.vhd:789:33  */
   assign n11892_o = exe_opcode[5];
-  /* TG68K_ALU.vhd:785:43  */
+  /* TG68K_ALU.vhd:790:43  */
   assign n11893_o = op2out[5:0];
-  /* TG68K_ALU.vhd:787:59  */
+  /* TG68K_ALU.vhd:792:59  */
   assign n11894_o = exe_opcode[11:9];
-  /* TG68K_ALU.vhd:788:38  */
+  /* TG68K_ALU.vhd:793:38  */
   assign n11895_o = exe_opcode[11:9];
-  /* TG68K_ALU.vhd:788:51  */
+  /* TG68K_ALU.vhd:793:51  */
   assign n11897_o = n11895_o == 3'b000;
-  /* TG68K_ALU.vhd:788:25  */
+  /* TG68K_ALU.vhd:793:25  */
   assign n11900_o = n11897_o ? 3'b001 : 3'b000;
   assign n11901_o = {n11900_o, n11894_o};
-  /* TG68K_ALU.vhd:784:17  */
+  /* TG68K_ALU.vhd:789:17  */
   assign n11902_o = n11892_o ? n11893_o : n11901_o;
-  /* TG68K_ALU.vhd:782:17  */
+  /* TG68K_ALU.vhd:787:17  */
   assign n11904_o = n11891_o ? 6'b000001 : n11902_o;
-  /* TG68K_ALU.vhd:799:29  */
+  /* TG68K_ALU.vhd:804:29  */
   assign n11911_o = $unsigned(bs_shift) < $unsigned(ring);
-  /* TG68K_ALU.vhd:800:40  */
+  /* TG68K_ALU.vhd:805:40  */
   assign n11912_o = ring - bs_shift;
-  /* TG68K_ALU.vhd:799:17  */
+  /* TG68K_ALU.vhd:804:17  */
   assign n11914_o = n11911_o ? n11912_o : 6'b000000;
-  /* TG68K_ALU.vhd:802:45  */
+  /* TG68K_ALU.vhd:807:45  */
   assign n11916_o = vector[30:0];
-  /* TG68K_ALU.vhd:802:38  */
+  /* TG68K_ALU.vhd:807:38  */
   assign n11918_o = {1'b0, n11916_o};
-  /* TG68K_ALU.vhd:802:75  */
+  /* TG68K_ALU.vhd:807:75  */
   assign n11919_o = vector[31:1];
-  /* TG68K_ALU.vhd:802:68  */
+  /* TG68K_ALU.vhd:807:68  */
   assign n11921_o = {1'b0, n11919_o};
-  /* TG68K_ALU.vhd:802:60  */
+  /* TG68K_ALU.vhd:807:60  */
   assign n11922_o = n11918_o ^ n11921_o;
-  /* TG68K_ALU.vhd:802:90  */
+  /* TG68K_ALU.vhd:807:90  */
   assign n11923_o = {n11922_o, msb};
-  /* TG68K_ALU.vhd:803:32  */
+  /* TG68K_ALU.vhd:808:32  */
   assign n11924_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:804:25  */
+  /* TG68K_ALU.vhd:809:25  */
   assign n11927_o = n11924_o == 2'b00;
-  /* TG68K_ALU.vhd:806:25  */
+  /* TG68K_ALU.vhd:811:25  */
   assign n11930_o = n11924_o == 2'b01;
-  /* TG68K_ALU.vhd:806:34  */
+  /* TG68K_ALU.vhd:811:34  */
   assign n11932_o = n11924_o == 2'b11;
-  /* TG68K_ALU.vhd:806:34  */
+  /* TG68K_ALU.vhd:811:34  */
   assign n11933_o = n11930_o | n11932_o;
   assign n11934_o = {n11933_o, n11927_o};
   assign n11935_o = n11923_o[8];
-  /* TG68K_ALU.vhd:803:17  */
+  /* TG68K_ALU.vhd:808:17  */
   always @*
     case (n11934_o)
       2'b10: n11936_o = n11935_o;
@@ -4944,7 +4981,7 @@ module tg68k_alu_1_1_1_1
       default: n11936_o = n11935_o;
     endcase
   assign n11937_o = n11923_o[16];
-  /* TG68K_ALU.vhd:803:17  */
+  /* TG68K_ALU.vhd:808:17  */
   always @*
     case (n11934_o)
       2'b10: n11938_o = 1'b0;
@@ -4954,50 +4991,50 @@ module tg68k_alu_1_1_1_1
   assign n11940_o = n11923_o[7:0];
   assign n11941_o = n11923_o[32:17];
   assign n11942_o = n11923_o[15:9];
-  /* TG68K_ALU.vhd:810:56  */
+  /* TG68K_ALU.vhd:815:56  */
   assign n11943_o = hot_msb[31:0];
-  /* TG68K_ALU.vhd:810:48  */
+  /* TG68K_ALU.vhd:815:48  */
   assign n11945_o = {1'b0, n11943_o};
-  /* TG68K_ALU.vhd:810:42  */
+  /* TG68K_ALU.vhd:815:42  */
   assign n11946_o = asl_over_xor - n11945_o;
-  /* TG68K_ALU.vhd:812:28  */
+  /* TG68K_ALU.vhd:817:28  */
   assign n11948_o = rot_bits == 2'b00;
-  /* TG68K_ALU.vhd:812:48  */
+  /* TG68K_ALU.vhd:817:48  */
   assign n11949_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:812:34  */
+  /* TG68K_ALU.vhd:817:34  */
   assign n11950_o = n11949_o & n11948_o;
-  /* TG68K_ALU.vhd:813:45  */
+  /* TG68K_ALU.vhd:818:45  */
   assign n11951_o = asl_over[32];
-  /* TG68K_ALU.vhd:813:33  */
+  /* TG68K_ALU.vhd:818:33  */
   assign n11952_o = ~n11951_o;
-  /* TG68K_ALU.vhd:812:17  */
+  /* TG68K_ALU.vhd:817:17  */
   assign n11954_o = n11950_o ? n11952_o : 1'b0;
-  /* TG68K_ALU.vhd:817:30  */
+  /* TG68K_ALU.vhd:822:30  */
   assign n11956_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:817:33  */
+  /* TG68K_ALU.vhd:822:33  */
   assign n11957_o = ~n11956_o;
-  /* TG68K_ALU.vhd:818:42  */
+  /* TG68K_ALU.vhd:823:42  */
   assign n11958_o = result_bs[31];
-  /* TG68K_ALU.vhd:820:40  */
+  /* TG68K_ALU.vhd:825:40  */
   assign n11959_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:822:58  */
+  /* TG68K_ALU.vhd:827:58  */
   assign n11960_o = result_bs[8];
-  /* TG68K_ALU.vhd:821:33  */
+  /* TG68K_ALU.vhd:826:33  */
   assign n11962_o = n11959_o == 2'b00;
-  /* TG68K_ALU.vhd:824:58  */
+  /* TG68K_ALU.vhd:829:58  */
   assign n11963_o = result_bs[16];
-  /* TG68K_ALU.vhd:823:33  */
+  /* TG68K_ALU.vhd:828:33  */
   assign n11965_o = n11959_o == 2'b01;
-  /* TG68K_ALU.vhd:823:42  */
+  /* TG68K_ALU.vhd:828:42  */
   assign n11967_o = n11959_o == 2'b11;
-  /* TG68K_ALU.vhd:823:42  */
+  /* TG68K_ALU.vhd:828:42  */
   assign n11968_o = n11965_o | n11967_o;
-  /* TG68K_ALU.vhd:826:58  */
+  /* TG68K_ALU.vhd:831:58  */
   assign n11969_o = result_bs[32];
-  /* TG68K_ALU.vhd:825:33  */
+  /* TG68K_ALU.vhd:830:33  */
   assign n11971_o = n11959_o == 2'b10;
   assign n11972_o = {n11971_o, n11968_o, n11962_o};
-  /* TG68K_ALU.vhd:820:25  */
+  /* TG68K_ALU.vhd:825:25  */
   always @*
     case (n11972_o)
       3'b100: n11973_o = n11969_o;
@@ -5005,52 +5042,52 @@ module tg68k_alu_1_1_1_1
       3'b001: n11973_o = n11960_o;
       default: n11973_o = 'bx;
     endcase
-  /* TG68K_ALU.vhd:817:17  */
+  /* TG68K_ALU.vhd:822:17  */
   assign n11974_o = n11957_o ? n11958_o : n11973_o;
-  /* TG68K_ALU.vhd:832:28  */
+  /* TG68K_ALU.vhd:837:28  */
   assign n11976_o = rot_bits == 2'b11;
-  /* TG68K_ALU.vhd:833:38  */
-  assign n11977_o = n12998_q[4];
-  /* TG68K_ALU.vhd:834:40  */
+  /* TG68K_ALU.vhd:838:38  */
+  assign n11977_o = n13030_q[4];
+  /* TG68K_ALU.vhd:839:40  */
   assign n11978_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:836:69  */
+  /* TG68K_ALU.vhd:841:69  */
   assign n11979_o = result_bs[7:0];
-  /* TG68K_ALU.vhd:836:94  */
+  /* TG68K_ALU.vhd:841:94  */
   assign n11980_o = result_bs[15:8];
-  /* TG68K_ALU.vhd:836:82  */
+  /* TG68K_ALU.vhd:841:82  */
   assign n11981_o = n11979_o | n11980_o;
-  /* TG68K_ALU.vhd:837:52  */
+  /* TG68K_ALU.vhd:842:52  */
   assign n11982_o = alu[7];
-  /* TG68K_ALU.vhd:835:33  */
+  /* TG68K_ALU.vhd:840:33  */
   assign n11984_o = n11978_o == 2'b00;
-  /* TG68K_ALU.vhd:839:70  */
+  /* TG68K_ALU.vhd:844:70  */
   assign n11985_o = result_bs[15:0];
-  /* TG68K_ALU.vhd:839:96  */
+  /* TG68K_ALU.vhd:844:96  */
   assign n11986_o = result_bs[31:16];
-  /* TG68K_ALU.vhd:839:84  */
+  /* TG68K_ALU.vhd:844:84  */
   assign n11987_o = n11985_o | n11986_o;
-  /* TG68K_ALU.vhd:840:52  */
+  /* TG68K_ALU.vhd:845:52  */
   assign n11988_o = alu[15];
-  /* TG68K_ALU.vhd:838:33  */
+  /* TG68K_ALU.vhd:843:33  */
   assign n11990_o = n11978_o == 2'b01;
-  /* TG68K_ALU.vhd:838:42  */
+  /* TG68K_ALU.vhd:843:42  */
   assign n11992_o = n11978_o == 2'b11;
-  /* TG68K_ALU.vhd:838:42  */
+  /* TG68K_ALU.vhd:843:42  */
   assign n11993_o = n11990_o | n11992_o;
-  /* TG68K_ALU.vhd:842:57  */
+  /* TG68K_ALU.vhd:847:57  */
   assign n11994_o = result_bs[31:0];
-  /* TG68K_ALU.vhd:842:83  */
+  /* TG68K_ALU.vhd:847:83  */
   assign n11995_o = result_bs[63:32];
-  /* TG68K_ALU.vhd:842:71  */
+  /* TG68K_ALU.vhd:847:71  */
   assign n11996_o = n11994_o | n11995_o;
-  /* TG68K_ALU.vhd:843:52  */
+  /* TG68K_ALU.vhd:848:52  */
   assign n11997_o = alu[31];
-  /* TG68K_ALU.vhd:841:33  */
+  /* TG68K_ALU.vhd:846:33  */
   assign n11999_o = n11978_o == 2'b10;
   assign n12000_o = {n11999_o, n11993_o, n11984_o};
   assign n12001_o = n11987_o[7:0];
   assign n12002_o = n11996_o[7:0];
-  /* TG68K_ALU.vhd:834:25  */
+  /* TG68K_ALU.vhd:839:25  */
   always @*
     case (n12000_o)
       3'b100: n12004_o = n12002_o;
@@ -5060,7 +5097,7 @@ module tg68k_alu_1_1_1_1
     endcase
   assign n12005_o = n11987_o[15:8];
   assign n12006_o = n11996_o[15:8];
-  /* TG68K_ALU.vhd:834:25  */
+  /* TG68K_ALU.vhd:839:25  */
   always @*
     case (n12000_o)
       3'b100: n12008_o = n12006_o;
@@ -5069,7 +5106,7 @@ module tg68k_alu_1_1_1_1
       default: n12008_o = 8'bX;
     endcase
   assign n12009_o = n11996_o[31:16];
-  /* TG68K_ALU.vhd:834:25  */
+  /* TG68K_ALU.vhd:839:25  */
   always @*
     case (n12000_o)
       3'b100: n12011_o = n12009_o;
@@ -5077,7 +5114,7 @@ module tg68k_alu_1_1_1_1
       3'b001: n12011_o = 16'bX;
       default: n12011_o = 16'bX;
     endcase
-  /* TG68K_ALU.vhd:834:25  */
+  /* TG68K_ALU.vhd:839:25  */
   always @*
     case (n12000_o)
       3'b100: n12012_o = n11997_o;
@@ -5085,66 +5122,66 @@ module tg68k_alu_1_1_1_1
       3'b001: n12012_o = n11982_o;
       default: n12012_o = n11974_o;
     endcase
-  /* TG68K_ALU.vhd:846:38  */
+  /* TG68K_ALU.vhd:851:38  */
   assign n12013_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:847:44  */
+  /* TG68K_ALU.vhd:852:44  */
   assign n12014_o = alu[0];
-  /* TG68K_ALU.vhd:846:25  */
+  /* TG68K_ALU.vhd:851:25  */
   assign n12015_o = n12013_o ? n12014_o : n12012_o;
-  /* TG68K_ALU.vhd:849:31  */
+  /* TG68K_ALU.vhd:854:31  */
   assign n12017_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:850:40  */
+  /* TG68K_ALU.vhd:855:40  */
   assign n12018_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:852:69  */
+  /* TG68K_ALU.vhd:857:69  */
   assign n12019_o = result_bs[7:0];
-  /* TG68K_ALU.vhd:852:94  */
+  /* TG68K_ALU.vhd:857:94  */
   assign n12020_o = result_bs[16:9];
-  /* TG68K_ALU.vhd:852:82  */
+  /* TG68K_ALU.vhd:857:82  */
   assign n12021_o = n12019_o | n12020_o;
-  /* TG68K_ALU.vhd:853:58  */
+  /* TG68K_ALU.vhd:858:58  */
   assign n12022_o = result_bs[8];
-  /* TG68K_ALU.vhd:853:74  */
+  /* TG68K_ALU.vhd:858:74  */
   assign n12023_o = result_bs[17];
-  /* TG68K_ALU.vhd:853:62  */
+  /* TG68K_ALU.vhd:858:62  */
   assign n12024_o = n12022_o | n12023_o;
-  /* TG68K_ALU.vhd:851:33  */
+  /* TG68K_ALU.vhd:856:33  */
   assign n12026_o = n12018_o == 2'b00;
-  /* TG68K_ALU.vhd:855:70  */
+  /* TG68K_ALU.vhd:860:70  */
   assign n12027_o = result_bs[15:0];
-  /* TG68K_ALU.vhd:855:96  */
+  /* TG68K_ALU.vhd:860:96  */
   assign n12028_o = result_bs[32:17];
-  /* TG68K_ALU.vhd:855:84  */
+  /* TG68K_ALU.vhd:860:84  */
   assign n12029_o = n12027_o | n12028_o;
-  /* TG68K_ALU.vhd:856:58  */
+  /* TG68K_ALU.vhd:861:58  */
   assign n12030_o = result_bs[16];
-  /* TG68K_ALU.vhd:856:75  */
+  /* TG68K_ALU.vhd:861:75  */
   assign n12031_o = result_bs[33];
-  /* TG68K_ALU.vhd:856:63  */
+  /* TG68K_ALU.vhd:861:63  */
   assign n12032_o = n12030_o | n12031_o;
-  /* TG68K_ALU.vhd:854:33  */
+  /* TG68K_ALU.vhd:859:33  */
   assign n12034_o = n12018_o == 2'b01;
-  /* TG68K_ALU.vhd:854:42  */
+  /* TG68K_ALU.vhd:859:42  */
   assign n12036_o = n12018_o == 2'b11;
-  /* TG68K_ALU.vhd:854:42  */
+  /* TG68K_ALU.vhd:859:42  */
   assign n12037_o = n12034_o | n12036_o;
-  /* TG68K_ALU.vhd:858:57  */
+  /* TG68K_ALU.vhd:863:57  */
   assign n12038_o = result_bs[31:0];
-  /* TG68K_ALU.vhd:858:83  */
+  /* TG68K_ALU.vhd:863:83  */
   assign n12039_o = result_bs[64:33];
-  /* TG68K_ALU.vhd:858:71  */
+  /* TG68K_ALU.vhd:863:71  */
   assign n12040_o = n12038_o | n12039_o;
-  /* TG68K_ALU.vhd:859:58  */
+  /* TG68K_ALU.vhd:864:58  */
   assign n12041_o = result_bs[32];
-  /* TG68K_ALU.vhd:859:75  */
+  /* TG68K_ALU.vhd:864:75  */
   assign n12042_o = result_bs[65];
-  /* TG68K_ALU.vhd:859:63  */
+  /* TG68K_ALU.vhd:864:63  */
   assign n12043_o = n12041_o | n12042_o;
-  /* TG68K_ALU.vhd:857:33  */
+  /* TG68K_ALU.vhd:862:33  */
   assign n12045_o = n12018_o == 2'b10;
   assign n12046_o = {n12045_o, n12037_o, n12026_o};
   assign n12047_o = n12029_o[7:0];
   assign n12048_o = n12040_o[7:0];
-  /* TG68K_ALU.vhd:850:25  */
+  /* TG68K_ALU.vhd:855:25  */
   always @*
     case (n12046_o)
       3'b100: n12050_o = n12048_o;
@@ -5154,7 +5191,7 @@ module tg68k_alu_1_1_1_1
     endcase
   assign n12051_o = n12029_o[15:8];
   assign n12052_o = n12040_o[15:8];
-  /* TG68K_ALU.vhd:850:25  */
+  /* TG68K_ALU.vhd:855:25  */
   always @*
     case (n12046_o)
       3'b100: n12054_o = n12052_o;
@@ -5163,7 +5200,7 @@ module tg68k_alu_1_1_1_1
       default: n12054_o = 8'bX;
     endcase
   assign n12055_o = n12040_o[31:16];
-  /* TG68K_ALU.vhd:850:25  */
+  /* TG68K_ALU.vhd:855:25  */
   always @*
     case (n12046_o)
       3'b100: n12057_o = n12055_o;
@@ -5171,7 +5208,7 @@ module tg68k_alu_1_1_1_1
       3'b001: n12057_o = 16'bX;
       default: n12057_o = 16'bX;
     endcase
-  /* TG68K_ALU.vhd:850:25  */
+  /* TG68K_ALU.vhd:855:25  */
   always @*
     case (n12046_o)
       3'b100: n12058_o = n12043_o;
@@ -5179,43 +5216,43 @@ module tg68k_alu_1_1_1_1
       3'b001: n12058_o = n12024_o;
       default: n12058_o = n11974_o;
     endcase
-  /* TG68K_ALU.vhd:863:38  */
+  /* TG68K_ALU.vhd:868:38  */
   assign n12059_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:863:41  */
+  /* TG68K_ALU.vhd:868:41  */
   assign n12060_o = ~n12059_o;
-  /* TG68K_ALU.vhd:864:49  */
+  /* TG68K_ALU.vhd:869:49  */
   assign n12061_o = result_bs[63:32];
-  /* TG68K_ALU.vhd:866:49  */
+  /* TG68K_ALU.vhd:871:49  */
   assign n12062_o = result_bs[31:0];
-  /* TG68K_ALU.vhd:863:25  */
+  /* TG68K_ALU.vhd:868:25  */
   assign n12063_o = n12060_o ? n12061_o : n12062_o;
   assign n12064_o = {n12057_o, n12054_o, n12050_o};
-  /* TG68K_ALU.vhd:849:17  */
+  /* TG68K_ALU.vhd:854:17  */
   assign n12065_o = n12017_o ? n12064_o : n12063_o;
-  /* TG68K_ALU.vhd:849:17  */
+  /* TG68K_ALU.vhd:854:17  */
   assign n12066_o = n12017_o ? n12058_o : n11974_o;
   assign n12067_o = {n12011_o, n12008_o, n12004_o};
-  /* TG68K_ALU.vhd:832:17  */
+  /* TG68K_ALU.vhd:837:17  */
   assign n12068_o = n11976_o ? n12067_o : n12065_o;
-  /* TG68K_ALU.vhd:832:17  */
+  /* TG68K_ALU.vhd:837:17  */
   assign n12070_o = n11976_o ? n12015_o : n12066_o;
-  /* TG68K_ALU.vhd:832:17  */
+  /* TG68K_ALU.vhd:837:17  */
   assign n12071_o = n11976_o ? n11977_o : bs_c;
-  /* TG68K_ALU.vhd:870:29  */
+  /* TG68K_ALU.vhd:875:29  */
   assign n12073_o = bs_shift == 6'b000000;
-  /* TG68K_ALU.vhd:871:36  */
+  /* TG68K_ALU.vhd:876:36  */
   assign n12075_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:872:46  */
-  assign n12076_o = n12998_q[4];
-  /* TG68K_ALU.vhd:871:25  */
+  /* TG68K_ALU.vhd:877:46  */
+  assign n12076_o = n13030_q[4];
+  /* TG68K_ALU.vhd:876:25  */
   assign n12078_o = n12075_o ? n12076_o : 1'b0;
-  /* TG68K_ALU.vhd:876:38  */
-  assign n12079_o = n12998_q[4];
-  /* TG68K_ALU.vhd:870:17  */
+  /* TG68K_ALU.vhd:881:38  */
+  assign n12079_o = n13030_q[4];
+  /* TG68K_ALU.vhd:875:17  */
   assign n12081_o = n12073_o ? 1'b0 : n11954_o;
-  /* TG68K_ALU.vhd:870:17  */
+  /* TG68K_ALU.vhd:875:17  */
   assign n12082_o = n12073_o ? n12078_o : n12070_o;
-  /* TG68K_ALU.vhd:870:17  */
+  /* TG68K_ALU.vhd:875:17  */
   assign n12083_o = n12073_o ? n12079_o : n12071_o;
   /* TG68K_ALU.vhd:91:67  */
   assign n12093_o = bs_shift[2:0];
@@ -5328,131 +5365,131 @@ module tg68k_alu_1_1_1_1
       4'b0001: n12168_o = n12142_o;
       default: n12168_o = 6'b000000;
     endcase
-  /* TG68K_ALU.vhd:884:30  */
+  /* TG68K_ALU.vhd:889:30  */
   assign n12169_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:884:33  */
+  /* TG68K_ALU.vhd:889:33  */
   assign n12170_o = ~n12169_o;
-  /* TG68K_ALU.vhd:885:39  */
+  /* TG68K_ALU.vhd:890:39  */
   assign n12171_o = ring - bs_shift_mod;
-  /* TG68K_ALU.vhd:884:17  */
+  /* TG68K_ALU.vhd:889:17  */
   assign n12172_o = n12170_o ? n12171_o : bs_shift_mod;
-  /* TG68K_ALU.vhd:887:28  */
+  /* TG68K_ALU.vhd:892:28  */
   assign n12173_o = rot_bits[1];
-  /* TG68K_ALU.vhd:887:31  */
+  /* TG68K_ALU.vhd:892:31  */
   assign n12174_o = ~n12173_o;
-  /* TG68K_ALU.vhd:888:38  */
+  /* TG68K_ALU.vhd:893:38  */
   assign n12175_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:888:41  */
+  /* TG68K_ALU.vhd:893:41  */
   assign n12176_o = ~n12175_o;
-  /* TG68K_ALU.vhd:889:45  */
+  /* TG68K_ALU.vhd:894:45  */
   assign n12178_o = 6'b100000 - bs_shift_mod;
-  /* TG68K_ALU.vhd:888:25  */
+  /* TG68K_ALU.vhd:893:25  */
   assign n12179_o = n12176_o ? n12178_o : n12172_o;
-  /* TG68K_ALU.vhd:891:37  */
+  /* TG68K_ALU.vhd:896:37  */
   assign n12180_o = bs_shift == ring;
-  /* TG68K_ALU.vhd:892:46  */
+  /* TG68K_ALU.vhd:897:46  */
   assign n12181_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:892:49  */
+  /* TG68K_ALU.vhd:897:49  */
   assign n12182_o = ~n12181_o;
-  /* TG68K_ALU.vhd:893:53  */
+  /* TG68K_ALU.vhd:898:53  */
   assign n12184_o = 6'b100000 - ring;
-  /* TG68K_ALU.vhd:892:33  */
+  /* TG68K_ALU.vhd:897:33  */
   assign n12185_o = n12182_o ? n12184_o : ring;
-  /* TG68K_ALU.vhd:891:25  */
+  /* TG68K_ALU.vhd:896:25  */
   assign n12186_o = n12180_o ? n12185_o : n12179_o;
-  /* TG68K_ALU.vhd:898:37  */
+  /* TG68K_ALU.vhd:903:37  */
   assign n12187_o = $unsigned(bs_shift) > $unsigned(ring);
-  /* TG68K_ALU.vhd:899:46  */
+  /* TG68K_ALU.vhd:904:46  */
   assign n12188_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:899:49  */
+  /* TG68K_ALU.vhd:904:49  */
   assign n12189_o = ~n12188_o;
-  /* TG68K_ALU.vhd:903:55  */
+  /* TG68K_ALU.vhd:908:55  */
   assign n12191_o = ring + 6'b000001;
-  /* TG68K_ALU.vhd:899:33  */
+  /* TG68K_ALU.vhd:904:33  */
   assign n12193_o = n12189_o ? 6'b000000 : n12191_o;
-  /* TG68K_ALU.vhd:887:17  */
+  /* TG68K_ALU.vhd:892:17  */
   assign n12195_o = n12199_o ? 1'b0 : n12082_o;
-  /* TG68K_ALU.vhd:898:25  */
+  /* TG68K_ALU.vhd:903:25  */
   assign n12196_o = n12187_o ? n12193_o : n12186_o;
-  /* TG68K_ALU.vhd:898:25  */
+  /* TG68K_ALU.vhd:903:25  */
   assign n12197_o = n12189_o & n12187_o;
-  /* TG68K_ALU.vhd:887:17  */
+  /* TG68K_ALU.vhd:892:17  */
   assign n12198_o = n12174_o ? n12196_o : n12172_o;
-  /* TG68K_ALU.vhd:887:17  */
+  /* TG68K_ALU.vhd:892:17  */
   assign n12199_o = n12197_o & n12174_o;
-  /* TG68K_ALU.vhd:911:50  */
+  /* TG68K_ALU.vhd:916:50  */
   assign n12200_o = asr_sign[31:0];
-  /* TG68K_ALU.vhd:911:74  */
+  /* TG68K_ALU.vhd:916:74  */
   assign n12201_o = hot_msb[31:0];
-  /* TG68K_ALU.vhd:911:64  */
+  /* TG68K_ALU.vhd:916:64  */
   assign n12202_o = n12200_o | n12201_o;
   assign n12204_o = n12203_o[0];
-  /* TG68K_ALU.vhd:912:28  */
+  /* TG68K_ALU.vhd:917:28  */
   assign n12206_o = rot_bits == 2'b00;
-  /* TG68K_ALU.vhd:912:48  */
+  /* TG68K_ALU.vhd:917:48  */
   assign n12207_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:912:51  */
+  /* TG68K_ALU.vhd:917:51  */
   assign n12208_o = ~n12207_o;
-  /* TG68K_ALU.vhd:912:34  */
+  /* TG68K_ALU.vhd:917:34  */
   assign n12209_o = n12208_o & n12206_o;
-  /* TG68K_ALU.vhd:912:56  */
+  /* TG68K_ALU.vhd:917:56  */
   assign n12210_o = msb & n12209_o;
-  /* TG68K_ALU.vhd:913:49  */
+  /* TG68K_ALU.vhd:918:49  */
   assign n12211_o = asr_sign[32:1];
-  /* TG68K_ALU.vhd:913:38  */
+  /* TG68K_ALU.vhd:918:38  */
   assign n12212_o = alu | n12211_o;
-  /* TG68K_ALU.vhd:914:37  */
+  /* TG68K_ALU.vhd:919:37  */
   assign n12213_o = $unsigned(bs_shift) > $unsigned(ring);
-  /* TG68K_ALU.vhd:912:17  */
+  /* TG68K_ALU.vhd:917:17  */
   assign n12215_o = n12217_o ? 1'b1 : n12195_o;
-  /* TG68K_ALU.vhd:912:17  */
+  /* TG68K_ALU.vhd:917:17  */
   assign n12217_o = n12213_o & n12210_o;
-  /* TG68K_ALU.vhd:919:43  */
+  /* TG68K_ALU.vhd:924:43  */
   assign n12219_o = {1'b0, op1out};
-  /* TG68K_ALU.vhd:920:32  */
+  /* TG68K_ALU.vhd:925:32  */
   assign n12220_o = exe_opcode[7:6];
-  /* TG68K_ALU.vhd:922:46  */
+  /* TG68K_ALU.vhd:927:46  */
   assign n12221_o = op1out[7];
-  /* TG68K_ALU.vhd:925:44  */
+  /* TG68K_ALU.vhd:930:44  */
   assign n12225_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:926:59  */
-  assign n12226_o = n12998_q[4];
+  /* TG68K_ALU.vhd:931:59  */
+  assign n12226_o = n13030_q[4];
   assign n12227_o = n12222_o[0];
-  /* TG68K_ALU.vhd:925:33  */
+  /* TG68K_ALU.vhd:930:33  */
   assign n12228_o = n12225_o ? n12226_o : n12227_o;
   assign n12229_o = n12222_o[23:1];
-  /* TG68K_ALU.vhd:921:25  */
+  /* TG68K_ALU.vhd:926:25  */
   assign n12231_o = n12220_o == 2'b00;
-  /* TG68K_ALU.vhd:929:46  */
+  /* TG68K_ALU.vhd:934:46  */
   assign n12232_o = op1out[15];
-  /* TG68K_ALU.vhd:932:44  */
+  /* TG68K_ALU.vhd:937:44  */
   assign n12236_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:933:60  */
-  assign n12237_o = n12998_q[4];
+  /* TG68K_ALU.vhd:938:60  */
+  assign n12237_o = n13030_q[4];
   assign n12238_o = n12233_o[0];
-  /* TG68K_ALU.vhd:932:33  */
+  /* TG68K_ALU.vhd:937:33  */
   assign n12239_o = n12236_o ? n12237_o : n12238_o;
   assign n12240_o = n12233_o[15:1];
-  /* TG68K_ALU.vhd:928:25  */
+  /* TG68K_ALU.vhd:933:25  */
   assign n12242_o = n12220_o == 2'b01;
-  /* TG68K_ALU.vhd:928:34  */
+  /* TG68K_ALU.vhd:933:34  */
   assign n12244_o = n12220_o == 2'b11;
-  /* TG68K_ALU.vhd:928:34  */
+  /* TG68K_ALU.vhd:933:34  */
   assign n12245_o = n12242_o | n12244_o;
-  /* TG68K_ALU.vhd:936:46  */
+  /* TG68K_ALU.vhd:941:46  */
   assign n12246_o = op1out[31];
-  /* TG68K_ALU.vhd:937:44  */
+  /* TG68K_ALU.vhd:942:44  */
   assign n12248_o = rot_bits == 2'b10;
-  /* TG68K_ALU.vhd:938:60  */
-  assign n12249_o = n12998_q[4];
+  /* TG68K_ALU.vhd:943:60  */
+  assign n12249_o = n13030_q[4];
   assign n12250_o = n12219_o[32];
-  /* TG68K_ALU.vhd:937:33  */
+  /* TG68K_ALU.vhd:942:33  */
   assign n12251_o = n12248_o ? n12249_o : n12250_o;
-  /* TG68K_ALU.vhd:935:25  */
+  /* TG68K_ALU.vhd:940:25  */
   assign n12253_o = n12220_o == 2'b10;
   assign n12254_o = {n12253_o, n12245_o, n12231_o};
   assign n12255_o = n12219_o[8];
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12256_o = n12255_o;
@@ -5462,7 +5499,7 @@ module tg68k_alu_1_1_1_1
     endcase
   assign n12257_o = n12229_o[6:0];
   assign n12258_o = n12219_o[15:9];
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12259_o = n12258_o;
@@ -5472,7 +5509,7 @@ module tg68k_alu_1_1_1_1
     endcase
   assign n12260_o = n12229_o[7];
   assign n12261_o = n12219_o[16];
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12262_o = n12261_o;
@@ -5482,7 +5519,7 @@ module tg68k_alu_1_1_1_1
     endcase
   assign n12263_o = n12229_o[22:8];
   assign n12264_o = n12219_o[31:17];
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12265_o = n12264_o;
@@ -5491,7 +5528,7 @@ module tg68k_alu_1_1_1_1
       default: n12265_o = n12264_o;
     endcase
   assign n12266_o = n12219_o[32];
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12267_o = n12251_o;
@@ -5500,7 +5537,7 @@ module tg68k_alu_1_1_1_1
       default: n12267_o = n12266_o;
     endcase
   assign n12269_o = n12219_o[7:0];
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12273_o = n12246_o;
@@ -5511,9 +5548,9 @@ module tg68k_alu_1_1_1_1
   assign n12274_o = n12223_o[7:0];
   assign n12275_o = n12212_o[15:8];
   assign n12276_o = alu[15:8];
-  /* TG68K_ALU.vhd:912:17  */
+  /* TG68K_ALU.vhd:917:17  */
   assign n12277_o = n12210_o ? n12275_o : n12276_o;
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12278_o = n12277_o;
@@ -5524,9 +5561,9 @@ module tg68k_alu_1_1_1_1
   assign n12279_o = n12223_o[23:8];
   assign n12280_o = n12212_o[31:16];
   assign n12281_o = alu[31:16];
-  /* TG68K_ALU.vhd:912:17  */
+  /* TG68K_ALU.vhd:917:17  */
   assign n12282_o = n12210_o ? n12280_o : n12281_o;
-  /* TG68K_ALU.vhd:920:17  */
+  /* TG68K_ALU.vhd:925:17  */
   always @*
     case (n12254_o)
       3'b100: n12283_o = n12282_o;
@@ -5536,761 +5573,761 @@ module tg68k_alu_1_1_1_1
     endcase
   assign n12287_o = n12212_o[7:0];
   assign n12288_o = alu[7:0];
-  /* TG68K_ALU.vhd:912:17  */
+  /* TG68K_ALU.vhd:917:17  */
   assign n12289_o = n12210_o ? n12287_o : n12288_o;
-  /* TG68K_ALU.vhd:942:71  */
+  /* TG68K_ALU.vhd:947:71  */
   assign n12291_o = {33'b000000000000000000000000000000000, vector};
-  /* TG68K_ALU.vhd:942:84  */
+  /* TG68K_ALU.vhd:947:84  */
   assign n12292_o = {25'b0, bit_nr};  //  uext
-  /* TG68K_ALU.vhd:942:80  */
+  /* TG68K_ALU.vhd:947:80  */
   assign n12293_o = {1'b0, n12292_o};  //  uext
-  /* TG68K_ALU.vhd:942:80  */
+  /* TG68K_ALU.vhd:947:80  */
   assign n12294_o = n12291_o << n12293_o;
-  /* TG68K_ALU.vhd:953:24  */
+  /* TG68K_ALU.vhd:958:24  */
   assign n12298_o = exec[17];
-  /* TG68K_ALU.vhd:954:58  */
+  /* TG68K_ALU.vhd:959:58  */
   assign n12299_o = last_data_read[7:0];
-  /* TG68K_ALU.vhd:954:40  */
-  assign n12300_o = n12998_q & n12299_o;
-  /* TG68K_ALU.vhd:955:27  */
+  /* TG68K_ALU.vhd:959:40  */
+  assign n12300_o = n13030_q & n12299_o;
+  /* TG68K_ALU.vhd:960:27  */
   assign n12301_o = exec[18];
-  /* TG68K_ALU.vhd:956:58  */
+  /* TG68K_ALU.vhd:961:58  */
   assign n12302_o = last_data_read[7:0];
-  /* TG68K_ALU.vhd:956:40  */
-  assign n12303_o = n12998_q ^ n12302_o;
-  /* TG68K_ALU.vhd:957:27  */
+  /* TG68K_ALU.vhd:961:40  */
+  assign n12303_o = n13030_q ^ n12302_o;
+  /* TG68K_ALU.vhd:962:27  */
   assign n12304_o = exec[19];
-  /* TG68K_ALU.vhd:958:57  */
+  /* TG68K_ALU.vhd:963:57  */
   assign n12305_o = last_data_read[7:0];
-  /* TG68K_ALU.vhd:958:40  */
-  assign n12306_o = n12998_q | n12305_o;
-  /* TG68K_ALU.vhd:960:40  */
+  /* TG68K_ALU.vhd:963:40  */
+  assign n12306_o = n13030_q | n12305_o;
+  /* TG68K_ALU.vhd:965:40  */
   assign n12307_o = op2out[7:0];
-  /* TG68K_ALU.vhd:957:17  */
+  /* TG68K_ALU.vhd:962:17  */
   assign n12308_o = n12304_o ? n12306_o : n12307_o;
-  /* TG68K_ALU.vhd:955:17  */
+  /* TG68K_ALU.vhd:960:17  */
   assign n12309_o = n12301_o ? n12303_o : n12308_o;
-  /* TG68K_ALU.vhd:953:17  */
+  /* TG68K_ALU.vhd:958:17  */
   assign n12310_o = n12298_o ? n12300_o : n12309_o;
-  /* TG68K_ALU.vhd:967:24  */
+  /* TG68K_ALU.vhd:972:24  */
   assign n12311_o = exec[28];
-  /* TG68K_ALU.vhd:967:50  */
-  assign n12312_o = n12998_q[2];
-  /* TG68K_ALU.vhd:967:53  */
+  /* TG68K_ALU.vhd:972:50  */
+  assign n12312_o = n13030_q[2];
+  /* TG68K_ALU.vhd:972:53  */
   assign n12313_o = ~n12312_o;
-  /* TG68K_ALU.vhd:967:41  */
+  /* TG68K_ALU.vhd:972:41  */
   assign n12314_o = n12313_o & n12311_o;
-  /* TG68K_ALU.vhd:969:28  */
+  /* TG68K_ALU.vhd:974:28  */
   assign n12315_o = op1in[7:0];
-  /* TG68K_ALU.vhd:969:40  */
+  /* TG68K_ALU.vhd:974:40  */
   assign n12317_o = n12315_o == 8'b00000000;
-  /* TG68K_ALU.vhd:971:33  */
+  /* TG68K_ALU.vhd:976:33  */
   assign n12319_o = op1in[15:8];
-  /* TG68K_ALU.vhd:971:46  */
+  /* TG68K_ALU.vhd:976:46  */
   assign n12321_o = n12319_o == 8'b00000000;
-  /* TG68K_ALU.vhd:973:41  */
+  /* TG68K_ALU.vhd:978:41  */
   assign n12323_o = op1in[31:16];
-  /* TG68K_ALU.vhd:973:55  */
+  /* TG68K_ALU.vhd:978:55  */
   assign n12325_o = n12323_o == 16'b0000000000000000;
-  /* TG68K_ALU.vhd:973:33  */
+  /* TG68K_ALU.vhd:978:33  */
   assign n12328_o = n12325_o ? 1'b1 : 1'b0;
   assign n12329_o = {n12328_o, 1'b1};
-  /* TG68K_ALU.vhd:971:25  */
+  /* TG68K_ALU.vhd:976:25  */
   assign n12331_o = n12321_o ? n12329_o : 2'b00;
   assign n12332_o = {n12331_o, 1'b1};
-  /* TG68K_ALU.vhd:969:17  */
+  /* TG68K_ALU.vhd:974:17  */
   assign n12334_o = n12317_o ? n12332_o : 3'b000;
-  /* TG68K_ALU.vhd:967:17  */
+  /* TG68K_ALU.vhd:972:17  */
   assign n12336_o = n12314_o ? 3'b000 : n12334_o;
-  /* TG68K_ALU.vhd:980:32  */
+  /* TG68K_ALU.vhd:985:32  */
   assign n12339_o = exe_datatype == 2'b00;
-  /* TG68K_ALU.vhd:981:43  */
+  /* TG68K_ALU.vhd:986:43  */
   assign n12340_o = op1in[7];
-  /* TG68K_ALU.vhd:981:53  */
+  /* TG68K_ALU.vhd:986:53  */
   assign n12341_o = flag_z[0];
-  /* TG68K_ALU.vhd:981:46  */
+  /* TG68K_ALU.vhd:986:46  */
   assign n12342_o = {n12340_o, n12341_o};
-  /* TG68K_ALU.vhd:981:67  */
+  /* TG68K_ALU.vhd:986:67  */
   assign n12343_o = addsub_ofl[0];
-  /* TG68K_ALU.vhd:981:56  */
+  /* TG68K_ALU.vhd:986:56  */
   assign n12344_o = {n12342_o, n12343_o};
-  /* TG68K_ALU.vhd:981:76  */
+  /* TG68K_ALU.vhd:986:76  */
   assign n12345_o = n10234_o[0];
-  /* TG68K_ALU.vhd:981:70  */
+  /* TG68K_ALU.vhd:986:70  */
   assign n12346_o = {n12344_o, n12345_o};
-  /* TG68K_ALU.vhd:982:32  */
+  /* TG68K_ALU.vhd:987:32  */
   assign n12347_o = exec[12];
-  /* TG68K_ALU.vhd:982:53  */
+  /* TG68K_ALU.vhd:987:53  */
   assign n12348_o = exec[13];
-  /* TG68K_ALU.vhd:982:46  */
+  /* TG68K_ALU.vhd:987:46  */
   assign n12349_o = n12347_o | n12348_o;
   assign n12350_o = {vflag_a, bcd_a_carry};
   assign n12351_o = n12346_o[1:0];
-  /* TG68K_ALU.vhd:982:25  */
+  /* TG68K_ALU.vhd:987:25  */
   assign n12352_o = n12349_o ? n12350_o : n12351_o;
   assign n12353_o = n12346_o[3:2];
-  /* TG68K_ALU.vhd:986:35  */
+  /* TG68K_ALU.vhd:991:35  */
   assign n12355_o = exe_datatype == 2'b10;
-  /* TG68K_ALU.vhd:986:48  */
+  /* TG68K_ALU.vhd:991:48  */
   assign n12356_o = exec[10];
-  /* TG68K_ALU.vhd:986:41  */
+  /* TG68K_ALU.vhd:991:41  */
   assign n12357_o = n12355_o | n12356_o;
-  /* TG68K_ALU.vhd:987:43  */
+  /* TG68K_ALU.vhd:992:43  */
   assign n12358_o = op1in[31];
-  /* TG68K_ALU.vhd:987:54  */
+  /* TG68K_ALU.vhd:992:54  */
   assign n12359_o = flag_z[2];
-  /* TG68K_ALU.vhd:987:47  */
+  /* TG68K_ALU.vhd:992:47  */
   assign n12360_o = {n12358_o, n12359_o};
-  /* TG68K_ALU.vhd:987:68  */
+  /* TG68K_ALU.vhd:992:68  */
   assign n12361_o = addsub_ofl[2];
-  /* TG68K_ALU.vhd:987:57  */
+  /* TG68K_ALU.vhd:992:57  */
   assign n12362_o = {n12360_o, n12361_o};
-  /* TG68K_ALU.vhd:987:77  */
+  /* TG68K_ALU.vhd:992:77  */
   assign n12363_o = n10234_o[2];
-  /* TG68K_ALU.vhd:987:71  */
+  /* TG68K_ALU.vhd:992:71  */
   assign n12364_o = {n12362_o, n12363_o};
-  /* TG68K_ALU.vhd:989:43  */
+  /* TG68K_ALU.vhd:994:43  */
   assign n12365_o = op1in[15];
-  /* TG68K_ALU.vhd:989:54  */
+  /* TG68K_ALU.vhd:994:54  */
   assign n12366_o = flag_z[1];
-  /* TG68K_ALU.vhd:989:47  */
+  /* TG68K_ALU.vhd:994:47  */
   assign n12367_o = {n12365_o, n12366_o};
-  /* TG68K_ALU.vhd:989:68  */
+  /* TG68K_ALU.vhd:994:68  */
   assign n12368_o = addsub_ofl[1];
-  /* TG68K_ALU.vhd:989:57  */
+  /* TG68K_ALU.vhd:994:57  */
   assign n12369_o = {n12367_o, n12368_o};
-  /* TG68K_ALU.vhd:989:77  */
+  /* TG68K_ALU.vhd:994:77  */
   assign n12370_o = n10234_o[1];
-  /* TG68K_ALU.vhd:989:71  */
+  /* TG68K_ALU.vhd:994:71  */
   assign n12371_o = {n12369_o, n12370_o};
-  /* TG68K_ALU.vhd:986:17  */
+  /* TG68K_ALU.vhd:991:17  */
   assign n12372_o = n12357_o ? n12364_o : n12371_o;
   assign n12373_o = {n12353_o, n12352_o};
-  /* TG68K_ALU.vhd:980:17  */
+  /* TG68K_ALU.vhd:985:17  */
   assign n12374_o = n12339_o ? n12373_o : n12372_o;
-  /* TG68K_ALU.vhd:996:40  */
+  /* TG68K_ALU.vhd:1001:40  */
   assign n12376_o = exec[59];
-  /* TG68K_ALU.vhd:996:55  */
+  /* TG68K_ALU.vhd:1001:55  */
   assign n12377_o = n12376_o | set_stop;
-  /* TG68K_ALU.vhd:999:40  */
+  /* TG68K_ALU.vhd:1004:40  */
   assign n12380_o = exec[60];
-  /* TG68K_ALU.vhd:1003:40  */
-  assign n12383_o = exec[9];
-  /* TG68K_ALU.vhd:1003:66  */
-  assign n12384_o = ~decodeopc;
-  /* TG68K_ALU.vhd:1003:53  */
-  assign n12385_o = n12384_o & n12383_o;
-  /* TG68K_ALU.vhd:1004:65  */
-  assign n12386_o = set_flags[3];
-  /* TG68K_ALU.vhd:1004:69  */
-  assign n12387_o = n12386_o ^ rot_rot;
-  /* TG68K_ALU.vhd:1004:82  */
-  assign n12388_o = n12387_o | asl_vflag;
-  /* TG68K_ALU.vhd:1003:33  */
-  assign n12390_o = n12385_o ? n12388_o : 1'b0;
   /* TG68K_ALU.vhd:1008:40  */
+  assign n12383_o = exec[9];
+  /* TG68K_ALU.vhd:1008:66  */
+  assign n12384_o = ~decodeopc;
+  /* TG68K_ALU.vhd:1008:53  */
+  assign n12385_o = n12384_o & n12383_o;
+  /* TG68K_ALU.vhd:1009:65  */
+  assign n12386_o = set_flags[3];
+  /* TG68K_ALU.vhd:1009:69  */
+  assign n12387_o = n12386_o ^ rot_rot;
+  /* TG68K_ALU.vhd:1009:82  */
+  assign n12388_o = n12387_o | asl_vflag;
+  /* TG68K_ALU.vhd:1008:33  */
+  assign n12390_o = n12385_o ? n12388_o : 1'b0;
+  /* TG68K_ALU.vhd:1013:40  */
   assign n12391_o = exec[51];
-  /* TG68K_ALU.vhd:1011:56  */
+  /* TG68K_ALU.vhd:1016:56  */
   assign n12393_o = micro_state == 7'b0110011;
-  /* TG68K_ALU.vhd:1013:62  */
+  /* TG68K_ALU.vhd:1018:62  */
   assign n12394_o = exe_opcode[8];
-  /* TG68K_ALU.vhd:1013:65  */
+  /* TG68K_ALU.vhd:1018:65  */
   assign n12395_o = ~n12394_o;
-  /* TG68K_ALU.vhd:1015:92  */
+  /* TG68K_ALU.vhd:1020:92  */
   assign n12396_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1015:82  */
+  /* TG68K_ALU.vhd:1020:82  */
   assign n12397_o = ~n12396_o;
-  /* TG68K_ALU.vhd:1015:81  */
+  /* TG68K_ALU.vhd:1020:81  */
   assign n12399_o = {1'b0, n12397_o};
-  /* TG68K_ALU.vhd:1015:96  */
+  /* TG68K_ALU.vhd:1020:96  */
   assign n12401_o = {n12399_o, 2'b00};
-  /* TG68K_ALU.vhd:1013:49  */
+  /* TG68K_ALU.vhd:1018:49  */
   assign n12403_o = n12395_o ? n12401_o : 4'b0100;
   assign n12404_o = data_read[3:0];
   assign n12405_o = data_read[3:0];
-  assign n12406_o = n12998_q[3:0];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12406_o = n13030_q[3:0];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12407_o = n12377_o ? n12405_o : n12406_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12408_o = n12380_o ? n12404_o : n12407_o;
-  /* TG68K_ALU.vhd:1011:41  */
+  /* TG68K_ALU.vhd:1016:41  */
   assign n12409_o = n12393_o ? n12403_o : n12408_o;
-  /* TG68K_ALU.vhd:1020:43  */
+  /* TG68K_ALU.vhd:1025:43  */
   assign n12410_o = exec[49];
-  /* TG68K_ALU.vhd:1020:53  */
+  /* TG68K_ALU.vhd:1025:53  */
   assign n12411_o = ~n12410_o;
-  /* TG68K_ALU.vhd:1021:61  */
-  assign n12412_o = n12998_q[3:0];
-  /* TG68K_ALU.vhd:1022:48  */
+  /* TG68K_ALU.vhd:1026:61  */
+  assign n12412_o = n13030_q[3:0];
+  /* TG68K_ALU.vhd:1027:48  */
   assign n12413_o = exec[3];
-  /* TG68K_ALU.vhd:1023:70  */
+  /* TG68K_ALU.vhd:1028:70  */
   assign n12414_o = set_flags[0];
-  /* TG68K_ALU.vhd:1024:51  */
+  /* TG68K_ALU.vhd:1029:51  */
   assign n12415_o = exec[9];
-  /* TG68K_ALU.vhd:1024:76  */
+  /* TG68K_ALU.vhd:1029:76  */
   assign n12417_o = rot_bits != 2'b11;
-  /* TG68K_ALU.vhd:1024:64  */
+  /* TG68K_ALU.vhd:1029:64  */
   assign n12418_o = n12417_o & n12415_o;
-  /* TG68K_ALU.vhd:1024:91  */
+  /* TG68K_ALU.vhd:1029:91  */
   assign n12419_o = exec[23];
-  /* TG68K_ALU.vhd:1024:100  */
+  /* TG68K_ALU.vhd:1029:100  */
   assign n12420_o = ~n12419_o;
-  /* TG68K_ALU.vhd:1024:83  */
+  /* TG68K_ALU.vhd:1029:83  */
   assign n12421_o = n12420_o & n12418_o;
-  /* TG68K_ALU.vhd:1026:51  */
+  /* TG68K_ALU.vhd:1031:51  */
   assign n12422_o = exec[81];
   assign n12423_o = data_read[4];
   assign n12424_o = data_read[4];
-  assign n12425_o = n12998_q[4];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12425_o = n13030_q[4];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12426_o = n12377_o ? n12424_o : n12425_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12427_o = n12380_o ? n12423_o : n12426_o;
-  /* TG68K_ALU.vhd:1026:41  */
+  /* TG68K_ALU.vhd:1031:41  */
   assign n12428_o = n12422_o ? bs_x : n12427_o;
-  /* TG68K_ALU.vhd:1024:41  */
+  /* TG68K_ALU.vhd:1029:41  */
   assign n12429_o = n12421_o ? rot_x : n12428_o;
-  /* TG68K_ALU.vhd:1022:41  */
+  /* TG68K_ALU.vhd:1027:41  */
   assign n12430_o = n12413_o ? n12414_o : n12429_o;
-  /* TG68K_ALU.vhd:1030:49  */
-  assign n12431_o = exec[8];
-  /* TG68K_ALU.vhd:1030:65  */
-  assign n12432_o = exec[86];
-  /* TG68K_ALU.vhd:1030:58  */
-  assign n12433_o = n12431_o | n12432_o;
-  /* TG68K_ALU.vhd:1032:51  */
-  assign n12434_o = exec[21];
-  /* TG68K_ALU.vhd:1032:65  */
-  assign n12436_o = 1'b1 & n12434_o;
-  /* TG68K_ALU.vhd:1035:65  */
-  assign n12438_o = exe_opcode[15];
-  /* TG68K_ALU.vhd:1035:74  */
-  assign n12440_o = n12438_o | 1'b0;
-  /* TG68K_ALU.vhd:1036:83  */
-  assign n12441_o = op1in[15];
-  /* TG68K_ALU.vhd:1036:94  */
-  assign n12442_o = flag_z[1];
-  /* TG68K_ALU.vhd:1036:87  */
-  assign n12443_o = {n12441_o, n12442_o};
-  /* TG68K_ALU.vhd:1036:97  */
-  assign n12445_o = {n12443_o, 2'b00};
-  /* TG68K_ALU.vhd:1038:83  */
-  assign n12446_o = op1in[31];
-  /* TG68K_ALU.vhd:1038:94  */
-  assign n12447_o = flag_z[2];
-  /* TG68K_ALU.vhd:1038:87  */
-  assign n12448_o = {n12446_o, n12447_o};
-  /* TG68K_ALU.vhd:1038:97  */
-  assign n12450_o = {n12448_o, 2'b00};
   /* TG68K_ALU.vhd:1035:49  */
+  assign n12431_o = exec[8];
+  /* TG68K_ALU.vhd:1035:65  */
+  assign n12432_o = exec[86];
+  /* TG68K_ALU.vhd:1035:58  */
+  assign n12433_o = n12431_o | n12432_o;
+  /* TG68K_ALU.vhd:1037:51  */
+  assign n12434_o = exec[21];
+  /* TG68K_ALU.vhd:1037:65  */
+  assign n12436_o = 1'b1 & n12434_o;
+  /* TG68K_ALU.vhd:1040:65  */
+  assign n12438_o = exe_opcode[15];
+  /* TG68K_ALU.vhd:1040:74  */
+  assign n12440_o = n12438_o | 1'b0;
+  /* TG68K_ALU.vhd:1041:83  */
+  assign n12441_o = op1in[15];
+  /* TG68K_ALU.vhd:1041:94  */
+  assign n12442_o = flag_z[1];
+  /* TG68K_ALU.vhd:1041:87  */
+  assign n12443_o = {n12441_o, n12442_o};
+  /* TG68K_ALU.vhd:1041:97  */
+  assign n12445_o = {n12443_o, 2'b00};
+  /* TG68K_ALU.vhd:1043:83  */
+  assign n12446_o = op1in[31];
+  /* TG68K_ALU.vhd:1043:94  */
+  assign n12447_o = flag_z[2];
+  /* TG68K_ALU.vhd:1043:87  */
+  assign n12448_o = {n12446_o, n12447_o};
+  /* TG68K_ALU.vhd:1043:97  */
+  assign n12450_o = {n12448_o, 2'b00};
+  /* TG68K_ALU.vhd:1040:49  */
   assign n12451_o = n12440_o ? n12445_o : n12450_o;
-  /* TG68K_ALU.vhd:1033:49  */
+  /* TG68K_ALU.vhd:1038:49  */
   assign n12452_o = v_flag ? 4'b1010 : n12451_o;
-  /* TG68K_ALU.vhd:1040:51  */
-  assign n12453_o = exec[68];
-  /* TG68K_ALU.vhd:1040:72  */
-  assign n12455_o = 1'b1 & n12453_o;
-  /* TG68K_ALU.vhd:1041:70  */
-  assign n12456_o = set_flags[3];
-  /* TG68K_ALU.vhd:1042:70  */
-  assign n12457_o = set_flags[2];
-  /* TG68K_ALU.vhd:1042:83  */
-  assign n12458_o = n12998_q[2];
-  /* TG68K_ALU.vhd:1042:74  */
-  assign n12459_o = n12457_o & n12458_o;
   /* TG68K_ALU.vhd:1045:51  */
-  assign n12462_o = exec[67];
-  /* TG68K_ALU.vhd:1045:71  */
-  assign n12464_o = 1'b1 & n12462_o;
+  assign n12453_o = exec[68];
+  /* TG68K_ALU.vhd:1045:72  */
+  assign n12455_o = 1'b1 & n12453_o;
   /* TG68K_ALU.vhd:1046:70  */
-  assign n12465_o = set_flags[3];
+  assign n12456_o = set_flags[3];
   /* TG68K_ALU.vhd:1047:70  */
-  assign n12466_o = set_flags[2];
+  assign n12457_o = set_flags[2];
+  /* TG68K_ALU.vhd:1047:83  */
+  assign n12458_o = n13030_q[2];
+  /* TG68K_ALU.vhd:1047:74  */
+  assign n12459_o = n12457_o & n12458_o;
   /* TG68K_ALU.vhd:1050:51  */
+  assign n12462_o = exec[67];
+  /* TG68K_ALU.vhd:1050:71  */
+  assign n12464_o = 1'b1 & n12462_o;
+  /* TG68K_ALU.vhd:1051:70  */
+  assign n12465_o = set_flags[3];
+  /* TG68K_ALU.vhd:1052:70  */
+  assign n12466_o = set_flags[2];
+  /* TG68K_ALU.vhd:1055:51  */
   assign n12468_o = exec[5];
-  /* TG68K_ALU.vhd:1050:70  */
+  /* TG68K_ALU.vhd:1055:70  */
   assign n12469_o = exec[6];
-  /* TG68K_ALU.vhd:1050:63  */
+  /* TG68K_ALU.vhd:1055:63  */
   assign n12470_o = n12468_o | n12469_o;
-  /* TG68K_ALU.vhd:1050:90  */
+  /* TG68K_ALU.vhd:1055:90  */
   assign n12471_o = exec[7];
-  /* TG68K_ALU.vhd:1050:83  */
+  /* TG68K_ALU.vhd:1055:83  */
   assign n12472_o = n12470_o | n12471_o;
-  /* TG68K_ALU.vhd:1050:110  */
+  /* TG68K_ALU.vhd:1055:110  */
   assign n12473_o = exec[0];
-  /* TG68K_ALU.vhd:1050:103  */
+  /* TG68K_ALU.vhd:1055:103  */
   assign n12474_o = n12472_o | n12473_o;
-  /* TG68K_ALU.vhd:1050:131  */
+  /* TG68K_ALU.vhd:1055:131  */
   assign n12475_o = exec[1];
-  /* TG68K_ALU.vhd:1050:124  */
+  /* TG68K_ALU.vhd:1055:124  */
   assign n12476_o = n12474_o | n12475_o;
-  /* TG68K_ALU.vhd:1050:153  */
+  /* TG68K_ALU.vhd:1055:153  */
   assign n12477_o = exec[15];
-  /* TG68K_ALU.vhd:1050:146  */
+  /* TG68K_ALU.vhd:1055:146  */
   assign n12478_o = n12476_o | n12477_o;
-  /* TG68K_ALU.vhd:1050:174  */
+  /* TG68K_ALU.vhd:1055:174  */
   assign n12479_o = exec[75];
-  /* TG68K_ALU.vhd:1050:167  */
+  /* TG68K_ALU.vhd:1055:167  */
   assign n12480_o = n12478_o | n12479_o;
-  /* TG68K_ALU.vhd:1050:194  */
+  /* TG68K_ALU.vhd:1055:194  */
   assign n12481_o = exec[20];
-  /* TG68K_ALU.vhd:1050:208  */
+  /* TG68K_ALU.vhd:1055:208  */
   assign n12483_o = 1'b1 & n12481_o;
-  /* TG68K_ALU.vhd:1050:186  */
+  /* TG68K_ALU.vhd:1055:186  */
   assign n12484_o = n12480_o | n12483_o;
-  /* TG68K_ALU.vhd:1053:56  */
+  /* TG68K_ALU.vhd:1058:56  */
   assign n12487_o = exec[75];
   assign n12488_o = set_flags[3];
-  /* TG68K_ALU.vhd:1053:49  */
+  /* TG68K_ALU.vhd:1058:49  */
   assign n12489_o = n12487_o ? bf_nflag : n12488_o;
   assign n12490_o = set_flags[2];
-  /* TG68K_ALU.vhd:1056:51  */
+  /* TG68K_ALU.vhd:1061:51  */
   assign n12491_o = exec[9];
-  /* TG68K_ALU.vhd:1057:79  */
+  /* TG68K_ALU.vhd:1062:79  */
   assign n12492_o = set_flags[3:2];
-  /* TG68K_ALU.vhd:1059:60  */
+  /* TG68K_ALU.vhd:1064:60  */
   assign n12494_o = rot_bits == 2'b00;
-  /* TG68K_ALU.vhd:1059:81  */
+  /* TG68K_ALU.vhd:1064:81  */
   assign n12495_o = set_flags[3];
-  /* TG68K_ALU.vhd:1059:85  */
+  /* TG68K_ALU.vhd:1064:85  */
   assign n12496_o = n12495_o ^ rot_rot;
-  /* TG68K_ALU.vhd:1059:98  */
+  /* TG68K_ALU.vhd:1064:98  */
   assign n12497_o = n12496_o | asl_vflag;
-  /* TG68K_ALU.vhd:1059:66  */
+  /* TG68K_ALU.vhd:1064:66  */
   assign n12498_o = n12497_o & n12494_o;
-  /* TG68K_ALU.vhd:1059:49  */
+  /* TG68K_ALU.vhd:1064:49  */
   assign n12501_o = n12498_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:1064:51  */
+  /* TG68K_ALU.vhd:1069:51  */
   assign n12502_o = exec[81];
-  /* TG68K_ALU.vhd:1065:79  */
+  /* TG68K_ALU.vhd:1070:79  */
   assign n12503_o = set_flags[3:2];
-  /* TG68K_ALU.vhd:1068:51  */
+  /* TG68K_ALU.vhd:1073:51  */
   assign n12504_o = exec[14];
-  /* TG68K_ALU.vhd:1069:61  */
+  /* TG68K_ALU.vhd:1074:61  */
   assign n12505_o = ~one_bit_in;
-  /* TG68K_ALU.vhd:1070:51  */
+  /* TG68K_ALU.vhd:1075:51  */
   assign n12506_o = exec[87];
-  /* TG68K_ALU.vhd:1075:63  */
+  /* TG68K_ALU.vhd:1080:63  */
   assign n12507_o = last_flags1[0];
-  /* TG68K_ALU.vhd:1075:66  */
+  /* TG68K_ALU.vhd:1080:66  */
   assign n12508_o = ~n12507_o;
-  /* TG68K_ALU.vhd:1076:74  */
-  assign n12509_o = n12998_q[0];
-  /* TG68K_ALU.vhd:1076:95  */
+  /* TG68K_ALU.vhd:1081:74  */
+  assign n12509_o = n13030_q[0];
+  /* TG68K_ALU.vhd:1081:95  */
   assign n12510_o = set_flags[0];
-  /* TG68K_ALU.vhd:1076:82  */
-  assign n12511_o = ~n12510_o;
-  /* TG68K_ALU.vhd:1076:116  */
-  assign n12512_o = set_flags[2];
-  /* TG68K_ALU.vhd:1076:103  */
-  assign n12513_o = ~n12512_o;
-  /* TG68K_ALU.vhd:1076:99  */
-  assign n12514_o = n12511_o & n12513_o;
-  /* TG68K_ALU.vhd:1076:78  */
-  assign n12515_o = n12509_o | n12514_o;
-  /* TG68K_ALU.vhd:1078:75  */
-  assign n12516_o = n12998_q[0];
-  /* TG68K_ALU.vhd:1078:92  */
-  assign n12517_o = set_flags[0];
-  /* TG68K_ALU.vhd:1078:79  */
-  assign n12518_o = n12516_o ^ n12517_o;
-  /* TG68K_ALU.vhd:1078:111  */
-  assign n12519_o = n12998_q[2];
-  /* TG68K_ALU.vhd:1078:102  */
-  assign n12520_o = ~n12519_o;
-  /* TG68K_ALU.vhd:1078:97  */
-  assign n12521_o = n12518_o & n12520_o;
-  /* TG68K_ALU.vhd:1078:132  */
-  assign n12522_o = set_flags[2];
-  /* TG68K_ALU.vhd:1078:119  */
-  assign n12523_o = ~n12522_o;
-  /* TG68K_ALU.vhd:1078:115  */
-  assign n12524_o = n12521_o & n12523_o;
-  /* TG68K_ALU.vhd:1075:49  */
-  assign n12525_o = n12508_o ? n12515_o : n12524_o;
-  /* TG68K_ALU.vhd:1081:66  */
-  assign n12527_o = n12998_q[2];
   /* TG68K_ALU.vhd:1081:82  */
+  assign n12511_o = ~n12510_o;
+  /* TG68K_ALU.vhd:1081:116  */
+  assign n12512_o = set_flags[2];
+  /* TG68K_ALU.vhd:1081:103  */
+  assign n12513_o = ~n12512_o;
+  /* TG68K_ALU.vhd:1081:99  */
+  assign n12514_o = n12511_o & n12513_o;
+  /* TG68K_ALU.vhd:1081:78  */
+  assign n12515_o = n12509_o | n12514_o;
+  /* TG68K_ALU.vhd:1083:75  */
+  assign n12516_o = n13030_q[0];
+  /* TG68K_ALU.vhd:1083:92  */
+  assign n12517_o = set_flags[0];
+  /* TG68K_ALU.vhd:1083:79  */
+  assign n12518_o = n12516_o ^ n12517_o;
+  /* TG68K_ALU.vhd:1083:111  */
+  assign n12519_o = n13030_q[2];
+  /* TG68K_ALU.vhd:1083:102  */
+  assign n12520_o = ~n12519_o;
+  /* TG68K_ALU.vhd:1083:97  */
+  assign n12521_o = n12518_o & n12520_o;
+  /* TG68K_ALU.vhd:1083:132  */
+  assign n12522_o = set_flags[2];
+  /* TG68K_ALU.vhd:1083:119  */
+  assign n12523_o = ~n12522_o;
+  /* TG68K_ALU.vhd:1083:115  */
+  assign n12524_o = n12521_o & n12523_o;
+  /* TG68K_ALU.vhd:1080:49  */
+  assign n12525_o = n12508_o ? n12515_o : n12524_o;
+  /* TG68K_ALU.vhd:1086:66  */
+  assign n12527_o = n13030_q[2];
+  /* TG68K_ALU.vhd:1086:82  */
   assign n12528_o = set_flags[2];
-  /* TG68K_ALU.vhd:1081:70  */
+  /* TG68K_ALU.vhd:1086:70  */
   assign n12529_o = n12527_o | n12528_o;
-  /* TG68K_ALU.vhd:1082:76  */
+  /* TG68K_ALU.vhd:1087:76  */
   assign n12530_o = last_flags1[0];
-  /* TG68K_ALU.vhd:1082:61  */
+  /* TG68K_ALU.vhd:1087:61  */
   assign n12531_o = ~n12530_o;
-  /* TG68K_ALU.vhd:1083:51  */
+  /* TG68K_ALU.vhd:1088:51  */
   assign n12532_o = exec[31];
-  /* TG68K_ALU.vhd:1084:64  */
+  /* TG68K_ALU.vhd:1089:64  */
   assign n12534_o = exe_datatype == 2'b01;
-  /* TG68K_ALU.vhd:1085:75  */
+  /* TG68K_ALU.vhd:1090:75  */
   assign n12535_o = op1out[15];
-  /* TG68K_ALU.vhd:1087:75  */
+  /* TG68K_ALU.vhd:1092:75  */
   assign n12536_o = op1out[31];
-  /* TG68K_ALU.vhd:1084:49  */
-  assign n12537_o = n12534_o ? n12535_o : n12536_o;
-  /* TG68K_ALU.vhd:1089:58  */
-  assign n12538_o = op1out[15:0];
-  /* TG68K_ALU.vhd:1089:71  */
-  assign n12540_o = n12538_o == 16'b0000000000000000;
-  /* TG68K_ALU.vhd:1089:97  */
-  assign n12542_o = exe_datatype == 2'b01;
-  /* TG68K_ALU.vhd:1089:112  */
-  assign n12543_o = op1out[31:16];
-  /* TG68K_ALU.vhd:1089:126  */
-  assign n12545_o = n12543_o == 16'b0000000000000000;
-  /* TG68K_ALU.vhd:1089:103  */
-  assign n12546_o = n12542_o | n12545_o;
-  /* TG68K_ALU.vhd:1089:80  */
-  assign n12547_o = n12546_o & n12540_o;
   /* TG68K_ALU.vhd:1089:49  */
+  assign n12537_o = n12534_o ? n12535_o : n12536_o;
+  /* TG68K_ALU.vhd:1094:58  */
+  assign n12538_o = op1out[15:0];
+  /* TG68K_ALU.vhd:1094:71  */
+  assign n12540_o = n12538_o == 16'b0000000000000000;
+  /* TG68K_ALU.vhd:1094:97  */
+  assign n12542_o = exe_datatype == 2'b01;
+  /* TG68K_ALU.vhd:1094:112  */
+  assign n12543_o = op1out[31:16];
+  /* TG68K_ALU.vhd:1094:126  */
+  assign n12545_o = n12543_o == 16'b0000000000000000;
+  /* TG68K_ALU.vhd:1094:103  */
+  assign n12546_o = n12542_o | n12545_o;
+  /* TG68K_ALU.vhd:1094:80  */
+  assign n12547_o = n12546_o & n12540_o;
+  /* TG68K_ALU.vhd:1094:49  */
   assign n12550_o = n12547_o ? 1'b1 : 1'b0;
   assign n12553_o = {n12537_o, n12550_o, 1'b0, 1'b0};
   assign n12554_o = data_read[3:0];
   assign n12555_o = data_read[3:0];
-  assign n12556_o = n12998_q[3:0];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12556_o = n13030_q[3:0];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12557_o = n12377_o ? n12555_o : n12556_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12558_o = n12380_o ? n12554_o : n12557_o;
-  /* TG68K_ALU.vhd:1083:41  */
+  /* TG68K_ALU.vhd:1088:41  */
   assign n12559_o = n12532_o ? n12553_o : n12558_o;
   assign n12560_o = {n12531_o, n12529_o, 1'b0, n12525_o};
-  /* TG68K_ALU.vhd:1070:41  */
+  /* TG68K_ALU.vhd:1075:41  */
   assign n12561_o = n12506_o ? n12560_o : n12559_o;
   assign n12562_o = n12561_o[1:0];
   assign n12563_o = data_read[1:0];
   assign n12564_o = data_read[1:0];
-  assign n12565_o = n12998_q[1:0];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12565_o = n13030_q[1:0];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12566_o = n12377_o ? n12564_o : n12565_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12567_o = n12380_o ? n12563_o : n12566_o;
-  /* TG68K_ALU.vhd:1068:41  */
+  /* TG68K_ALU.vhd:1073:41  */
   assign n12568_o = n12504_o ? n12567_o : n12562_o;
   assign n12569_o = n12561_o[2];
-  /* TG68K_ALU.vhd:1068:41  */
+  /* TG68K_ALU.vhd:1073:41  */
   assign n12570_o = n12504_o ? n12505_o : n12569_o;
   assign n12571_o = n12561_o[3];
   assign n12572_o = data_read[3];
   assign n12573_o = data_read[3];
-  assign n12574_o = n12998_q[3];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12574_o = n13030_q[3];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12575_o = n12377_o ? n12573_o : n12574_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12576_o = n12380_o ? n12572_o : n12575_o;
-  /* TG68K_ALU.vhd:1068:41  */
+  /* TG68K_ALU.vhd:1073:41  */
   assign n12577_o = n12504_o ? n12576_o : n12571_o;
   assign n12578_o = {n12577_o, n12570_o, n12568_o};
   assign n12579_o = {n12503_o, bs_v, bs_c};
-  /* TG68K_ALU.vhd:1064:41  */
+  /* TG68K_ALU.vhd:1069:41  */
   assign n12580_o = n12502_o ? n12579_o : n12578_o;
   assign n12581_o = {n12492_o, n12501_o, rot_c};
-  /* TG68K_ALU.vhd:1056:41  */
+  /* TG68K_ALU.vhd:1061:41  */
   assign n12582_o = n12491_o ? n12581_o : n12580_o;
   assign n12583_o = {n12489_o, n12490_o, 2'b00};
-  /* TG68K_ALU.vhd:1050:41  */
+  /* TG68K_ALU.vhd:1055:41  */
   assign n12584_o = n12484_o ? n12583_o : n12582_o;
   assign n12585_o = {n12465_o, n12466_o, set_mv_flag, 1'b0};
-  /* TG68K_ALU.vhd:1045:41  */
+  /* TG68K_ALU.vhd:1050:41  */
   assign n12586_o = n12464_o ? n12585_o : n12584_o;
   assign n12587_o = {n12456_o, n12459_o, 1'b0, 1'b0};
-  /* TG68K_ALU.vhd:1040:41  */
+  /* TG68K_ALU.vhd:1045:41  */
   assign n12588_o = n12455_o ? n12587_o : n12586_o;
-  /* TG68K_ALU.vhd:1032:41  */
+  /* TG68K_ALU.vhd:1037:41  */
   assign n12589_o = n12436_o ? n12452_o : n12588_o;
-  /* TG68K_ALU.vhd:1030:41  */
+  /* TG68K_ALU.vhd:1035:41  */
   assign n12590_o = n12433_o ? set_flags : n12589_o;
   assign n12591_o = {n12430_o, n12590_o};
   assign n12592_o = data_read[4:0];
   assign n12593_o = data_read[4:0];
-  assign n12594_o = n12998_q[4:0];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12594_o = n13030_q[4:0];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12595_o = n12377_o ? n12593_o : n12594_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12596_o = n12380_o ? n12592_o : n12595_o;
-  /* TG68K_ALU.vhd:1020:33  */
+  /* TG68K_ALU.vhd:1025:33  */
   assign n12597_o = n12411_o ? n12591_o : n12596_o;
-  /* TG68K_ALU.vhd:1020:33  */
+  /* TG68K_ALU.vhd:1025:33  */
   assign n12598_o = n12411_o ? n12412_o : last_flags1;
   assign n12599_o = n12597_o[3:0];
-  /* TG68K_ALU.vhd:1010:33  */
+  /* TG68K_ALU.vhd:1015:33  */
   assign n12600_o = z_error ? n12409_o : n12599_o;
   assign n12601_o = n12597_o[4];
   assign n12602_o = data_read[4];
   assign n12603_o = data_read[4];
-  assign n12604_o = n12998_q[4];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12604_o = n13030_q[4];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12605_o = n12377_o ? n12603_o : n12604_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12606_o = n12380_o ? n12602_o : n12605_o;
-  /* TG68K_ALU.vhd:1010:33  */
+  /* TG68K_ALU.vhd:1015:33  */
   assign n12607_o = z_error ? n12606_o : n12601_o;
-  /* TG68K_ALU.vhd:1010:33  */
+  /* TG68K_ALU.vhd:1015:33  */
   assign n12608_o = z_error ? last_flags1 : n12598_o;
   assign n12609_o = {n12607_o, n12600_o};
   assign n12610_o = ccrin[4:0];
-  /* TG68K_ALU.vhd:1008:33  */
+  /* TG68K_ALU.vhd:1013:33  */
   assign n12611_o = n12391_o ? n12610_o : n12609_o;
   assign n12612_o = ccrin[7:5];
   assign n12613_o = data_read[7:5];
   assign n12614_o = data_read[7:5];
-  assign n12615_o = n12998_q[7:5];
-  /* TG68K_ALU.vhd:996:33  */
+  assign n12615_o = n13030_q[7:5];
+  /* TG68K_ALU.vhd:1001:33  */
   assign n12616_o = n12377_o ? n12614_o : n12615_o;
-  /* TG68K_ALU.vhd:999:33  */
+  /* TG68K_ALU.vhd:1004:33  */
   assign n12617_o = n12380_o ? n12613_o : n12616_o;
-  /* TG68K_ALU.vhd:1008:33  */
+  /* TG68K_ALU.vhd:1013:33  */
   assign n12618_o = n12391_o ? n12612_o : n12617_o;
-  /* TG68K_ALU.vhd:1008:33  */
+  /* TG68K_ALU.vhd:1013:33  */
   assign n12624_o = n12391_o ? last_flags1 : n12608_o;
   assign n12625_o = {n12618_o, n12611_o};
-  /* TG68K_ALU.vhd:995:25  */
+  /* TG68K_ALU.vhd:1000:25  */
   assign n12627_o = clkena_lw ? n12624_o : last_flags1;
-  /* TG68K_ALU.vhd:995:25  */
+  /* TG68K_ALU.vhd:1000:25  */
   assign n12628_o = clkena_lw ? n12390_o : asl_vflag;
-  /* TG68K_ALU.vhd:993:25  */
+  /* TG68K_ALU.vhd:998:25  */
   assign n12631_o = reset ? last_flags1 : n12627_o;
-  /* TG68K_ALU.vhd:993:25  */
+  /* TG68K_ALU.vhd:998:25  */
   assign n12632_o = reset ? asl_vflag : n12628_o;
   assign n12634_o = n12629_o[4:0];
   assign n12635_o = n12625_o[4:0];
-  assign n12636_o = n12998_q[4:0];
-  /* TG68K_ALU.vhd:995:25  */
+  assign n12636_o = n13030_q[4:0];
+  /* TG68K_ALU.vhd:1000:25  */
   assign n12637_o = clkena_lw ? n12635_o : n12636_o;
-  /* TG68K_ALU.vhd:993:25  */
+  /* TG68K_ALU.vhd:998:25  */
   assign n12638_o = reset ? n12634_o : n12637_o;
   assign n12639_o = {3'b000, n12638_o};
-  /* TG68K_ALU.vhd:1124:38  */
+  /* TG68K_ALU.vhd:1129:38  */
   assign n12646_o = exe_opcode[15];
-  /* TG68K_ALU.vhd:1125:59  */
-  assign n12647_o = reg_qa[15];
-  /* TG68K_ALU.vhd:1125:49  */
-  assign n12648_o = n12647_o & signedop;
-  /* TG68K_ALU.vhd:1125:33  */
-  assign n12651_o = n12648_o ? 32'b11111111111111111111111111111111 : 32'b00000000000000000000000000000000;
   /* TG68K_ALU.vhd:1130:59  */
-  assign n12652_o = op2out[15];
+  assign n12647_o = reg_qa[15];
   /* TG68K_ALU.vhd:1130:49  */
-  assign n12653_o = n12652_o & signedop;
+  assign n12648_o = n12647_o & signedop;
   /* TG68K_ALU.vhd:1130:33  */
+  assign n12651_o = n12648_o ? 32'b11111111111111111111111111111111 : 32'b00000000000000000000000000000000;
+  /* TG68K_ALU.vhd:1135:59  */
+  assign n12652_o = op2out[15];
+  /* TG68K_ALU.vhd:1135:49  */
+  assign n12653_o = n12652_o & signedop;
+  /* TG68K_ALU.vhd:1135:33  */
   assign n12656_o = n12653_o ? 32'b11111111111111111111111111111111 : 32'b00000000000000000000000000000000;
-  /* TG68K_ALU.vhd:1136:63  */
+  /* TG68K_ALU.vhd:1141:63  */
   assign n12657_o = reg_qa[31:16];
-  /* TG68K_ALU.vhd:1137:63  */
+  /* TG68K_ALU.vhd:1142:63  */
   assign n12658_o = op2out[31:16];
-  /* TG68K_ALU.vhd:1138:59  */
-  assign n12659_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1138:49  */
-  assign n12660_o = n12659_o & signedop;
-  /* TG68K_ALU.vhd:1138:33  */
-  assign n12663_o = n12660_o ? 16'b1111111111111111 : 16'b0000000000000000;
   /* TG68K_ALU.vhd:1143:59  */
-  assign n12664_o = op2out[31];
+  assign n12659_o = reg_qa[31];
   /* TG68K_ALU.vhd:1143:49  */
-  assign n12665_o = n12664_o & signedop;
+  assign n12660_o = n12659_o & signedop;
   /* TG68K_ALU.vhd:1143:33  */
+  assign n12663_o = n12660_o ? 16'b1111111111111111 : 16'b0000000000000000;
+  /* TG68K_ALU.vhd:1148:59  */
+  assign n12664_o = op2out[31];
+  /* TG68K_ALU.vhd:1148:49  */
+  assign n12665_o = n12664_o & signedop;
+  /* TG68K_ALU.vhd:1148:33  */
   assign n12668_o = n12665_o ? 16'b1111111111111111 : 16'b0000000000000000;
   assign n12669_o = {n12663_o, n12657_o};
-  /* TG68K_ALU.vhd:1124:25  */
+  /* TG68K_ALU.vhd:1129:25  */
   assign n12670_o = n12646_o ? n12651_o : n12669_o;
   assign n12671_o = {n12668_o, n12658_o};
-  /* TG68K_ALU.vhd:1124:25  */
+  /* TG68K_ALU.vhd:1129:25  */
   assign n12672_o = n12646_o ? n12656_o : n12671_o;
-  /* TG68K_ALU.vhd:1149:62  */
+  /* TG68K_ALU.vhd:1154:62  */
   assign n12673_o = faktora[31:16];
-  /* TG68K_ALU.vhd:1149:77  */
+  /* TG68K_ALU.vhd:1154:77  */
   assign n12674_o = {n12673_o, faktora};
-  /* TG68K_ALU.vhd:1149:108  */
+  /* TG68K_ALU.vhd:1154:108  */
   assign n12675_o = reg_qa[15:0];
-  /* TG68K_ALU.vhd:1149:100  */
+  /* TG68K_ALU.vhd:1154:100  */
   assign n12676_o = {n12674_o, n12675_o};
-  /* TG68K_ALU.vhd:1149:133  */
+  /* TG68K_ALU.vhd:1154:133  */
   assign n12677_o = faktorb[31:16];
-  /* TG68K_ALU.vhd:1149:148  */
+  /* TG68K_ALU.vhd:1154:148  */
   assign n12678_o = {n12677_o, faktorb};
-  /* TG68K_ALU.vhd:1149:179  */
+  /* TG68K_ALU.vhd:1154:179  */
   assign n12679_o = op2out[15:0];
-  /* TG68K_ALU.vhd:1149:171  */
+  /* TG68K_ALU.vhd:1154:171  */
   assign n12680_o = {n12678_o, n12679_o};
-  /* TG68K_ALU.vhd:1149:123  */
+  /* TG68K_ALU.vhd:1154:123  */
   assign n12681_o = {64'b0, n12676_o};  //  uext
-  /* TG68K_ALU.vhd:1149:123  */
+  /* TG68K_ALU.vhd:1154:123  */
   assign n12682_o = {64'b0, n12680_o};  //  uext
-  /* TG68K_ALU.vhd:1149:123  */
+  /* TG68K_ALU.vhd:1154:123  */
   assign n12683_o = n12681_o * n12682_o; // umul
-  /* TG68K_ALU.vhd:1197:32  */
+  /* TG68K_ALU.vhd:1202:32  */
   assign n12684_o = result_mulu[63:32];
-  /* TG68K_ALU.vhd:1197:46  */
+  /* TG68K_ALU.vhd:1202:46  */
   assign n12686_o = n12684_o == 32'b00000000000000000000000000000000;
-  /* TG68K_ALU.vhd:1197:72  */
+  /* TG68K_ALU.vhd:1202:72  */
   assign n12687_o = ~signedop;
-  /* TG68K_ALU.vhd:1197:91  */
+  /* TG68K_ALU.vhd:1202:91  */
   assign n12688_o = result_mulu[31];
-  /* TG68K_ALU.vhd:1197:95  */
+  /* TG68K_ALU.vhd:1202:95  */
   assign n12689_o = ~n12688_o;
-  /* TG68K_ALU.vhd:1197:77  */
+  /* TG68K_ALU.vhd:1202:77  */
   assign n12690_o = n12687_o | n12689_o;
-  /* TG68K_ALU.vhd:1197:59  */
+  /* TG68K_ALU.vhd:1202:59  */
   assign n12691_o = n12690_o & n12686_o;
-  /* TG68K_ALU.vhd:1198:37  */
+  /* TG68K_ALU.vhd:1203:37  */
   assign n12692_o = result_mulu[63:32];
-  /* TG68K_ALU.vhd:1198:51  */
+  /* TG68K_ALU.vhd:1203:51  */
   assign n12694_o = n12692_o == 32'b11111111111111111111111111111111;
-  /* TG68K_ALU.vhd:1198:64  */
+  /* TG68K_ALU.vhd:1203:64  */
   assign n12695_o = signedop & n12694_o;
-  /* TG68K_ALU.vhd:1198:96  */
+  /* TG68K_ALU.vhd:1203:96  */
   assign n12696_o = result_mulu[31];
-  /* TG68K_ALU.vhd:1198:81  */
+  /* TG68K_ALU.vhd:1203:81  */
   assign n12697_o = n12696_o & n12695_o;
-  /* TG68K_ALU.vhd:1197:102  */
+  /* TG68K_ALU.vhd:1202:102  */
   assign n12698_o = n12691_o | n12697_o;
-  /* TG68K_ALU.vhd:1197:17  */
+  /* TG68K_ALU.vhd:1202:17  */
   assign n12701_o = n12698_o ? 1'b0 : 1'b1;
-  /* TG68K_ALU.vhd:1223:77  */
+  /* TG68K_ALU.vhd:1228:77  */
   assign n12706_o = result_mulu[63:32];
-  /* TG68K_ALU.vhd:1236:32  */
+  /* TG68K_ALU.vhd:1241:32  */
   assign n12714_o = opcode[15];
-  /* TG68K_ALU.vhd:1236:47  */
+  /* TG68K_ALU.vhd:1241:47  */
   assign n12715_o = opcode[8];
-  /* TG68K_ALU.vhd:1236:37  */
+  /* TG68K_ALU.vhd:1241:37  */
   assign n12716_o = n12714_o & n12715_o;
-  /* TG68K_ALU.vhd:1236:66  */
+  /* TG68K_ALU.vhd:1241:66  */
   assign n12717_o = opcode[15];
-  /* TG68K_ALU.vhd:1236:56  */
+  /* TG68K_ALU.vhd:1241:56  */
   assign n12718_o = ~n12717_o;
-  /* TG68K_ALU.vhd:1236:81  */
+  /* TG68K_ALU.vhd:1241:81  */
   assign n12719_o = sndopc[11];
-  /* TG68K_ALU.vhd:1236:71  */
+  /* TG68K_ALU.vhd:1241:71  */
   assign n12720_o = n12718_o & n12719_o;
-  /* TG68K_ALU.vhd:1236:52  */
+  /* TG68K_ALU.vhd:1241:52  */
   assign n12721_o = n12716_o | n12720_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12723_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12724_o = divs & n12723_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12725_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12726_o = divs & n12725_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12727_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12728_o = divs & n12727_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12729_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12730_o = divs & n12729_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12731_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12732_o = divs & n12731_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12733_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12734_o = divs & n12733_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12735_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12736_o = divs & n12735_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12737_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12738_o = divs & n12737_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12739_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12740_o = divs & n12739_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12741_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12742_o = divs & n12741_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12743_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12744_o = divs & n12743_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12745_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12746_o = divs & n12745_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12747_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12748_o = divs & n12747_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12749_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12750_o = divs & n12749_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12751_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12752_o = divs & n12751_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12753_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12754_o = divs & n12753_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12755_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12756_o = divs & n12755_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12757_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12758_o = divs & n12757_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12759_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12760_o = divs & n12759_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12761_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12762_o = divs & n12761_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12763_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12764_o = divs & n12763_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12765_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12766_o = divs & n12765_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12767_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12768_o = divs & n12767_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12769_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12770_o = divs & n12769_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12771_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12772_o = divs & n12771_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12773_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12774_o = divs & n12773_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12775_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12776_o = divs & n12775_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12777_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12778_o = divs & n12777_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12779_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12780_o = divs & n12779_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12781_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12782_o = divs & n12781_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12783_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12784_o = divs & n12783_o;
-  /* TG68K_ALU.vhd:1238:68  */
+  /* TG68K_ALU.vhd:1243:68  */
   assign n12785_o = reg_qa[31];
-  /* TG68K_ALU.vhd:1238:58  */
+  /* TG68K_ALU.vhd:1243:58  */
   assign n12786_o = divs & n12785_o;
   assign n12787_o = {n12724_o, n12726_o, n12728_o, n12730_o};
   assign n12788_o = {n12732_o, n12734_o, n12736_o, n12738_o};
@@ -6303,1142 +6340,1198 @@ module tg68k_alu_1_1_1_1
   assign n12795_o = {n12787_o, n12788_o, n12789_o, n12790_o};
   assign n12796_o = {n12791_o, n12792_o, n12793_o, n12794_o};
   assign n12797_o = {n12795_o, n12796_o};
-  /* TG68K_ALU.vhd:1239:30  */
+  /* TG68K_ALU.vhd:1244:30  */
   assign n12798_o = exe_opcode[15];
-  /* TG68K_ALU.vhd:1239:39  */
+  /* TG68K_ALU.vhd:1244:39  */
   assign n12800_o = n12798_o | 1'b0;
-  /* TG68K_ALU.vhd:1241:52  */
+  /* TG68K_ALU.vhd:1246:52  */
   assign n12801_o = result_div_pre[15];
-  /* TG68K_ALU.vhd:1244:38  */
+  /* TG68K_ALU.vhd:1249:38  */
   assign n12802_o = exe_opcode[14];
-  /* TG68K_ALU.vhd:1244:57  */
+  /* TG68K_ALU.vhd:1249:57  */
   assign n12803_o = sndopc[10];
-  /* TG68K_ALU.vhd:1244:47  */
+  /* TG68K_ALU.vhd:1249:47  */
   assign n12804_o = n12803_o & n12802_o;
-  /* TG68K_ALU.vhd:1244:25  */
+  /* TG68K_ALU.vhd:1249:25  */
   assign n12805_o = n12804_o ? reg_qb : n12797_o;
-  /* TG68K_ALU.vhd:1247:52  */
+  /* TG68K_ALU.vhd:1252:52  */
   assign n12806_o = result_div_pre[31];
-  /* TG68K_ALU.vhd:1239:17  */
+  /* TG68K_ALU.vhd:1244:17  */
   assign n12807_o = n12800_o ? n12801_o : n12806_o;
   assign n12808_o = {n12805_o, reg_qa};
   assign n12809_o = n12808_o[15:0];
-  /* TG68K_ALU.vhd:1239:17  */
+  /* TG68K_ALU.vhd:1244:17  */
   assign n12810_o = n12800_o ? 16'b0000000000000000 : n12809_o;
   assign n12811_o = n12808_o[47:16];
-  /* TG68K_ALU.vhd:1239:17  */
+  /* TG68K_ALU.vhd:1244:17  */
   assign n12812_o = n12800_o ? reg_qa : n12811_o;
   assign n12813_o = n12808_o[63:48];
   assign n12814_o = n12797_o[31:16];
-  /* TG68K_ALU.vhd:1239:17  */
+  /* TG68K_ALU.vhd:1244:17  */
   assign n12815_o = n12800_o ? n12814_o : n12813_o;
-  /* TG68K_ALU.vhd:1249:42  */
+  /* TG68K_ALU.vhd:1254:42  */
   assign n12817_o = opcode[15];
-  /* TG68K_ALU.vhd:1249:46  */
+  /* TG68K_ALU.vhd:1254:46  */
   assign n12818_o = ~n12817_o;
-  /* TG68K_ALU.vhd:1249:33  */
-  assign n12819_o = signedop | n12818_o;
-  /* TG68K_ALU.vhd:1250:44  */
-  assign n12820_o = op2out[31:16];
-  /* TG68K_ALU.vhd:1249:17  */
-  assign n12822_o = n12819_o ? n12820_o : 16'b0000000000000000;
-  /* TG68K_ALU.vhd:1254:43  */
-  assign n12823_o = op2out[31];
   /* TG68K_ALU.vhd:1254:33  */
-  assign n12824_o = n12823_o & signedop;
+  assign n12819_o = signedop | n12818_o;
   /* TG68K_ALU.vhd:1255:44  */
-  assign n12825_o = div_reg[63:31];
-  /* TG68K_ALU.vhd:1255:64  */
-  assign n12827_o = {1'b1, op2out};
-  /* TG68K_ALU.vhd:1255:59  */
-  assign n12828_o = n12825_o + n12827_o;
-  /* TG68K_ALU.vhd:1257:44  */
-  assign n12829_o = div_reg[63:31];
-  /* TG68K_ALU.vhd:1257:64  */
-  assign n12831_o = {1'b0, op2outext};
-  /* TG68K_ALU.vhd:1257:94  */
-  assign n12832_o = op2out[15:0];
-  /* TG68K_ALU.vhd:1257:87  */
-  assign n12833_o = {n12831_o, n12832_o};
-  /* TG68K_ALU.vhd:1257:59  */
-  assign n12834_o = n12829_o - n12833_o;
+  assign n12820_o = op2out[31:16];
   /* TG68K_ALU.vhd:1254:17  */
+  assign n12822_o = n12819_o ? n12820_o : 16'b0000000000000000;
+  /* TG68K_ALU.vhd:1259:43  */
+  assign n12823_o = op2out[31];
+  /* TG68K_ALU.vhd:1259:33  */
+  assign n12824_o = n12823_o & signedop;
+  /* TG68K_ALU.vhd:1260:44  */
+  assign n12825_o = div_reg[63:31];
+  /* TG68K_ALU.vhd:1260:64  */
+  assign n12827_o = {1'b1, op2out};
+  /* TG68K_ALU.vhd:1260:59  */
+  assign n12828_o = n12825_o + n12827_o;
+  /* TG68K_ALU.vhd:1262:44  */
+  assign n12829_o = div_reg[63:31];
+  /* TG68K_ALU.vhd:1262:64  */
+  assign n12831_o = {1'b0, op2outext};
+  /* TG68K_ALU.vhd:1262:94  */
+  assign n12832_o = op2out[15:0];
+  /* TG68K_ALU.vhd:1262:87  */
+  assign n12833_o = {n12831_o, n12832_o};
+  /* TG68K_ALU.vhd:1262:59  */
+  assign n12834_o = n12829_o - n12833_o;
+  /* TG68K_ALU.vhd:1259:17  */
   assign n12835_o = n12824_o ? n12828_o : n12834_o;
-  /* TG68K_ALU.vhd:1262:43  */
+  /* TG68K_ALU.vhd:1267:43  */
   assign n12836_o = div_sub[32];
-  /* TG68K_ALU.vhd:1265:58  */
+  /* TG68K_ALU.vhd:1270:58  */
   assign n12837_o = div_reg[62:31];
-  /* TG68K_ALU.vhd:1267:58  */
+  /* TG68K_ALU.vhd:1272:58  */
   assign n12838_o = div_sub[31:0];
-  /* TG68K_ALU.vhd:1264:17  */
+  /* TG68K_ALU.vhd:1269:17  */
   assign n12839_o = div_bit ? n12837_o : n12838_o;
-  /* TG68K_ALU.vhd:1269:49  */
+  /* TG68K_ALU.vhd:1274:49  */
   assign n12840_o = div_reg[30:0];
-  /* TG68K_ALU.vhd:1269:63  */
+  /* TG68K_ALU.vhd:1274:63  */
   assign n12841_o = ~div_bit;
-  /* TG68K_ALU.vhd:1269:62  */
+  /* TG68K_ALU.vhd:1274:62  */
   assign n12842_o = {n12840_o, n12841_o};
-  /* TG68K_ALU.vhd:1272:66  */
-  assign n12843_o = div_quot[31:0];
-  /* TG68K_ALU.vhd:1272:57  */
-  assign n12845_o = 32'b00000000000000000000000000000000 - n12843_o;
-  /* TG68K_ALU.vhd:1275:64  */
-  assign n12846_o = div_quot[31:0];
-  /* TG68K_ALU.vhd:1271:17  */
-  assign n12847_o = div_neg ? n12845_o : n12846_o;
-  /* TG68K_ALU.vhd:1278:44  */
-  assign n12848_o = ~div_bit;
-  /* TG68K_ALU.vhd:1278:34  */
-  assign n12849_o = nozero | n12848_o;
-  /* TG68K_ALU.vhd:1278:50  */
-  assign n12850_o = signedop & n12849_o;
-  /* TG68K_ALU.vhd:1278:78  */
-  assign n12851_o = op2out[31];
-  /* TG68K_ALU.vhd:1278:83  */
-  assign n12852_o = n12851_o ^ op1_sign;
-  /* TG68K_ALU.vhd:1278:96  */
-  assign n12853_o = n12852_o ^ div_qsign;
-  /* TG68K_ALU.vhd:1278:67  */
-  assign n12854_o = n12853_o & n12850_o;
-  /* TG68K_ALU.vhd:1279:37  */
-  assign n12855_o = ~signedop;
-  /* TG68K_ALU.vhd:1279:54  */
-  assign n12856_o = div_over[32];
-  /* TG68K_ALU.vhd:1279:58  */
-  assign n12857_o = ~n12856_o;
-  /* TG68K_ALU.vhd:1279:42  */
-  assign n12858_o = n12857_o & n12855_o;
-  /* TG68K_ALU.vhd:1279:25  */
-  assign n12859_o = n12854_o | n12858_o;
-  /* TG68K_ALU.vhd:1279:65  */
-  assign n12861_o = 1'b1 & n12859_o;
-  /* TG68K_ALU.vhd:1278:17  */
-  assign n12864_o = n12861_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:1290:47  */
-  assign n12870_o = micro_state != 7'b1011010;
-  /* TG68K_ALU.vhd:1294:47  */
-  assign n12873_o = micro_state == 7'b1010101;
-  /* TG68K_ALU.vhd:1296:65  */
-  assign n12874_o = dividend[63];
-  /* TG68K_ALU.vhd:1296:53  */
-  assign n12875_o = n12874_o & divs;
-  /* TG68K_ALU.vhd:1298:61  */
-  assign n12877_o = 64'b0000000000000000000000000000000000000000000000000000000000000000 - dividend;
-  /* TG68K_ALU.vhd:1296:41  */
-  assign n12878_o = n12875_o ? n12877_o : dividend;
-  /* TG68K_ALU.vhd:1296:41  */
-  assign n12881_o = n12875_o ? 1'b1 : 1'b0;
-  /* TG68K_ALU.vhd:1305:51  */
-  assign n12882_o = ~div_bit;
-  /* TG68K_ALU.vhd:1305:63  */
-  assign n12883_o = n12882_o | nozero;
-  /* TG68K_ALU.vhd:1294:33  */
-  assign n12884_o = n12873_o ? n12878_o : div_quot;
-  /* TG68K_ALU.vhd:1294:33  */
-  assign n12886_o = n12873_o ? 1'b0 : n12883_o;
-  /* TG68K_ALU.vhd:1307:47  */
-  assign n12889_o = micro_state == 7'b1010110;
-  /* TG68K_ALU.vhd:1308:72  */
-  assign n12890_o = op2out[31];
-  /* TG68K_ALU.vhd:1308:77  */
-  assign n12891_o = n12890_o ^ op1_sign;
-  /* TG68K_ALU.vhd:1308:61  */
-  assign n12892_o = signedop & n12891_o;
-  /* TG68K_ALU.vhd:1312:73  */
-  assign n12893_o = div_reg[63:32];
-  /* TG68K_ALU.vhd:1312:65  */
-  assign n12895_o = {1'b0, n12893_o};
-  /* TG68K_ALU.vhd:1312:93  */
-  assign n12897_o = {1'b0, op2outext};
-  /* TG68K_ALU.vhd:1312:123  */
-  assign n12898_o = op2out[15:0];
-  /* TG68K_ALU.vhd:1312:116  */
-  assign n12899_o = {n12897_o, n12898_o};
-  /* TG68K_ALU.vhd:1312:88  */
-  assign n12900_o = n12895_o - n12899_o;
-  /* TG68K_ALU.vhd:1315:40  */
-  assign n12903_o = exec[68];
-  /* TG68K_ALU.vhd:1315:56  */
-  assign n12904_o = ~n12903_o;
-  /* TG68K_ALU.vhd:1318:87  */
-  assign n12905_o = div_quot[63:32];
-  /* TG68K_ALU.vhd:1318:78  */
-  assign n12907_o = 32'b00000000000000000000000000000000 - n12905_o;
-  /* TG68K_ALU.vhd:1320:85  */
-  assign n12908_o = div_quot[63:32];
-  /* TG68K_ALU.vhd:1317:41  */
-  assign n12909_o = op1_sign ? n12907_o : n12908_o;
-  assign n12910_o = {n12909_o, result_div_pre};
-  /* TG68K_ALU.vhd:1289:25  */
-  assign n12912_o = n12904_o & clkena_lw;
-  /* TG68K_ALU.vhd:1289:25  */
-  assign n12913_o = n12870_o & clkena_lw;
-  /* TG68K_ALU.vhd:1289:25  */
-  assign n12915_o = n12889_o & clkena_lw;
-  /* TG68K_ALU.vhd:1289:25  */
-  assign n12916_o = n12889_o & clkena_lw;
-  /* TG68K_ALU.vhd:1289:25  */
-  assign n12919_o = n12873_o & clkena_lw;
-  assign n12929_o = {n10082_o, n10079_o};
-  assign n12930_o = {n10233_o, n10226_o, n10219_o};
-  assign n12931_o = {n10211_o, n10210_o, n10205_o, n10163_o};
-  /* TG68K_ALU.vhd:992:17  */
+  /* TG68K_ALU.vhd:1276:43  */
+  assign n12843_o = op2out[31];
+  /* TG68K_ALU.vhd:1276:33  */
+  assign n12844_o = n12843_o & signedop;
+  /* TG68K_ALU.vhd:1277:46  */
+  assign n12845_o = div_quot[63:31];
+  /* TG68K_ALU.vhd:1277:66  */
+  assign n12847_o = {1'b1, op2out};
+  /* TG68K_ALU.vhd:1277:61  */
+  assign n12848_o = n12845_o + n12847_o;
+  /* TG68K_ALU.vhd:1279:46  */
+  assign n12849_o = div_quot[63:31];
+  /* TG68K_ALU.vhd:1279:66  */
+  assign n12851_o = {1'b0, op2outext};
+  /* TG68K_ALU.vhd:1279:96  */
+  assign n12852_o = op2out[15:0];
+  /* TG68K_ALU.vhd:1279:89  */
+  assign n12853_o = {n12851_o, n12852_o};
+  /* TG68K_ALU.vhd:1279:61  */
+  assign n12854_o = n12849_o - n12853_o;
+  /* TG68K_ALU.vhd:1276:17  */
+  assign n12855_o = n12844_o ? n12848_o : n12854_o;
+  /* TG68K_ALU.vhd:1284:45  */
+  assign n12856_o = div_sub2[32];
+  /* TG68K_ALU.vhd:1287:60  */
+  assign n12857_o = div_quot[62:31];
+  /* TG68K_ALU.vhd:1289:60  */
+  assign n12858_o = div_sub2[31:0];
+  /* TG68K_ALU.vhd:1286:17  */
+  assign n12859_o = div_bit2 ? n12857_o : n12858_o;
+  /* TG68K_ALU.vhd:1291:51  */
+  assign n12860_o = div_quot[30:0];
+  /* TG68K_ALU.vhd:1291:65  */
+  assign n12861_o = ~div_bit2;
+  /* TG68K_ALU.vhd:1291:64  */
+  assign n12862_o = {n12860_o, n12861_o};
+  /* TG68K_ALU.vhd:1294:66  */
+  assign n12863_o = div_quot[31:0];
+  /* TG68K_ALU.vhd:1294:57  */
+  assign n12865_o = 32'b00000000000000000000000000000000 - n12863_o;
+  /* TG68K_ALU.vhd:1297:64  */
+  assign n12866_o = div_quot[31:0];
+  /* TG68K_ALU.vhd:1293:17  */
+  assign n12867_o = div_neg ? n12865_o : n12866_o;
+  /* TG68K_ALU.vhd:1300:44  */
+  assign n12868_o = ~div_bit;
+  /* TG68K_ALU.vhd:1300:34  */
+  assign n12869_o = nozero | n12868_o;
+  /* TG68K_ALU.vhd:1300:50  */
+  assign n12870_o = signedop & n12869_o;
+  /* TG68K_ALU.vhd:1300:78  */
+  assign n12871_o = op2out[31];
+  /* TG68K_ALU.vhd:1300:83  */
+  assign n12872_o = n12871_o ^ op1_sign;
+  /* TG68K_ALU.vhd:1300:96  */
+  assign n12873_o = n12872_o ^ div_qsign;
+  /* TG68K_ALU.vhd:1300:67  */
+  assign n12874_o = n12873_o & n12870_o;
+  /* TG68K_ALU.vhd:1301:37  */
+  assign n12875_o = ~signedop;
+  /* TG68K_ALU.vhd:1301:54  */
+  assign n12876_o = div_over[32];
+  /* TG68K_ALU.vhd:1301:58  */
+  assign n12877_o = ~n12876_o;
+  /* TG68K_ALU.vhd:1301:42  */
+  assign n12878_o = n12877_o & n12875_o;
+  /* TG68K_ALU.vhd:1301:25  */
+  assign n12879_o = n12874_o | n12878_o;
+  /* TG68K_ALU.vhd:1301:65  */
+  assign n12881_o = 1'b1 & n12879_o;
+  /* TG68K_ALU.vhd:1300:17  */
+  assign n12884_o = n12881_o ? 1'b1 : 1'b0;
+  /* TG68K_ALU.vhd:1312:47  */
+  assign n12890_o = micro_state != 7'b1011010;
+  /* TG68K_ALU.vhd:1316:47  */
+  assign n12893_o = micro_state == 7'b1010101;
+  /* TG68K_ALU.vhd:1318:65  */
+  assign n12894_o = dividend[63];
+  /* TG68K_ALU.vhd:1318:53  */
+  assign n12895_o = n12894_o & divs;
+  /* TG68K_ALU.vhd:1320:61  */
+  assign n12897_o = 64'b0000000000000000000000000000000000000000000000000000000000000000 - dividend;
+  /* TG68K_ALU.vhd:1318:41  */
+  assign n12898_o = n12895_o ? n12897_o : dividend;
+  /* TG68K_ALU.vhd:1318:41  */
+  assign n12901_o = n12895_o ? 1'b1 : 1'b0;
+  /* TG68K_ALU.vhd:1325:50  */
+  assign n12903_o = micro_state == 7'b1010111;
+  /* TG68K_ALU.vhd:1325:70  */
+  assign n12905_o = micro_state == 7'b1011000;
+  /* TG68K_ALU.vhd:1325:56  */
+  assign n12906_o = n12903_o | n12905_o;
+  /* TG68K_ALU.vhd:1329:51  */
+  assign n12907_o = ~div_bit;
+  /* TG68K_ALU.vhd:1329:66  */
+  assign n12908_o = ~div_bit2;
+  /* TG68K_ALU.vhd:1329:63  */
+  assign n12909_o = n12907_o | n12908_o;
+  /* TG68K_ALU.vhd:1329:79  */
+  assign n12910_o = n12909_o | nozero;
+  /* TG68K_ALU.vhd:1332:51  */
+  assign n12911_o = ~div_bit;
+  /* TG68K_ALU.vhd:1332:63  */
+  assign n12912_o = n12911_o | nozero;
+  /* TG68K_ALU.vhd:1325:33  */
+  assign n12913_o = n12906_o ? div_quot2 : div_quot;
+  /* TG68K_ALU.vhd:1325:33  */
+  assign n12914_o = n12906_o ? n12910_o : n12912_o;
+  /* TG68K_ALU.vhd:1316:33  */
+  assign n12915_o = n12893_o ? n12898_o : n12913_o;
+  /* TG68K_ALU.vhd:1316:33  */
+  assign n12917_o = n12893_o ? 1'b0 : n12914_o;
+  /* TG68K_ALU.vhd:1334:47  */
+  assign n12920_o = micro_state == 7'b1010110;
+  /* TG68K_ALU.vhd:1335:72  */
+  assign n12921_o = op2out[31];
+  /* TG68K_ALU.vhd:1335:77  */
+  assign n12922_o = n12921_o ^ op1_sign;
+  /* TG68K_ALU.vhd:1335:61  */
+  assign n12923_o = signedop & n12922_o;
+  /* TG68K_ALU.vhd:1339:73  */
+  assign n12924_o = div_reg[63:32];
+  /* TG68K_ALU.vhd:1339:65  */
+  assign n12926_o = {1'b0, n12924_o};
+  /* TG68K_ALU.vhd:1339:93  */
+  assign n12928_o = {1'b0, op2outext};
+  /* TG68K_ALU.vhd:1339:123  */
+  assign n12929_o = op2out[15:0];
+  /* TG68K_ALU.vhd:1339:116  */
+  assign n12930_o = {n12928_o, n12929_o};
+  /* TG68K_ALU.vhd:1339:88  */
+  assign n12931_o = n12926_o - n12930_o;
+  /* TG68K_ALU.vhd:1342:40  */
+  assign n12934_o = exec[68];
+  /* TG68K_ALU.vhd:1342:56  */
+  assign n12935_o = ~n12934_o;
+  /* TG68K_ALU.vhd:1345:87  */
+  assign n12936_o = div_quot[63:32];
+  /* TG68K_ALU.vhd:1345:78  */
+  assign n12938_o = 32'b00000000000000000000000000000000 - n12936_o;
+  /* TG68K_ALU.vhd:1347:85  */
+  assign n12939_o = div_quot[63:32];
+  /* TG68K_ALU.vhd:1344:41  */
+  assign n12940_o = op1_sign ? n12938_o : n12939_o;
+  assign n12941_o = {n12940_o, result_div_pre};
+  /* TG68K_ALU.vhd:1311:25  */
+  assign n12943_o = n12935_o & clkena_lw;
+  /* TG68K_ALU.vhd:1311:25  */
+  assign n12944_o = n12890_o & clkena_lw;
+  /* TG68K_ALU.vhd:1311:25  */
+  assign n12946_o = n12920_o & clkena_lw;
+  /* TG68K_ALU.vhd:1311:25  */
+  assign n12947_o = n12920_o & clkena_lw;
+  /* TG68K_ALU.vhd:1311:25  */
+  assign n12950_o = n12893_o & clkena_lw;
+  assign n12960_o = {n10082_o, n10079_o};
+  assign n12961_o = {n10233_o, n10226_o, n10219_o};
+  assign n12962_o = {n10211_o, n10210_o, n10205_o, n10163_o};
+  /* TG68K_ALU.vhd:997:17  */
   always @(posedge clk)
-    n12932_q <= n12631_o;
-  /* TG68K_ALU.vhd:992:17  */
-  assign n12933_o = {n10255_o, n10293_o};
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12934_o = n12912_o ? n12910_o : result_div;
-  /* TG68K_ALU.vhd:1288:17  */
+    n12963_q <= n12631_o;
+  /* TG68K_ALU.vhd:997:17  */
+  assign n12964_o = {n10255_o, n10293_o};
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12965_o = n12943_o ? n12941_o : result_div;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12935_q <= n12934_o;
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12936_o = n12913_o ? n12864_o : v_flag;
-  /* TG68K_ALU.vhd:1288:17  */
+    n12966_q <= n12965_o;
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12967_o = n12944_o ? n12884_o : v_flag;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12937_q <= n12936_o;
-  /* TG68K_ALU.vhd:992:17  */
+    n12968_q <= n12967_o;
+  /* TG68K_ALU.vhd:997:17  */
   always @(posedge clk)
-    n12938_q <= n12632_o;
-  /* TG68K_ALU.vhd:442:17  */
-  assign n12940_o = clkena_lw ? n10314_o : bchg;
-  /* TG68K_ALU.vhd:442:17  */
+    n12969_q <= n12632_o;
+  /* TG68K_ALU.vhd:447:17  */
+  assign n12971_o = clkena_lw ? n10314_o : bchg;
+  /* TG68K_ALU.vhd:447:17  */
   always @(posedge clk)
-    n12941_q <= n12940_o;
-  /* TG68K_ALU.vhd:442:17  */
-  assign n12942_o = clkena_lw ? n10318_o : bset;
-  /* TG68K_ALU.vhd:442:17  */
+    n12972_q <= n12971_o;
+  /* TG68K_ALU.vhd:447:17  */
+  assign n12973_o = clkena_lw ? n10318_o : bset;
+  /* TG68K_ALU.vhd:447:17  */
   always @(posedge clk)
-    n12943_q <= n12942_o;
-  assign n12947_o = mulu_reg[31:0];
-  /* TG68K_ALU.vhd:1207:17  */
-  assign n12948_o = clkena_lw ? n12706_o : n12947_o;
-  /* TG68K_ALU.vhd:1207:17  */
-  always @(posedge clk)
-    n12949_q <= n12948_o;
-  assign n12951_o = {32'bZ, n12949_q};
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12953_o = clkena_lw ? n12884_o : div_reg;
-  /* TG68K_ALU.vhd:1288:17  */
-  always @(posedge clk)
-    n12954_q <= n12953_o;
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12955_o = {n12839_o, n12842_o};
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12957_o = n12915_o ? n12892_o : div_neg;
-  /* TG68K_ALU.vhd:1288:17  */
-  always @(posedge clk)
-    n12958_q <= n12957_o;
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12959_o = n12916_o ? n12900_o : div_over;
-  /* TG68K_ALU.vhd:1288:17  */
-  always @(posedge clk)
-    n12960_q <= n12959_o;
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12961_o = clkena_lw ? n12886_o : nozero;
-  /* TG68K_ALU.vhd:1288:17  */
-  always @(posedge clk)
-    n12962_q <= n12961_o;
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12963_o = {n12815_o, n12812_o, n12810_o};
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12964_o = clkena_lw ? divs : signedop;
-  /* TG68K_ALU.vhd:1288:17  */
-  always @(posedge clk)
-    n12965_q <= n12964_o;
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n12966_o = n12919_o ? n12881_o : op1_sign;
-  /* TG68K_ALU.vhd:1288:17  */
-  always @(posedge clk)
-    n12967_q <= n12966_o;
-  assign n12970_o = {n10893_o, n10881_o, n10866_o, n10851_o, n10836_o, n10821_o, n10806_o, n10791_o, n10776_o, n10761_o, n10746_o, n10731_o, n10716_o, n10701_o, n10686_o, n10671_o, n10656_o, n10641_o, n10626_o, n10611_o, n10596_o, n10581_o, n10566_o, n10551_o, n10536_o, n10521_o, n10506_o, n10491_o, n10476_o, n10461_o, n10446_o, n10430_o};
-  assign n12972_o = {n11656_o, n11646_o, n11629_o, n11612_o, n11595_o, n11578_o, n11561_o, n11544_o, n11527_o, n11510_o, n11493_o, n11476_o, n11459_o, n11442_o, n11425_o, n11408_o, n11391_o, n11374_o, n11357_o, n11340_o, n11323_o, n11306_o, n11289_o, n11272_o, n11255_o, n11238_o, n11221_o, n11204_o, n11187_o, n11170_o, n11153_o, n11136_o, n11119_o, n11102_o, n11085_o, n11068_o, n11051_o, n11034_o, n11017_o, n11000_o};
-  assign n12973_o = {n10894_o, n10886_o, n10871_o, n10856_o, n10841_o, n10826_o, n10811_o, n10796_o, n10781_o, n10766_o, n10751_o, n10736_o, n10721_o, n10706_o, n10691_o, n10676_o, n10661_o, n10646_o, n10631_o, n10616_o, n10601_o, n10586_o, n10571_o, n10556_o, n10541_o, n10526_o, n10511_o, n10496_o, n10481_o, n10466_o, n10451_o, n10435_o};
-  assign n12975_o = {n10950_o, n10951_o};
-  assign n12976_o = {n11740_o, n11769_o, n11766_o};
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12977_o = clkena_lw ? n10377_o : bf_bset;
-  /* TG68K_ALU.vhd:483:17  */
-  always @(posedge clk)
-    n12978_q <= n12977_o;
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12979_o = clkena_lw ? n10381_o : bf_bchg;
-  /* TG68K_ALU.vhd:483:17  */
+    n12974_q <= n12973_o;
+  assign n12978_o = mulu_reg[31:0];
+  /* TG68K_ALU.vhd:1212:17  */
+  assign n12979_o = clkena_lw ? n12706_o : n12978_o;
+  /* TG68K_ALU.vhd:1212:17  */
   always @(posedge clk)
     n12980_q <= n12979_o;
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12981_o = clkena_lw ? n10385_o : bf_ins;
-  /* TG68K_ALU.vhd:483:17  */
+  assign n12982_o = {32'bZ, n12980_q};
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12984_o = clkena_lw ? n12915_o : div_reg;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12982_q <= n12981_o;
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12983_o = clkena_lw ? n10389_o : bf_exts;
-  /* TG68K_ALU.vhd:483:17  */
+    n12985_q <= n12984_o;
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12986_o = {n12839_o, n12842_o};
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12988_o = n12946_o ? n12923_o : div_neg;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12984_q <= n12983_o;
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12985_o = clkena_lw ? n10393_o : bf_fffo;
-  /* TG68K_ALU.vhd:483:17  */
+    n12989_q <= n12988_o;
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12990_o = {n12859_o, n12862_o};
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12991_o = n12947_o ? n12931_o : div_over;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12986_q <= n12985_o;
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12987_o = clkena_lw ? n10402_o : bf_d32;
-  /* TG68K_ALU.vhd:483:17  */
+    n12992_q <= n12991_o;
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12993_o = clkena_lw ? n12917_o : nozero;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12988_q <= n12987_o;
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12989_o = clkena_lw ? n10396_o : bf_s32;
-  /* TG68K_ALU.vhd:483:17  */
-  always @(posedge clk)
-    n12990_q <= n12989_o;
-  assign n12992_o = {n12267_o, n12265_o, n12262_o, n12259_o, n12256_o, n12269_o};
-  assign n12993_o = {n11941_o, n11938_o, n11942_o, n11936_o, n11940_o};
-  assign n12994_o = {n12202_o, n12204_o};
-  assign n12995_o = {n12283_o, n12278_o, n12289_o};
-  /* TG68K_ALU.vhd:483:17  */
-  assign n12996_o = clkena_lw ? n10404_o : n12997_q;
-  /* TG68K_ALU.vhd:483:17  */
+    n12994_q <= n12993_o;
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12995_o = {n12815_o, n12812_o, n12810_o};
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12996_o = clkena_lw ? divs : signedop;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
     n12997_q <= n12996_o;
-  /* TG68K_ALU.vhd:992:17  */
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n12998_o = n12950_o ? n12901_o : op1_sign;
+  /* TG68K_ALU.vhd:1310:17  */
   always @(posedge clk)
-    n12998_q <= n12639_o;
+    n12999_q <= n12998_o;
+  assign n13002_o = {n10893_o, n10881_o, n10866_o, n10851_o, n10836_o, n10821_o, n10806_o, n10791_o, n10776_o, n10761_o, n10746_o, n10731_o, n10716_o, n10701_o, n10686_o, n10671_o, n10656_o, n10641_o, n10626_o, n10611_o, n10596_o, n10581_o, n10566_o, n10551_o, n10536_o, n10521_o, n10506_o, n10491_o, n10476_o, n10461_o, n10446_o, n10430_o};
+  assign n13004_o = {n11656_o, n11646_o, n11629_o, n11612_o, n11595_o, n11578_o, n11561_o, n11544_o, n11527_o, n11510_o, n11493_o, n11476_o, n11459_o, n11442_o, n11425_o, n11408_o, n11391_o, n11374_o, n11357_o, n11340_o, n11323_o, n11306_o, n11289_o, n11272_o, n11255_o, n11238_o, n11221_o, n11204_o, n11187_o, n11170_o, n11153_o, n11136_o, n11119_o, n11102_o, n11085_o, n11068_o, n11051_o, n11034_o, n11017_o, n11000_o};
+  assign n13005_o = {n10894_o, n10886_o, n10871_o, n10856_o, n10841_o, n10826_o, n10811_o, n10796_o, n10781_o, n10766_o, n10751_o, n10736_o, n10721_o, n10706_o, n10691_o, n10676_o, n10661_o, n10646_o, n10631_o, n10616_o, n10601_o, n10586_o, n10571_o, n10556_o, n10541_o, n10526_o, n10511_o, n10496_o, n10481_o, n10466_o, n10451_o, n10435_o};
+  assign n13007_o = {n10950_o, n10951_o};
+  assign n13008_o = {n11740_o, n11769_o, n11766_o};
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13009_o = clkena_lw ? n10377_o : bf_bset;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13010_q <= n13009_o;
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13011_o = clkena_lw ? n10381_o : bf_bchg;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13012_q <= n13011_o;
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13013_o = clkena_lw ? n10385_o : bf_ins;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13014_q <= n13013_o;
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13015_o = clkena_lw ? n10389_o : bf_exts;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13016_q <= n13015_o;
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13017_o = clkena_lw ? n10393_o : bf_fffo;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13018_q <= n13017_o;
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13019_o = clkena_lw ? n10402_o : bf_d32;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13020_q <= n13019_o;
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13021_o = clkena_lw ? n10396_o : bf_s32;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13022_q <= n13021_o;
+  assign n13024_o = {n12267_o, n12265_o, n12262_o, n12259_o, n12256_o, n12269_o};
+  assign n13025_o = {n11941_o, n11938_o, n11942_o, n11936_o, n11940_o};
+  assign n13026_o = {n12202_o, n12204_o};
+  assign n13027_o = {n12283_o, n12278_o, n12289_o};
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13028_o = clkena_lw ? n10404_o : n13029_q;
+  /* TG68K_ALU.vhd:488:17  */
+  always @(posedge clk)
+    n13029_q <= n13028_o;
+  /* TG68K_ALU.vhd:997:17  */
+  always @(posedge clk)
+    n13030_q <= n12639_o;
   /* TG68K_ALU.vhd:76:17  */
-  assign n12999_o = op1out[0];
+  assign n13031_o = op1out[0];
   /* TG68K_ALU.vhd:75:17  */
-  assign n13000_o = op1out[1];
+  assign n13032_o = op1out[1];
   /* TG68K_ALU.vhd:74:17  */
-  assign n13001_o = op1out[2];
+  assign n13033_o = op1out[2];
   /* TG68K_ALU.vhd:73:17  */
-  assign n13002_o = op1out[3];
+  assign n13034_o = op1out[3];
   /* TG68K_ALU.vhd:72:17  */
-  assign n13003_o = op1out[4];
+  assign n13035_o = op1out[4];
   /* TG68K_ALU.vhd:66:17  */
-  assign n13004_o = op1out[5];
-  /* TG68K_ALU.vhd:483:17  */
-  assign n13005_o = op1out[6];
-  assign n13006_o = op1out[7];
-  assign n13007_o = op1out[8];
-  assign n13008_o = op1out[9];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13009_o = op1out[10];
-  assign n13010_o = op1out[11];
-  assign n13011_o = op1out[12];
-  assign n13012_o = op1out[13];
-  assign n13013_o = op1out[14];
-  /* TG68K_ALU.vhd:442:17  */
-  assign n13014_o = op1out[15];
-  /* TG68K_ALU.vhd:992:17  */
-  assign n13015_o = op1out[16];
-  assign n13016_o = op1out[17];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13017_o = op1out[18];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13018_o = op1out[19];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13019_o = op1out[20];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13020_o = op1out[21];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13021_o = op1out[22];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13022_o = op1out[23];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13023_o = op1out[24];
-  /* TG68K_ALU.vhd:1288:17  */
-  assign n13024_o = op1out[25];
-  /* TG68K_ALU.vhd:1286:1  */
-  assign n13025_o = op1out[26];
-  assign n13026_o = op1out[27];
-  assign n13027_o = op1out[28];
-  /* TG68K_ALU.vhd:1233:1  */
-  assign n13028_o = op1out[29];
-  assign n13029_o = op1out[30];
-  /* TG68K_ALU.vhd:1207:17  */
-  assign n13030_o = op1out[31];
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13031_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  assign n13036_o = op1out[5];
+  /* TG68K_ALU.vhd:488:17  */
+  assign n13037_o = op1out[6];
+  assign n13038_o = op1out[7];
+  assign n13039_o = op1out[8];
+  assign n13040_o = op1out[9];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13041_o = op1out[10];
+  assign n13042_o = op1out[11];
+  assign n13043_o = op1out[12];
+  assign n13044_o = op1out[13];
+  assign n13045_o = op1out[14];
+  /* TG68K_ALU.vhd:447:17  */
+  assign n13046_o = op1out[15];
+  /* TG68K_ALU.vhd:997:17  */
+  assign n13047_o = op1out[16];
+  assign n13048_o = op1out[17];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13049_o = op1out[18];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13050_o = op1out[19];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13051_o = op1out[20];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13052_o = op1out[21];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13053_o = op1out[22];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13054_o = op1out[23];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13055_o = op1out[24];
+  /* TG68K_ALU.vhd:1310:17  */
+  assign n13056_o = op1out[25];
+  /* TG68K_ALU.vhd:1308:1  */
+  assign n13057_o = op1out[26];
+  assign n13058_o = op1out[27];
+  assign n13059_o = op1out[28];
+  /* TG68K_ALU.vhd:1238:1  */
+  assign n13060_o = op1out[29];
+  assign n13061_o = op1out[30];
+  /* TG68K_ALU.vhd:1212:17  */
+  assign n13062_o = op1out[31];
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13063_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13031_o)
-      2'b00: n13032_o = n12999_o;
-      2'b01: n13032_o = n13000_o;
-      2'b10: n13032_o = n13001_o;
-      2'b11: n13032_o = n13002_o;
+    case (n13063_o)
+      2'b00: n13064_o = n13031_o;
+      2'b01: n13064_o = n13032_o;
+      2'b10: n13064_o = n13033_o;
+      2'b11: n13064_o = n13034_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13033_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13065_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13033_o)
-      2'b00: n13034_o = n13003_o;
-      2'b01: n13034_o = n13004_o;
-      2'b10: n13034_o = n13005_o;
-      2'b11: n13034_o = n13006_o;
+    case (n13065_o)
+      2'b00: n13066_o = n13035_o;
+      2'b01: n13066_o = n13036_o;
+      2'b10: n13066_o = n13037_o;
+      2'b11: n13066_o = n13038_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13035_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13067_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13035_o)
-      2'b00: n13036_o = n13007_o;
-      2'b01: n13036_o = n13008_o;
-      2'b10: n13036_o = n13009_o;
-      2'b11: n13036_o = n13010_o;
+    case (n13067_o)
+      2'b00: n13068_o = n13039_o;
+      2'b01: n13068_o = n13040_o;
+      2'b10: n13068_o = n13041_o;
+      2'b11: n13068_o = n13042_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13037_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13069_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13037_o)
-      2'b00: n13038_o = n13011_o;
-      2'b01: n13038_o = n13012_o;
-      2'b10: n13038_o = n13013_o;
-      2'b11: n13038_o = n13014_o;
+    case (n13069_o)
+      2'b00: n13070_o = n13043_o;
+      2'b01: n13070_o = n13044_o;
+      2'b10: n13070_o = n13045_o;
+      2'b11: n13070_o = n13046_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13039_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13071_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13039_o)
-      2'b00: n13040_o = n13015_o;
-      2'b01: n13040_o = n13016_o;
-      2'b10: n13040_o = n13017_o;
-      2'b11: n13040_o = n13018_o;
+    case (n13071_o)
+      2'b00: n13072_o = n13047_o;
+      2'b01: n13072_o = n13048_o;
+      2'b10: n13072_o = n13049_o;
+      2'b11: n13072_o = n13050_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13041_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13073_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13041_o)
-      2'b00: n13042_o = n13019_o;
-      2'b01: n13042_o = n13020_o;
-      2'b10: n13042_o = n13021_o;
-      2'b11: n13042_o = n13022_o;
+    case (n13073_o)
+      2'b00: n13074_o = n13051_o;
+      2'b01: n13074_o = n13052_o;
+      2'b10: n13074_o = n13053_o;
+      2'b11: n13074_o = n13054_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13043_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13075_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13043_o)
-      2'b00: n13044_o = n13023_o;
-      2'b01: n13044_o = n13024_o;
-      2'b10: n13044_o = n13025_o;
-      2'b11: n13044_o = n13026_o;
+    case (n13075_o)
+      2'b00: n13076_o = n13055_o;
+      2'b01: n13076_o = n13056_o;
+      2'b10: n13076_o = n13057_o;
+      2'b11: n13076_o = n13058_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13045_o = bit_number[1:0];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13077_o = bit_number[1:0];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13045_o)
-      2'b00: n13046_o = n13027_o;
-      2'b01: n13046_o = n13028_o;
-      2'b10: n13046_o = n13029_o;
-      2'b11: n13046_o = n13030_o;
+    case (n13077_o)
+      2'b00: n13078_o = n13059_o;
+      2'b01: n13078_o = n13060_o;
+      2'b10: n13078_o = n13061_o;
+      2'b11: n13078_o = n13062_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13047_o = bit_number[3:2];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13079_o = bit_number[3:2];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13047_o)
-      2'b00: n13048_o = n13032_o;
-      2'b01: n13048_o = n13034_o;
-      2'b10: n13048_o = n13036_o;
-      2'b11: n13048_o = n13038_o;
+    case (n13079_o)
+      2'b00: n13080_o = n13064_o;
+      2'b01: n13080_o = n13066_o;
+      2'b10: n13080_o = n13068_o;
+      2'b11: n13080_o = n13070_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13049_o = bit_number[3:2];
-  /* TG68K_ALU.vhd:470:37  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13081_o = bit_number[3:2];
+  /* TG68K_ALU.vhd:475:37  */
   always @*
-    case (n13049_o)
-      2'b00: n13050_o = n13040_o;
-      2'b01: n13050_o = n13042_o;
-      2'b10: n13050_o = n13044_o;
-      2'b11: n13050_o = n13046_o;
+    case (n13081_o)
+      2'b00: n13082_o = n13072_o;
+      2'b01: n13082_o = n13074_o;
+      2'b10: n13082_o = n13076_o;
+      2'b11: n13082_o = n13078_o;
     endcase
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13051_o = bit_number[4];
-  /* TG68K_ALU.vhd:470:37  */
-  assign n13052_o = n13051_o ? n13050_o : n13048_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13053_o = bit_number[4];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13054_o = ~n13053_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13055_o = bit_number[3];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13056_o = ~n13055_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13057_o = n13054_o & n13056_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13058_o = n13054_o & n13055_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13059_o = n13053_o & n13056_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13060_o = n13053_o & n13055_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13061_o = bit_number[2];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13062_o = ~n13061_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13063_o = n13057_o & n13062_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13064_o = n13057_o & n13061_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13065_o = n13058_o & n13062_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13066_o = n13058_o & n13061_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13067_o = n13059_o & n13062_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13068_o = n13059_o & n13061_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13069_o = n13060_o & n13062_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13070_o = n13060_o & n13061_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13071_o = bit_number[1];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13072_o = ~n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13073_o = n13063_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13074_o = n13063_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13075_o = n13064_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13076_o = n13064_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13077_o = n13065_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13078_o = n13065_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13079_o = n13066_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13080_o = n13066_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13081_o = n13067_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13082_o = n13067_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13083_o = n13068_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13084_o = n13068_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13085_o = n13069_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13086_o = n13069_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13087_o = n13070_o & n13072_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13088_o = n13070_o & n13071_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13089_o = bit_number[0];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13090_o = ~n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13091_o = n13073_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13092_o = n13073_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13093_o = n13074_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13094_o = n13074_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13095_o = n13075_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13096_o = n13075_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13097_o = n13076_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13098_o = n13076_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13099_o = n13077_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13100_o = n13077_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13101_o = n13078_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13102_o = n13078_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13103_o = n13079_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13104_o = n13079_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13105_o = n13080_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13106_o = n13080_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13107_o = n13081_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13108_o = n13081_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13109_o = n13082_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13110_o = n13082_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13111_o = n13083_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13112_o = n13083_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13113_o = n13084_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13114_o = n13084_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13115_o = n13085_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13116_o = n13085_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13117_o = n13086_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13118_o = n13086_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13119_o = n13087_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13120_o = n13087_o & n13089_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13121_o = n13088_o & n13090_o;
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13122_o = n13088_o & n13089_o;
-  /* TG68K_ALU.vhd:714:65  */
-  assign n13123_o = op1out[0];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13124_o = n13091_o ? n10350_o : n13123_o;
-  assign n13125_o = op1out[1];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13126_o = n13092_o ? n10350_o : n13125_o;
-  assign n13127_o = op1out[2];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13128_o = n13093_o ? n10350_o : n13127_o;
-  assign n13129_o = op1out[3];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13130_o = n13094_o ? n10350_o : n13129_o;
-  assign n13131_o = op1out[4];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13132_o = n13095_o ? n10350_o : n13131_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13133_o = op1out[5];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13134_o = n13096_o ? n10350_o : n13133_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13135_o = op1out[6];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13136_o = n13097_o ? n10350_o : n13135_o;
-  assign n13137_o = op1out[7];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13138_o = n13098_o ? n10350_o : n13137_o;
-  assign n13139_o = op1out[8];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13140_o = n13099_o ? n10350_o : n13139_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13141_o = op1out[9];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13142_o = n13100_o ? n10350_o : n13141_o;
-  assign n13143_o = op1out[10];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13144_o = n13101_o ? n10350_o : n13143_o;
-  assign n13145_o = op1out[11];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13146_o = n13102_o ? n10350_o : n13145_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13147_o = op1out[12];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13148_o = n13103_o ? n10350_o : n13147_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13149_o = op1out[13];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13150_o = n13104_o ? n10350_o : n13149_o;
-  assign n13151_o = op1out[14];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13152_o = n13105_o ? n10350_o : n13151_o;
-  assign n13153_o = op1out[15];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13154_o = n13106_o ? n10350_o : n13153_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13155_o = op1out[16];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13156_o = n13107_o ? n10350_o : n13155_o;
-  assign n13157_o = op1out[17];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13158_o = n13108_o ? n10350_o : n13157_o;
-  assign n13159_o = op1out[18];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13160_o = n13109_o ? n10350_o : n13159_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13161_o = op1out[19];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13162_o = n13110_o ? n10350_o : n13161_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13163_o = op1out[20];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13164_o = n13111_o ? n10350_o : n13163_o;
-  assign n13165_o = op1out[21];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13166_o = n13112_o ? n10350_o : n13165_o;
-  assign n13167_o = op1out[22];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13168_o = n13113_o ? n10350_o : n13167_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13169_o = op1out[23];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13170_o = n13114_o ? n10350_o : n13169_o;
-  assign n13171_o = op1out[24];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13172_o = n13115_o ? n10350_o : n13171_o;
-  assign n13173_o = op1out[25];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13174_o = n13116_o ? n10350_o : n13173_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13175_o = op1out[26];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13176_o = n13117_o ? n10350_o : n13175_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13177_o = op1out[27];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13178_o = n13118_o ? n10350_o : n13177_o;
-  assign n13179_o = op1out[28];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13180_o = n13119_o ? n10350_o : n13179_o;
-  assign n13181_o = op1out[29];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13182_o = n13120_o ? n10350_o : n13181_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13183_o = op1out[30];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13184_o = n13121_o ? n10350_o : n13183_o;
-  assign n13185_o = op1out[31];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13186_o = n13122_o ? n10350_o : n13185_o;
-  assign n13187_o = {n13186_o, n13184_o, n13182_o, n13180_o, n13178_o, n13176_o, n13174_o, n13172_o, n13170_o, n13168_o, n13166_o, n13164_o, n13162_o, n13160_o, n13158_o, n13156_o, n13154_o, n13152_o, n13150_o, n13148_o, n13146_o, n13144_o, n13142_o, n13140_o, n13138_o, n13136_o, n13134_o, n13132_o, n13130_o, n13128_o, n13126_o, n13124_o};
-  /* TG68K_ALU.vhd:472:26  */
-  assign n13188_o = datareg[0];
-  /* TG68K_ALU.vhd:472:17  */
-  assign n13189_o = datareg[1];
-  assign n13190_o = datareg[2];
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13191_o = datareg[3];
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13192_o = datareg[4];
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13193_o = datareg[5];
-  assign n13194_o = datareg[6];
-  assign n13195_o = datareg[7];
-  assign n13196_o = datareg[8];
-  assign n13197_o = datareg[9];
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13198_o = datareg[10];
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13199_o = datareg[11];
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13200_o = datareg[12];
-  assign n13201_o = datareg[13];
-  assign n13202_o = datareg[14];
-  assign n13203_o = datareg[15];
-  assign n13204_o = datareg[16];
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13205_o = datareg[17];
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13206_o = datareg[18];
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13207_o = datareg[19];
-  assign n13208_o = datareg[20];
-  assign n13209_o = datareg[21];
-  assign n13210_o = datareg[22];
-  assign n13211_o = datareg[23];
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13212_o = datareg[24];
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13213_o = datareg[25];
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13214_o = datareg[26];
-  assign n13215_o = datareg[27];
-  assign n13216_o = datareg[28];
-  assign n13217_o = datareg[29];
-  assign n13218_o = datareg[30];
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13219_o = datareg[31];
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13220_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13083_o = bit_number[4];
+  /* TG68K_ALU.vhd:475:37  */
+  assign n13084_o = n13083_o ? n13082_o : n13080_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13085_o = bit_number[4];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13086_o = ~n13085_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13087_o = bit_number[3];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13088_o = ~n13087_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13089_o = n13086_o & n13088_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13090_o = n13086_o & n13087_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13091_o = n13085_o & n13088_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13092_o = n13085_o & n13087_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13093_o = bit_number[2];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13094_o = ~n13093_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13095_o = n13089_o & n13094_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13096_o = n13089_o & n13093_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13097_o = n13090_o & n13094_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13098_o = n13090_o & n13093_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13099_o = n13091_o & n13094_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13100_o = n13091_o & n13093_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13101_o = n13092_o & n13094_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13102_o = n13092_o & n13093_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13103_o = bit_number[1];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13104_o = ~n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13105_o = n13095_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13106_o = n13095_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13107_o = n13096_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13108_o = n13096_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13109_o = n13097_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13110_o = n13097_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13111_o = n13098_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13112_o = n13098_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13113_o = n13099_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13114_o = n13099_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13115_o = n13100_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13116_o = n13100_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13117_o = n13101_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13118_o = n13101_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13119_o = n13102_o & n13104_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13120_o = n13102_o & n13103_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13121_o = bit_number[0];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13122_o = ~n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13123_o = n13105_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13124_o = n13105_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13125_o = n13106_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13126_o = n13106_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13127_o = n13107_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13128_o = n13107_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13129_o = n13108_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13130_o = n13108_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13131_o = n13109_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13132_o = n13109_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13133_o = n13110_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13134_o = n13110_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13135_o = n13111_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13136_o = n13111_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13137_o = n13112_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13138_o = n13112_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13139_o = n13113_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13140_o = n13113_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13141_o = n13114_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13142_o = n13114_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13143_o = n13115_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13144_o = n13115_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13145_o = n13116_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13146_o = n13116_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13147_o = n13117_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13148_o = n13117_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13149_o = n13118_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13150_o = n13118_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13151_o = n13119_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13152_o = n13119_o & n13121_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13153_o = n13120_o & n13122_o;
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13154_o = n13120_o & n13121_o;
+  /* TG68K_ALU.vhd:719:65  */
+  assign n13155_o = op1out[0];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13156_o = n13123_o ? n10350_o : n13155_o;
+  assign n13157_o = op1out[1];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13158_o = n13124_o ? n10350_o : n13157_o;
+  assign n13159_o = op1out[2];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13160_o = n13125_o ? n10350_o : n13159_o;
+  assign n13161_o = op1out[3];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13162_o = n13126_o ? n10350_o : n13161_o;
+  assign n13163_o = op1out[4];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13164_o = n13127_o ? n10350_o : n13163_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13165_o = op1out[5];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13166_o = n13128_o ? n10350_o : n13165_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13167_o = op1out[6];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13168_o = n13129_o ? n10350_o : n13167_o;
+  assign n13169_o = op1out[7];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13170_o = n13130_o ? n10350_o : n13169_o;
+  assign n13171_o = op1out[8];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13172_o = n13131_o ? n10350_o : n13171_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13173_o = op1out[9];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13174_o = n13132_o ? n10350_o : n13173_o;
+  assign n13175_o = op1out[10];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13176_o = n13133_o ? n10350_o : n13175_o;
+  assign n13177_o = op1out[11];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13178_o = n13134_o ? n10350_o : n13177_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13179_o = op1out[12];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13180_o = n13135_o ? n10350_o : n13179_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13181_o = op1out[13];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13182_o = n13136_o ? n10350_o : n13181_o;
+  assign n13183_o = op1out[14];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13184_o = n13137_o ? n10350_o : n13183_o;
+  assign n13185_o = op1out[15];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13186_o = n13138_o ? n10350_o : n13185_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13187_o = op1out[16];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13188_o = n13139_o ? n10350_o : n13187_o;
+  assign n13189_o = op1out[17];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13190_o = n13140_o ? n10350_o : n13189_o;
+  assign n13191_o = op1out[18];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13192_o = n13141_o ? n10350_o : n13191_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13193_o = op1out[19];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13194_o = n13142_o ? n10350_o : n13193_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13195_o = op1out[20];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13196_o = n13143_o ? n10350_o : n13195_o;
+  assign n13197_o = op1out[21];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13198_o = n13144_o ? n10350_o : n13197_o;
+  assign n13199_o = op1out[22];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13200_o = n13145_o ? n10350_o : n13199_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13201_o = op1out[23];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13202_o = n13146_o ? n10350_o : n13201_o;
+  assign n13203_o = op1out[24];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13204_o = n13147_o ? n10350_o : n13203_o;
+  assign n13205_o = op1out[25];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13206_o = n13148_o ? n10350_o : n13205_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13207_o = op1out[26];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13208_o = n13149_o ? n10350_o : n13207_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13209_o = op1out[27];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13210_o = n13150_o ? n10350_o : n13209_o;
+  assign n13211_o = op1out[28];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13212_o = n13151_o ? n10350_o : n13211_o;
+  assign n13213_o = op1out[29];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13214_o = n13152_o ? n10350_o : n13213_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13215_o = op1out[30];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13216_o = n13153_o ? n10350_o : n13215_o;
+  assign n13217_o = op1out[31];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13218_o = n13154_o ? n10350_o : n13217_o;
+  assign n13219_o = {n13218_o, n13216_o, n13214_o, n13212_o, n13210_o, n13208_o, n13206_o, n13204_o, n13202_o, n13200_o, n13198_o, n13196_o, n13194_o, n13192_o, n13190_o, n13188_o, n13186_o, n13184_o, n13182_o, n13180_o, n13178_o, n13176_o, n13174_o, n13172_o, n13170_o, n13168_o, n13166_o, n13164_o, n13162_o, n13160_o, n13158_o, n13156_o};
+  /* TG68K_ALU.vhd:477:26  */
+  assign n13220_o = datareg[0];
+  /* TG68K_ALU.vhd:477:17  */
+  assign n13221_o = datareg[1];
+  assign n13222_o = datareg[2];
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13223_o = datareg[3];
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13224_o = datareg[4];
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13225_o = datareg[5];
+  assign n13226_o = datareg[6];
+  assign n13227_o = datareg[7];
+  assign n13228_o = datareg[8];
+  assign n13229_o = datareg[9];
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13230_o = datareg[10];
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13231_o = datareg[11];
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13232_o = datareg[12];
+  assign n13233_o = datareg[13];
+  assign n13234_o = datareg[14];
+  assign n13235_o = datareg[15];
+  assign n13236_o = datareg[16];
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13237_o = datareg[17];
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13238_o = datareg[18];
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13239_o = datareg[19];
+  assign n13240_o = datareg[20];
+  assign n13241_o = datareg[21];
+  assign n13242_o = datareg[22];
+  assign n13243_o = datareg[23];
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13244_o = datareg[24];
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13245_o = datareg[25];
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13246_o = datareg[26];
+  assign n13247_o = datareg[27];
+  assign n13248_o = datareg[28];
+  assign n13249_o = datareg[29];
+  assign n13250_o = datareg[30];
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13251_o = datareg[31];
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13252_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13220_o)
-      2'b00: n13221_o = n13188_o;
-      2'b01: n13221_o = n13189_o;
-      2'b10: n13221_o = n13190_o;
-      2'b11: n13221_o = n13191_o;
+    case (n13252_o)
+      2'b00: n13253_o = n13220_o;
+      2'b01: n13253_o = n13221_o;
+      2'b10: n13253_o = n13222_o;
+      2'b11: n13253_o = n13223_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13222_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13254_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13222_o)
-      2'b00: n13223_o = n13192_o;
-      2'b01: n13223_o = n13193_o;
-      2'b10: n13223_o = n13194_o;
-      2'b11: n13223_o = n13195_o;
+    case (n13254_o)
+      2'b00: n13255_o = n13224_o;
+      2'b01: n13255_o = n13225_o;
+      2'b10: n13255_o = n13226_o;
+      2'b11: n13255_o = n13227_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13224_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13256_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13224_o)
-      2'b00: n13225_o = n13196_o;
-      2'b01: n13225_o = n13197_o;
-      2'b10: n13225_o = n13198_o;
-      2'b11: n13225_o = n13199_o;
+    case (n13256_o)
+      2'b00: n13257_o = n13228_o;
+      2'b01: n13257_o = n13229_o;
+      2'b10: n13257_o = n13230_o;
+      2'b11: n13257_o = n13231_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13226_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13258_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13226_o)
-      2'b00: n13227_o = n13200_o;
-      2'b01: n13227_o = n13201_o;
-      2'b10: n13227_o = n13202_o;
-      2'b11: n13227_o = n13203_o;
+    case (n13258_o)
+      2'b00: n13259_o = n13232_o;
+      2'b01: n13259_o = n13233_o;
+      2'b10: n13259_o = n13234_o;
+      2'b11: n13259_o = n13235_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13228_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13260_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13228_o)
-      2'b00: n13229_o = n13204_o;
-      2'b01: n13229_o = n13205_o;
-      2'b10: n13229_o = n13206_o;
-      2'b11: n13229_o = n13207_o;
+    case (n13260_o)
+      2'b00: n13261_o = n13236_o;
+      2'b01: n13261_o = n13237_o;
+      2'b10: n13261_o = n13238_o;
+      2'b11: n13261_o = n13239_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13230_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13262_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13230_o)
-      2'b00: n13231_o = n13208_o;
-      2'b01: n13231_o = n13209_o;
-      2'b10: n13231_o = n13210_o;
-      2'b11: n13231_o = n13211_o;
+    case (n13262_o)
+      2'b00: n13263_o = n13240_o;
+      2'b01: n13263_o = n13241_o;
+      2'b10: n13263_o = n13242_o;
+      2'b11: n13263_o = n13243_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13232_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13264_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13232_o)
-      2'b00: n13233_o = n13212_o;
-      2'b01: n13233_o = n13213_o;
-      2'b10: n13233_o = n13214_o;
-      2'b11: n13233_o = n13215_o;
+    case (n13264_o)
+      2'b00: n13265_o = n13244_o;
+      2'b01: n13265_o = n13245_o;
+      2'b10: n13265_o = n13246_o;
+      2'b11: n13265_o = n13247_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13234_o = n10896_o[1:0];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13266_o = n10896_o[1:0];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13234_o)
-      2'b00: n13235_o = n13216_o;
-      2'b01: n13235_o = n13217_o;
-      2'b10: n13235_o = n13218_o;
-      2'b11: n13235_o = n13219_o;
+    case (n13266_o)
+      2'b00: n13267_o = n13248_o;
+      2'b01: n13267_o = n13249_o;
+      2'b10: n13267_o = n13250_o;
+      2'b11: n13267_o = n13251_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13236_o = n10896_o[3:2];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13268_o = n10896_o[3:2];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13236_o)
-      2'b00: n13237_o = n13221_o;
-      2'b01: n13237_o = n13223_o;
-      2'b10: n13237_o = n13225_o;
-      2'b11: n13237_o = n13227_o;
+    case (n13268_o)
+      2'b00: n13269_o = n13253_o;
+      2'b01: n13269_o = n13255_o;
+      2'b10: n13269_o = n13257_o;
+      2'b11: n13269_o = n13259_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13238_o = n10896_o[3:2];
-  /* TG68K_ALU.vhd:533:36  */
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13270_o = n10896_o[3:2];
+  /* TG68K_ALU.vhd:538:36  */
   always @*
-    case (n13238_o)
-      2'b00: n13239_o = n13229_o;
-      2'b01: n13239_o = n13231_o;
-      2'b10: n13239_o = n13233_o;
-      2'b11: n13239_o = n13235_o;
+    case (n13270_o)
+      2'b00: n13271_o = n13261_o;
+      2'b01: n13271_o = n13263_o;
+      2'b10: n13271_o = n13265_o;
+      2'b11: n13271_o = n13267_o;
     endcase
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13240_o = n10896_o[4];
-  /* TG68K_ALU.vhd:533:36  */
-  assign n13241_o = n13240_o ? n13239_o : n13237_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13242_o = bit_msb[5];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13243_o = ~n13242_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13244_o = bit_msb[4];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13245_o = ~n13244_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13246_o = n13243_o & n13245_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13247_o = n13243_o & n13244_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13248_o = n13242_o & n13245_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13249_o = bit_msb[3];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13250_o = ~n13249_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13251_o = n13246_o & n13250_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13252_o = n13246_o & n13249_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13253_o = n13247_o & n13250_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13254_o = n13247_o & n13249_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13255_o = n13248_o & n13250_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13256_o = bit_msb[2];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13257_o = ~n13256_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13258_o = n13251_o & n13257_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13259_o = n13251_o & n13256_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13260_o = n13252_o & n13257_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13261_o = n13252_o & n13256_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13262_o = n13253_o & n13257_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13263_o = n13253_o & n13256_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13264_o = n13254_o & n13257_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13265_o = n13254_o & n13256_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13266_o = n13255_o & n13257_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13267_o = bit_msb[1];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13268_o = ~n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13269_o = n13258_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13270_o = n13258_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13271_o = n13259_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13272_o = n13259_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13273_o = n13260_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13274_o = n13260_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13275_o = n13261_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13276_o = n13261_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13277_o = n13262_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13278_o = n13262_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13279_o = n13263_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13280_o = n13263_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13281_o = n13264_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13282_o = n13264_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13283_o = n13265_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13284_o = n13265_o & n13267_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13285_o = n13266_o & n13268_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13286_o = bit_msb[0];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13287_o = ~n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13288_o = n13269_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13289_o = n13269_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13290_o = n13270_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13291_o = n13270_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13292_o = n13271_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13293_o = n13271_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13294_o = n13272_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13295_o = n13272_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13296_o = n13273_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13297_o = n13273_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13298_o = n13274_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13299_o = n13274_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13300_o = n13275_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13301_o = n13275_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13302_o = n13276_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13303_o = n13276_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13304_o = n13277_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13305_o = n13277_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13306_o = n13278_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13307_o = n13278_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13308_o = n13279_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13309_o = n13279_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13310_o = n13280_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13311_o = n13280_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13312_o = n13281_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13313_o = n13281_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13314_o = n13282_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13315_o = n13282_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13316_o = n13283_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13317_o = n13283_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13318_o = n13284_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13319_o = n13284_o & n13286_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13320_o = n13285_o & n13287_o;
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13321_o = n13285_o & n13286_o;
-  assign n13322_o = n11907_o[0];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13323_o = n13288_o ? 1'b1 : n13322_o;
-  assign n13324_o = n11907_o[1];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13325_o = n13289_o ? 1'b1 : n13324_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13326_o = n11907_o[2];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13327_o = n13290_o ? 1'b1 : n13326_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13328_o = n11907_o[3];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13329_o = n13291_o ? 1'b1 : n13328_o;
-  assign n13330_o = n11907_o[4];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13331_o = n13292_o ? 1'b1 : n13330_o;
-  assign n13332_o = n11907_o[5];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13333_o = n13293_o ? 1'b1 : n13332_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13334_o = n11907_o[6];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13335_o = n13294_o ? 1'b1 : n13334_o;
-  assign n13336_o = n11907_o[7];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13337_o = n13295_o ? 1'b1 : n13336_o;
-  assign n13338_o = n11907_o[8];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13339_o = n13296_o ? 1'b1 : n13338_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13340_o = n11907_o[9];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13341_o = n13297_o ? 1'b1 : n13340_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13342_o = n11907_o[10];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13343_o = n13298_o ? 1'b1 : n13342_o;
-  assign n13344_o = n11907_o[11];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13345_o = n13299_o ? 1'b1 : n13344_o;
-  assign n13346_o = n11907_o[12];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13347_o = n13300_o ? 1'b1 : n13346_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13348_o = n11907_o[13];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13349_o = n13301_o ? 1'b1 : n13348_o;
-  assign n13350_o = n11907_o[14];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13351_o = n13302_o ? 1'b1 : n13350_o;
-  assign n13352_o = n11907_o[15];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13353_o = n13303_o ? 1'b1 : n13352_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13354_o = n11907_o[16];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13355_o = n13304_o ? 1'b1 : n13354_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13356_o = n11907_o[17];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13357_o = n13305_o ? 1'b1 : n13356_o;
-  assign n13358_o = n11907_o[18];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13359_o = n13306_o ? 1'b1 : n13358_o;
-  assign n13360_o = n11907_o[19];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13361_o = n13307_o ? 1'b1 : n13360_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13362_o = n11907_o[20];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13363_o = n13308_o ? 1'b1 : n13362_o;
-  assign n13364_o = n11907_o[21];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13365_o = n13309_o ? 1'b1 : n13364_o;
-  assign n13366_o = n11907_o[22];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13367_o = n13310_o ? 1'b1 : n13366_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13368_o = n11907_o[23];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13369_o = n13311_o ? 1'b1 : n13368_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13370_o = n11907_o[24];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13371_o = n13312_o ? 1'b1 : n13370_o;
-  assign n13372_o = n11907_o[25];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13373_o = n13313_o ? 1'b1 : n13372_o;
-  assign n13374_o = n11907_o[26];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13375_o = n13314_o ? 1'b1 : n13374_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13376_o = n11907_o[27];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13377_o = n13315_o ? 1'b1 : n13376_o;
-  assign n13378_o = n11907_o[28];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13379_o = n13316_o ? 1'b1 : n13378_o;
-  assign n13380_o = n11907_o[29];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13381_o = n13317_o ? 1'b1 : n13380_o;
-  /* TG68K_ALU.vhd:618:17  */
-  assign n13382_o = n11907_o[30];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13383_o = n13318_o ? 1'b1 : n13382_o;
-  /* TG68K_ALU.vhd:612:17  */
-  assign n13384_o = n11907_o[31];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13385_o = n13319_o ? 1'b1 : n13384_o;
-  assign n13386_o = n11907_o[32];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13387_o = n13320_o ? 1'b1 : n13386_o;
-  assign n13388_o = n11907_o[33];
-  /* TG68K_ALU.vhd:798:17  */
-  assign n13389_o = n13321_o ? 1'b1 : n13388_o;
-  /* TG68K_ALU.vhd:609:17  */
-  assign n13390_o = {n13389_o, n13387_o, n13385_o, n13383_o, n13381_o, n13379_o, n13377_o, n13375_o, n13373_o, n13371_o, n13369_o, n13367_o, n13365_o, n13363_o, n13361_o, n13359_o, n13357_o, n13355_o, n13353_o, n13351_o, n13349_o, n13347_o, n13345_o, n13343_o, n13341_o, n13339_o, n13337_o, n13335_o, n13333_o, n13331_o, n13329_o, n13327_o, n13325_o, n13323_o};
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13272_o = n10896_o[4];
+  /* TG68K_ALU.vhd:538:36  */
+  assign n13273_o = n13272_o ? n13271_o : n13269_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13274_o = bit_msb[5];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13275_o = ~n13274_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13276_o = bit_msb[4];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13277_o = ~n13276_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13278_o = n13275_o & n13277_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13279_o = n13275_o & n13276_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13280_o = n13274_o & n13277_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13281_o = bit_msb[3];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13282_o = ~n13281_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13283_o = n13278_o & n13282_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13284_o = n13278_o & n13281_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13285_o = n13279_o & n13282_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13286_o = n13279_o & n13281_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13287_o = n13280_o & n13282_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13288_o = bit_msb[2];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13289_o = ~n13288_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13290_o = n13283_o & n13289_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13291_o = n13283_o & n13288_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13292_o = n13284_o & n13289_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13293_o = n13284_o & n13288_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13294_o = n13285_o & n13289_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13295_o = n13285_o & n13288_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13296_o = n13286_o & n13289_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13297_o = n13286_o & n13288_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13298_o = n13287_o & n13289_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13299_o = bit_msb[1];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13300_o = ~n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13301_o = n13290_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13302_o = n13290_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13303_o = n13291_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13304_o = n13291_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13305_o = n13292_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13306_o = n13292_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13307_o = n13293_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13308_o = n13293_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13309_o = n13294_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13310_o = n13294_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13311_o = n13295_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13312_o = n13295_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13313_o = n13296_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13314_o = n13296_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13315_o = n13297_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13316_o = n13297_o & n13299_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13317_o = n13298_o & n13300_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13318_o = bit_msb[0];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13319_o = ~n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13320_o = n13301_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13321_o = n13301_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13322_o = n13302_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13323_o = n13302_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13324_o = n13303_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13325_o = n13303_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13326_o = n13304_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13327_o = n13304_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13328_o = n13305_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13329_o = n13305_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13330_o = n13306_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13331_o = n13306_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13332_o = n13307_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13333_o = n13307_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13334_o = n13308_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13335_o = n13308_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13336_o = n13309_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13337_o = n13309_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13338_o = n13310_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13339_o = n13310_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13340_o = n13311_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13341_o = n13311_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13342_o = n13312_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13343_o = n13312_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13344_o = n13313_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13345_o = n13313_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13346_o = n13314_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13347_o = n13314_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13348_o = n13315_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13349_o = n13315_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13350_o = n13316_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13351_o = n13316_o & n13318_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13352_o = n13317_o & n13319_o;
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13353_o = n13317_o & n13318_o;
+  assign n13354_o = n11907_o[0];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13355_o = n13320_o ? 1'b1 : n13354_o;
+  assign n13356_o = n11907_o[1];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13357_o = n13321_o ? 1'b1 : n13356_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13358_o = n11907_o[2];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13359_o = n13322_o ? 1'b1 : n13358_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13360_o = n11907_o[3];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13361_o = n13323_o ? 1'b1 : n13360_o;
+  assign n13362_o = n11907_o[4];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13363_o = n13324_o ? 1'b1 : n13362_o;
+  assign n13364_o = n11907_o[5];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13365_o = n13325_o ? 1'b1 : n13364_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13366_o = n11907_o[6];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13367_o = n13326_o ? 1'b1 : n13366_o;
+  assign n13368_o = n11907_o[7];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13369_o = n13327_o ? 1'b1 : n13368_o;
+  assign n13370_o = n11907_o[8];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13371_o = n13328_o ? 1'b1 : n13370_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13372_o = n11907_o[9];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13373_o = n13329_o ? 1'b1 : n13372_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13374_o = n11907_o[10];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13375_o = n13330_o ? 1'b1 : n13374_o;
+  assign n13376_o = n11907_o[11];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13377_o = n13331_o ? 1'b1 : n13376_o;
+  assign n13378_o = n11907_o[12];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13379_o = n13332_o ? 1'b1 : n13378_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13380_o = n11907_o[13];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13381_o = n13333_o ? 1'b1 : n13380_o;
+  assign n13382_o = n11907_o[14];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13383_o = n13334_o ? 1'b1 : n13382_o;
+  assign n13384_o = n11907_o[15];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13385_o = n13335_o ? 1'b1 : n13384_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13386_o = n11907_o[16];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13387_o = n13336_o ? 1'b1 : n13386_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13388_o = n11907_o[17];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13389_o = n13337_o ? 1'b1 : n13388_o;
+  assign n13390_o = n11907_o[18];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13391_o = n13338_o ? 1'b1 : n13390_o;
+  assign n13392_o = n11907_o[19];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13393_o = n13339_o ? 1'b1 : n13392_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13394_o = n11907_o[20];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13395_o = n13340_o ? 1'b1 : n13394_o;
+  assign n13396_o = n11907_o[21];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13397_o = n13341_o ? 1'b1 : n13396_o;
+  assign n13398_o = n11907_o[22];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13399_o = n13342_o ? 1'b1 : n13398_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13400_o = n11907_o[23];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13401_o = n13343_o ? 1'b1 : n13400_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13402_o = n11907_o[24];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13403_o = n13344_o ? 1'b1 : n13402_o;
+  assign n13404_o = n11907_o[25];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13405_o = n13345_o ? 1'b1 : n13404_o;
+  assign n13406_o = n11907_o[26];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13407_o = n13346_o ? 1'b1 : n13406_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13408_o = n11907_o[27];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13409_o = n13347_o ? 1'b1 : n13408_o;
+  assign n13410_o = n11907_o[28];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13411_o = n13348_o ? 1'b1 : n13410_o;
+  assign n13412_o = n11907_o[29];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13413_o = n13349_o ? 1'b1 : n13412_o;
+  /* TG68K_ALU.vhd:623:17  */
+  assign n13414_o = n11907_o[30];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13415_o = n13350_o ? 1'b1 : n13414_o;
+  /* TG68K_ALU.vhd:617:17  */
+  assign n13416_o = n11907_o[31];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13417_o = n13351_o ? 1'b1 : n13416_o;
+  assign n13418_o = n11907_o[32];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13419_o = n13352_o ? 1'b1 : n13418_o;
+  assign n13420_o = n11907_o[33];
+  /* TG68K_ALU.vhd:803:17  */
+  assign n13421_o = n13353_o ? 1'b1 : n13420_o;
+  /* TG68K_ALU.vhd:614:17  */
+  assign n13422_o = {n13421_o, n13419_o, n13417_o, n13415_o, n13413_o, n13411_o, n13409_o, n13407_o, n13405_o, n13403_o, n13401_o, n13399_o, n13397_o, n13395_o, n13393_o, n13391_o, n13389_o, n13387_o, n13385_o, n13383_o, n13381_o, n13379_o, n13377_o, n13375_o, n13373_o, n13371_o, n13369_o, n13367_o, n13365_o, n13363_o, n13361_o, n13359_o, n13357_o, n13355_o};
 endmodule
 
 module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c8877a
@@ -28803,66 +28896,66 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
   assign n9175_o = n9170_o ? n8334_o : 7'b1010111;
   /* TG68KdotC_Kernel.vhd:4209:33  */
   assign n9178_o = micro_state == 7'b1010110;
-  /* TG68KdotC_Kernel.vhd:4218:50  */
+  /* TG68KdotC_Kernel.vhd:4221:50  */
   assign n9179_o = opcode[15];
-  /* TG68KdotC_Kernel.vhd:4218:59  */
+  /* TG68KdotC_Kernel.vhd:4221:59  */
   assign n9181_o = n9179_o | 1'b0;
-  /* TG68KdotC_Kernel.vhd:4218:41  */
-  assign n9184_o = n9181_o ? 6'b001101 : 6'b011101;
+  /* TG68KdotC_Kernel.vhd:4221:41  */
+  assign n9184_o = n9181_o ? 6'b000110 : 6'b001110;
   /* TG68KdotC_Kernel.vhd:4217:33  */
   assign n9186_o = micro_state == 7'b1010111;
-  /* TG68KdotC_Kernel.vhd:4227:51  */
+  /* TG68KdotC_Kernel.vhd:4230:51  */
   assign n9189_o = rot_cnt == 6'b000001;
-  /* TG68KdotC_Kernel.vhd:4227:41  */
+  /* TG68KdotC_Kernel.vhd:4230:41  */
   assign n9192_o = n9189_o ? 7'b1011001 : 7'b1011000;
-  /* TG68KdotC_Kernel.vhd:4225:33  */
+  /* TG68KdotC_Kernel.vhd:4228:33  */
   assign n9194_o = micro_state == 7'b1011000;
-  /* TG68KdotC_Kernel.vhd:4233:51  */
+  /* TG68KdotC_Kernel.vhd:4236:51  */
   assign n9195_o = ~z_error;
-  /* TG68KdotC_Kernel.vhd:4233:70  */
+  /* TG68KdotC_Kernel.vhd:4236:70  */
   assign n9196_o = ~set_v_flag;
-  /* TG68KdotC_Kernel.vhd:4233:56  */
+  /* TG68KdotC_Kernel.vhd:4236:56  */
   assign n9197_o = n9196_o & n9195_o;
-  /* TG68KdotC_Kernel.vhd:4233:41  */
+  /* TG68KdotC_Kernel.vhd:4236:41  */
   assign n9199_o = n9197_o ? 1'b1 : n8056_o;
-  /* TG68KdotC_Kernel.vhd:4236:50  */
+  /* TG68KdotC_Kernel.vhd:4239:50  */
   assign n9200_o = opcode[15];
-  /* TG68KdotC_Kernel.vhd:4236:54  */
+  /* TG68KdotC_Kernel.vhd:4239:54  */
   assign n9201_o = ~n9200_o;
-  /* TG68KdotC_Kernel.vhd:4236:59  */
+  /* TG68KdotC_Kernel.vhd:4239:59  */
   assign n9203_o = 1'b1 & n9201_o;
-  /* TG68KdotC_Kernel.vhd:4236:41  */
+  /* TG68KdotC_Kernel.vhd:4239:41  */
   assign n9206_o = n9203_o ? 2'b01 : n8327_o;
-  /* TG68KdotC_Kernel.vhd:4236:41  */
+  /* TG68KdotC_Kernel.vhd:4239:41  */
   assign n9209_o = n9203_o ? 1'b1 : 1'b0;
-  /* TG68KdotC_Kernel.vhd:4236:41  */
+  /* TG68KdotC_Kernel.vhd:4239:41  */
   assign n9210_o = n9203_o ? 1'b1 : n8164_o;
-  /* TG68KdotC_Kernel.vhd:4236:41  */
+  /* TG68KdotC_Kernel.vhd:4239:41  */
   assign n9212_o = n9203_o ? 7'b1011010 : n8334_o;
-  /* TG68KdotC_Kernel.vhd:4232:33  */
+  /* TG68KdotC_Kernel.vhd:4235:33  */
   assign n9215_o = micro_state == 7'b1011001;
-  /* TG68KdotC_Kernel.vhd:4245:48  */
+  /* TG68KdotC_Kernel.vhd:4248:48  */
   assign n9216_o = exec[34];
-  /* TG68KdotC_Kernel.vhd:4245:41  */
+  /* TG68KdotC_Kernel.vhd:4248:41  */
   assign n9219_o = n9216_o ? 1'b1 : n8056_o;
-  /* TG68KdotC_Kernel.vhd:4245:41  */
+  /* TG68KdotC_Kernel.vhd:4248:41  */
   assign n9220_o = n9216_o ? n8091_o : 1'b1;
-  /* TG68KdotC_Kernel.vhd:4244:33  */
+  /* TG68KdotC_Kernel.vhd:4247:33  */
   assign n9223_o = micro_state == 7'b1011010;
-  /* TG68KdotC_Kernel.vhd:4254:50  */
+  /* TG68KdotC_Kernel.vhd:4257:50  */
   assign n9224_o = op2out[5:0];
-  /* TG68KdotC_Kernel.vhd:4254:62  */
+  /* TG68KdotC_Kernel.vhd:4257:62  */
   assign n9226_o = n9224_o != 6'b000000;
-  /* TG68KdotC_Kernel.vhd:4255:70  */
+  /* TG68KdotC_Kernel.vhd:4258:70  */
   assign n9227_o = op2out[5:0];
-  /* TG68KdotC_Kernel.vhd:4254:41  */
+  /* TG68KdotC_Kernel.vhd:4257:41  */
   assign n9229_o = n9226_o ? n9227_o : n7997_o;
   assign n9230_o = n8242_o[23];
-  /* TG68KdotC_Kernel.vhd:4254:41  */
+  /* TG68KdotC_Kernel.vhd:4257:41  */
   assign n9231_o = n9226_o ? n9230_o : 1'b1;
-  /* TG68KdotC_Kernel.vhd:4253:33  */
+  /* TG68KdotC_Kernel.vhd:4256:33  */
   assign n9233_o = micro_state == 7'b1001111;
-  /* TG68KdotC_Kernel.vhd:4260:33  */
+  /* TG68KdotC_Kernel.vhd:4263:33  */
   assign n9235_o = micro_state == 7'b1010000;
   assign n9236_o = {n9235_o, n9233_o, n9223_o, n9215_o, n9194_o, n9186_o, n9178_o, n9159_o, n9157_o, n9152_o, n9127_o, n9119_o, n9111_o, n9109_o, n9102_o, n9083_o, n9071_o, n9058_o, n9013_o, n9010_o, n9008_o, n9006_o, n8989_o, n8987_o, n8972_o, n8960_o, n8957_o, n8954_o, n8951_o, n8947_o, n8941_o, n8935_o, n8919_o, n8916_o, n8913_o, n8910_o, n8907_o, n8903_o, n8895_o, n8887_o, n8885_o, n8870_o, n8860_o, n8853_o, n8834_o, n8814_o, n8810_o, n8806_o, n8771_o, n8768_o, n8759_o, n8756_o, n8750_o, n8746_o, n8725_o, n8723_o, n8718_o, n8716_o, n8698_o, n8679_o, n8673_o, n8655_o, n8653_o, n8644_o, n8642_o, n8626_o, n8607_o, n8595_o, n8591_o, n8552_o, n8549_o, n8513_o, n8511_o, n8491_o, n8480_o, n8477_o, n8434_o, n8431_o, n8390_o, n8387_o, n8384_o};
   /* TG68KdotC_Kernel.vhd:3509:25  */
@@ -35245,36 +35338,36 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       81'b000000000000000000000000000000000000000000000000000000000000000000000000000000001: n9507_o = n8334_o;
       default: n9507_o = n8334_o;
     endcase
-  /* TG68KdotC_Kernel.vhd:4277:41  */
+  /* TG68KdotC_Kernel.vhd:4280:41  */
   assign n9513_o = exec[33];
-  /* TG68KdotC_Kernel.vhd:4277:33  */
+  /* TG68KdotC_Kernel.vhd:4280:33  */
   assign n9514_o = n9513_o & clkena_lw;
-  /* TG68KdotC_Kernel.vhd:4278:27  */
+  /* TG68KdotC_Kernel.vhd:4281:27  */
   assign n9515_o = brief[11:0];
-  /* TG68KdotC_Kernel.vhd:4279:47  */
+  /* TG68KdotC_Kernel.vhd:4282:47  */
   assign n9516_o = reg_qa[2:0];
-  /* TG68KdotC_Kernel.vhd:4279:19  */
-  assign n9518_o = n9515_o == 12'b000000000000;
-  /* TG68KdotC_Kernel.vhd:4280:47  */
-  assign n9519_o = reg_qa[2:0];
-  /* TG68KdotC_Kernel.vhd:4280:19  */
-  assign n9521_o = n9515_o == 12'b000000000001;
-  /* TG68KdotC_Kernel.vhd:4281:48  */
-  assign n9522_o = reg_qa[3:0];
-  /* TG68KdotC_Kernel.vhd:4281:19  */
-  assign n9524_o = n9515_o == 12'b000000000010;
   /* TG68KdotC_Kernel.vhd:4282:19  */
-  assign n9526_o = n9515_o == 12'b100000000000;
+  assign n9518_o = n9515_o == 12'b000000000000;
+  /* TG68KdotC_Kernel.vhd:4283:47  */
+  assign n9519_o = reg_qa[2:0];
   /* TG68KdotC_Kernel.vhd:4283:19  */
-  assign n9528_o = n9515_o == 12'b100000000001;
+  assign n9521_o = n9515_o == 12'b000000000001;
+  /* TG68KdotC_Kernel.vhd:4284:48  */
+  assign n9522_o = reg_qa[3:0];
   /* TG68KdotC_Kernel.vhd:4284:19  */
-  assign n9530_o = n9515_o == 12'b100000000010;
+  assign n9524_o = n9515_o == 12'b000000000010;
   /* TG68KdotC_Kernel.vhd:4285:19  */
-  assign n9532_o = n9515_o == 12'b100000000011;
+  assign n9526_o = n9515_o == 12'b100000000000;
   /* TG68KdotC_Kernel.vhd:4286:19  */
+  assign n9528_o = n9515_o == 12'b100000000001;
+  /* TG68KdotC_Kernel.vhd:4287:19  */
+  assign n9530_o = n9515_o == 12'b100000000010;
+  /* TG68KdotC_Kernel.vhd:4288:19  */
+  assign n9532_o = n9515_o == 12'b100000000011;
+  /* TG68KdotC_Kernel.vhd:4289:19  */
   assign n9534_o = n9515_o == 12'b100000000100;
   assign n9535_o = {n9534_o, n9532_o, n9530_o, n9528_o, n9526_o, n9524_o, n9521_o, n9518_o};
-  /* TG68KdotC_Kernel.vhd:4278:17  */
+  /* TG68KdotC_Kernel.vhd:4281:17  */
   always @*
     case (n9535_o)
       8'b10000000: n9536_o = vbr;
@@ -35287,7 +35380,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       8'b00000001: n9536_o = vbr;
       default: n9536_o = vbr;
     endcase
-  /* TG68KdotC_Kernel.vhd:4278:17  */
+  /* TG68KdotC_Kernel.vhd:4281:17  */
   always @*
     case (n9535_o)
       8'b10000000: n9537_o = cacr;
@@ -35300,7 +35393,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       8'b00000001: n9537_o = cacr;
       default: n9537_o = cacr;
     endcase
-  /* TG68KdotC_Kernel.vhd:4278:17  */
+  /* TG68KdotC_Kernel.vhd:4281:17  */
   always @*
     case (n9535_o)
       8'b10000000: n9538_o = dfc;
@@ -35313,7 +35406,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       8'b00000001: n9538_o = dfc;
       default: n9538_o = dfc;
     endcase
-  /* TG68KdotC_Kernel.vhd:4278:17  */
+  /* TG68KdotC_Kernel.vhd:4281:17  */
   always @*
     case (n9535_o)
       8'b10000000: n9539_o = sfc;
@@ -35327,50 +35420,50 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9539_o = sfc;
     endcase
   assign n9541_o = cacr[3:2];
-  /* TG68KdotC_Kernel.vhd:4294:11  */
+  /* TG68KdotC_Kernel.vhd:4297:11  */
   assign n9542_o = clkena_in ? 2'b00 : n9541_o;
-  /* TG68KdotC_Kernel.vhd:4277:11  */
+  /* TG68KdotC_Kernel.vhd:4280:11  */
   assign n9543_o = n9514_o ? n9536_o : vbr;
   assign n9544_o = n9537_o[1:0];
   assign n9545_o = cacr[1:0];
-  /* TG68KdotC_Kernel.vhd:4277:11  */
+  /* TG68KdotC_Kernel.vhd:4280:11  */
   assign n9546_o = n9514_o ? n9544_o : n9545_o;
   assign n9547_o = n9537_o[3:2];
-  /* TG68KdotC_Kernel.vhd:4277:11  */
+  /* TG68KdotC_Kernel.vhd:4280:11  */
   assign n9548_o = n9514_o ? n9547_o : n9542_o;
-  /* TG68KdotC_Kernel.vhd:4277:11  */
+  /* TG68KdotC_Kernel.vhd:4280:11  */
   assign n9549_o = n9514_o ? n9538_o : dfc;
-  /* TG68KdotC_Kernel.vhd:4277:11  */
+  /* TG68KdotC_Kernel.vhd:4280:11  */
   assign n9550_o = n9514_o ? n9539_o : sfc;
-  /* TG68KdotC_Kernel.vhd:4274:11  */
+  /* TG68KdotC_Kernel.vhd:4277:11  */
   assign n9552_o = reset ? 32'b00000000000000000000000000000000 : n9543_o;
   assign n9553_o = {n9548_o, n9546_o};
-  /* TG68KdotC_Kernel.vhd:4274:11  */
+  /* TG68KdotC_Kernel.vhd:4277:11  */
   assign n9555_o = reset ? 4'b0000 : n9553_o;
-  /* TG68KdotC_Kernel.vhd:4274:11  */
+  /* TG68KdotC_Kernel.vhd:4277:11  */
   assign n9556_o = reset ? dfc : n9549_o;
-  /* TG68KdotC_Kernel.vhd:4274:11  */
+  /* TG68KdotC_Kernel.vhd:4277:11  */
   assign n9557_o = reset ? sfc : n9550_o;
-  /* TG68KdotC_Kernel.vhd:4300:19  */
+  /* TG68KdotC_Kernel.vhd:4303:19  */
   assign n9562_o = brief[11:0];
-  /* TG68KdotC_Kernel.vhd:4301:78  */
+  /* TG68KdotC_Kernel.vhd:4304:78  */
   assign n9564_o = {29'b00000000000000000000000000000, sfc};
-  /* TG68KdotC_Kernel.vhd:4301:17  */
+  /* TG68KdotC_Kernel.vhd:4304:17  */
   assign n9566_o = n9562_o == 12'b000000000000;
-  /* TG68KdotC_Kernel.vhd:4302:78  */
+  /* TG68KdotC_Kernel.vhd:4305:78  */
   assign n9568_o = {29'b00000000000000000000000000000, dfc};
-  /* TG68KdotC_Kernel.vhd:4302:17  */
+  /* TG68KdotC_Kernel.vhd:4305:17  */
   assign n9570_o = n9562_o == 12'b000000000001;
-  /* TG68KdotC_Kernel.vhd:4303:79  */
+  /* TG68KdotC_Kernel.vhd:4306:79  */
   assign n9572_o = cacr & 4'b0011;
-  /* TG68KdotC_Kernel.vhd:4303:71  */
+  /* TG68KdotC_Kernel.vhd:4306:71  */
   assign n9574_o = {28'b0000000000000000000000000000, n9572_o};
-  /* TG68KdotC_Kernel.vhd:4303:11  */
+  /* TG68KdotC_Kernel.vhd:4306:11  */
   assign n9576_o = n9562_o == 12'b000000000010;
-  /* TG68KdotC_Kernel.vhd:4305:11  */
+  /* TG68KdotC_Kernel.vhd:4308:11  */
   assign n9578_o = n9562_o == 12'b100000000001;
   assign n9579_o = {n9578_o, n9576_o, n9570_o, n9566_o};
-  /* TG68KdotC_Kernel.vhd:4300:9  */
+  /* TG68KdotC_Kernel.vhd:4303:9  */
   always @*
     case (n9579_o)
       4'b1000: n9581_o = vbr;
@@ -35379,170 +35472,170 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       4'b0001: n9581_o = n9564_o;
       default: n9581_o = 32'b00000000000000000000000000000000;
     endcase
-  /* TG68KdotC_Kernel.vhd:4319:32  */
+  /* TG68KdotC_Kernel.vhd:4322:32  */
   assign n9586_o = exe_opcode[11:8];
-  /* TG68KdotC_Kernel.vhd:4320:25  */
-  assign n9588_o = n9586_o == 4'b0000;
-  /* TG68KdotC_Kernel.vhd:4321:25  */
-  assign n9590_o = n9586_o == 4'b0001;
-  /* TG68KdotC_Kernel.vhd:4322:65  */
-  assign n9591_o = flags[0];
-  /* TG68KdotC_Kernel.vhd:4322:56  */
-  assign n9592_o = ~n9591_o;
-  /* TG68KdotC_Kernel.vhd:4322:82  */
-  assign n9593_o = flags[2];
-  /* TG68KdotC_Kernel.vhd:4322:73  */
-  assign n9594_o = ~n9593_o;
-  /* TG68KdotC_Kernel.vhd:4322:69  */
-  assign n9595_o = n9592_o & n9594_o;
-  /* TG68KdotC_Kernel.vhd:4322:25  */
-  assign n9597_o = n9586_o == 4'b0010;
-  /* TG68KdotC_Kernel.vhd:4323:60  */
-  assign n9598_o = flags[0];
-  /* TG68KdotC_Kernel.vhd:4323:72  */
-  assign n9599_o = flags[2];
-  /* TG68KdotC_Kernel.vhd:4323:64  */
-  assign n9600_o = n9598_o | n9599_o;
   /* TG68KdotC_Kernel.vhd:4323:25  */
-  assign n9602_o = n9586_o == 4'b0011;
-  /* TG68KdotC_Kernel.vhd:4324:64  */
-  assign n9603_o = flags[0];
-  /* TG68KdotC_Kernel.vhd:4324:55  */
-  assign n9604_o = ~n9603_o;
+  assign n9588_o = n9586_o == 4'b0000;
   /* TG68KdotC_Kernel.vhd:4324:25  */
-  assign n9606_o = n9586_o == 4'b0100;
-  /* TG68KdotC_Kernel.vhd:4325:60  */
-  assign n9607_o = flags[0];
+  assign n9590_o = n9586_o == 4'b0001;
+  /* TG68KdotC_Kernel.vhd:4325:65  */
+  assign n9591_o = flags[0];
+  /* TG68KdotC_Kernel.vhd:4325:56  */
+  assign n9592_o = ~n9591_o;
+  /* TG68KdotC_Kernel.vhd:4325:82  */
+  assign n9593_o = flags[2];
+  /* TG68KdotC_Kernel.vhd:4325:73  */
+  assign n9594_o = ~n9593_o;
+  /* TG68KdotC_Kernel.vhd:4325:69  */
+  assign n9595_o = n9592_o & n9594_o;
   /* TG68KdotC_Kernel.vhd:4325:25  */
-  assign n9609_o = n9586_o == 4'b0101;
+  assign n9597_o = n9586_o == 4'b0010;
+  /* TG68KdotC_Kernel.vhd:4326:60  */
+  assign n9598_o = flags[0];
+  /* TG68KdotC_Kernel.vhd:4326:72  */
+  assign n9599_o = flags[2];
   /* TG68KdotC_Kernel.vhd:4326:64  */
-  assign n9610_o = flags[2];
-  /* TG68KdotC_Kernel.vhd:4326:55  */
-  assign n9611_o = ~n9610_o;
+  assign n9600_o = n9598_o | n9599_o;
   /* TG68KdotC_Kernel.vhd:4326:25  */
-  assign n9613_o = n9586_o == 4'b0110;
-  /* TG68KdotC_Kernel.vhd:4327:60  */
-  assign n9614_o = flags[2];
+  assign n9602_o = n9586_o == 4'b0011;
+  /* TG68KdotC_Kernel.vhd:4327:64  */
+  assign n9603_o = flags[0];
+  /* TG68KdotC_Kernel.vhd:4327:55  */
+  assign n9604_o = ~n9603_o;
   /* TG68KdotC_Kernel.vhd:4327:25  */
-  assign n9616_o = n9586_o == 4'b0111;
-  /* TG68KdotC_Kernel.vhd:4328:64  */
-  assign n9617_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4328:55  */
-  assign n9618_o = ~n9617_o;
+  assign n9606_o = n9586_o == 4'b0100;
+  /* TG68KdotC_Kernel.vhd:4328:60  */
+  assign n9607_o = flags[0];
   /* TG68KdotC_Kernel.vhd:4328:25  */
-  assign n9620_o = n9586_o == 4'b1000;
-  /* TG68KdotC_Kernel.vhd:4329:60  */
-  assign n9621_o = flags[1];
+  assign n9609_o = n9586_o == 4'b0101;
+  /* TG68KdotC_Kernel.vhd:4329:64  */
+  assign n9610_o = flags[2];
+  /* TG68KdotC_Kernel.vhd:4329:55  */
+  assign n9611_o = ~n9610_o;
   /* TG68KdotC_Kernel.vhd:4329:25  */
-  assign n9623_o = n9586_o == 4'b1001;
-  /* TG68KdotC_Kernel.vhd:4330:64  */
-  assign n9624_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4330:55  */
-  assign n9625_o = ~n9624_o;
+  assign n9613_o = n9586_o == 4'b0110;
+  /* TG68KdotC_Kernel.vhd:4330:60  */
+  assign n9614_o = flags[2];
   /* TG68KdotC_Kernel.vhd:4330:25  */
-  assign n9627_o = n9586_o == 4'b1010;
-  /* TG68KdotC_Kernel.vhd:4331:60  */
-  assign n9628_o = flags[3];
+  assign n9616_o = n9586_o == 4'b0111;
+  /* TG68KdotC_Kernel.vhd:4331:64  */
+  assign n9617_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4331:55  */
+  assign n9618_o = ~n9617_o;
   /* TG68KdotC_Kernel.vhd:4331:25  */
-  assign n9630_o = n9586_o == 4'b1011;
-  /* TG68KdotC_Kernel.vhd:4332:61  */
-  assign n9631_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4332:74  */
-  assign n9632_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4332:65  */
-  assign n9633_o = n9631_o & n9632_o;
-  /* TG68KdotC_Kernel.vhd:4332:92  */
-  assign n9634_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4332:83  */
-  assign n9635_o = ~n9634_o;
-  /* TG68KdotC_Kernel.vhd:4332:109  */
-  assign n9636_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4332:100  */
-  assign n9637_o = ~n9636_o;
-  /* TG68KdotC_Kernel.vhd:4332:96  */
-  assign n9638_o = n9635_o & n9637_o;
-  /* TG68KdotC_Kernel.vhd:4332:79  */
-  assign n9639_o = n9633_o | n9638_o;
+  assign n9620_o = n9586_o == 4'b1000;
+  /* TG68KdotC_Kernel.vhd:4332:60  */
+  assign n9621_o = flags[1];
   /* TG68KdotC_Kernel.vhd:4332:25  */
-  assign n9641_o = n9586_o == 4'b1100;
-  /* TG68KdotC_Kernel.vhd:4333:61  */
-  assign n9642_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4333:78  */
-  assign n9643_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4333:69  */
-  assign n9644_o = ~n9643_o;
-  /* TG68KdotC_Kernel.vhd:4333:65  */
-  assign n9645_o = n9642_o & n9644_o;
-  /* TG68KdotC_Kernel.vhd:4333:96  */
-  assign n9646_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4333:87  */
-  assign n9647_o = ~n9646_o;
-  /* TG68KdotC_Kernel.vhd:4333:109  */
-  assign n9648_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4333:100  */
-  assign n9649_o = n9647_o & n9648_o;
-  /* TG68KdotC_Kernel.vhd:4333:83  */
-  assign n9650_o = n9645_o | n9649_o;
+  assign n9623_o = n9586_o == 4'b1001;
+  /* TG68KdotC_Kernel.vhd:4333:64  */
+  assign n9624_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4333:55  */
+  assign n9625_o = ~n9624_o;
   /* TG68KdotC_Kernel.vhd:4333:25  */
-  assign n9652_o = n9586_o == 4'b1101;
-  /* TG68KdotC_Kernel.vhd:4334:61  */
-  assign n9653_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4334:74  */
-  assign n9654_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4334:65  */
-  assign n9655_o = n9653_o & n9654_o;
-  /* TG68KdotC_Kernel.vhd:4334:91  */
-  assign n9656_o = flags[2];
-  /* TG68KdotC_Kernel.vhd:4334:82  */
-  assign n9657_o = ~n9656_o;
-  /* TG68KdotC_Kernel.vhd:4334:78  */
-  assign n9658_o = n9655_o & n9657_o;
-  /* TG68KdotC_Kernel.vhd:4334:109  */
-  assign n9659_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4334:100  */
-  assign n9660_o = ~n9659_o;
-  /* TG68KdotC_Kernel.vhd:4334:126  */
-  assign n9661_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4334:117  */
-  assign n9662_o = ~n9661_o;
-  /* TG68KdotC_Kernel.vhd:4334:113  */
-  assign n9663_o = n9660_o & n9662_o;
-  /* TG68KdotC_Kernel.vhd:4334:143  */
-  assign n9664_o = flags[2];
-  /* TG68KdotC_Kernel.vhd:4334:134  */
-  assign n9665_o = ~n9664_o;
-  /* TG68KdotC_Kernel.vhd:4334:130  */
-  assign n9666_o = n9663_o & n9665_o;
-  /* TG68KdotC_Kernel.vhd:4334:96  */
-  assign n9667_o = n9658_o | n9666_o;
+  assign n9627_o = n9586_o == 4'b1010;
+  /* TG68KdotC_Kernel.vhd:4334:60  */
+  assign n9628_o = flags[3];
   /* TG68KdotC_Kernel.vhd:4334:25  */
-  assign n9669_o = n9586_o == 4'b1110;
+  assign n9630_o = n9586_o == 4'b1011;
   /* TG68KdotC_Kernel.vhd:4335:61  */
-  assign n9670_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4335:78  */
-  assign n9671_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4335:69  */
-  assign n9672_o = ~n9671_o;
+  assign n9631_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4335:74  */
+  assign n9632_o = flags[1];
   /* TG68KdotC_Kernel.vhd:4335:65  */
-  assign n9673_o = n9670_o & n9672_o;
-  /* TG68KdotC_Kernel.vhd:4335:96  */
-  assign n9674_o = flags[3];
-  /* TG68KdotC_Kernel.vhd:4335:87  */
-  assign n9675_o = ~n9674_o;
-  /* TG68KdotC_Kernel.vhd:4335:109  */
-  assign n9676_o = flags[1];
-  /* TG68KdotC_Kernel.vhd:4335:100  */
-  assign n9677_o = n9675_o & n9676_o;
+  assign n9633_o = n9631_o & n9632_o;
+  /* TG68KdotC_Kernel.vhd:4335:92  */
+  assign n9634_o = flags[3];
   /* TG68KdotC_Kernel.vhd:4335:83  */
-  assign n9678_o = n9673_o | n9677_o;
-  /* TG68KdotC_Kernel.vhd:4335:122  */
-  assign n9679_o = flags[2];
-  /* TG68KdotC_Kernel.vhd:4335:114  */
-  assign n9680_o = n9678_o | n9679_o;
+  assign n9635_o = ~n9634_o;
+  /* TG68KdotC_Kernel.vhd:4335:109  */
+  assign n9636_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4335:100  */
+  assign n9637_o = ~n9636_o;
+  /* TG68KdotC_Kernel.vhd:4335:96  */
+  assign n9638_o = n9635_o & n9637_o;
+  /* TG68KdotC_Kernel.vhd:4335:79  */
+  assign n9639_o = n9633_o | n9638_o;
   /* TG68KdotC_Kernel.vhd:4335:25  */
+  assign n9641_o = n9586_o == 4'b1100;
+  /* TG68KdotC_Kernel.vhd:4336:61  */
+  assign n9642_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4336:78  */
+  assign n9643_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4336:69  */
+  assign n9644_o = ~n9643_o;
+  /* TG68KdotC_Kernel.vhd:4336:65  */
+  assign n9645_o = n9642_o & n9644_o;
+  /* TG68KdotC_Kernel.vhd:4336:96  */
+  assign n9646_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4336:87  */
+  assign n9647_o = ~n9646_o;
+  /* TG68KdotC_Kernel.vhd:4336:109  */
+  assign n9648_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4336:100  */
+  assign n9649_o = n9647_o & n9648_o;
+  /* TG68KdotC_Kernel.vhd:4336:83  */
+  assign n9650_o = n9645_o | n9649_o;
+  /* TG68KdotC_Kernel.vhd:4336:25  */
+  assign n9652_o = n9586_o == 4'b1101;
+  /* TG68KdotC_Kernel.vhd:4337:61  */
+  assign n9653_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4337:74  */
+  assign n9654_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4337:65  */
+  assign n9655_o = n9653_o & n9654_o;
+  /* TG68KdotC_Kernel.vhd:4337:91  */
+  assign n9656_o = flags[2];
+  /* TG68KdotC_Kernel.vhd:4337:82  */
+  assign n9657_o = ~n9656_o;
+  /* TG68KdotC_Kernel.vhd:4337:78  */
+  assign n9658_o = n9655_o & n9657_o;
+  /* TG68KdotC_Kernel.vhd:4337:109  */
+  assign n9659_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4337:100  */
+  assign n9660_o = ~n9659_o;
+  /* TG68KdotC_Kernel.vhd:4337:126  */
+  assign n9661_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4337:117  */
+  assign n9662_o = ~n9661_o;
+  /* TG68KdotC_Kernel.vhd:4337:113  */
+  assign n9663_o = n9660_o & n9662_o;
+  /* TG68KdotC_Kernel.vhd:4337:143  */
+  assign n9664_o = flags[2];
+  /* TG68KdotC_Kernel.vhd:4337:134  */
+  assign n9665_o = ~n9664_o;
+  /* TG68KdotC_Kernel.vhd:4337:130  */
+  assign n9666_o = n9663_o & n9665_o;
+  /* TG68KdotC_Kernel.vhd:4337:96  */
+  assign n9667_o = n9658_o | n9666_o;
+  /* TG68KdotC_Kernel.vhd:4337:25  */
+  assign n9669_o = n9586_o == 4'b1110;
+  /* TG68KdotC_Kernel.vhd:4338:61  */
+  assign n9670_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4338:78  */
+  assign n9671_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4338:69  */
+  assign n9672_o = ~n9671_o;
+  /* TG68KdotC_Kernel.vhd:4338:65  */
+  assign n9673_o = n9670_o & n9672_o;
+  /* TG68KdotC_Kernel.vhd:4338:96  */
+  assign n9674_o = flags[3];
+  /* TG68KdotC_Kernel.vhd:4338:87  */
+  assign n9675_o = ~n9674_o;
+  /* TG68KdotC_Kernel.vhd:4338:109  */
+  assign n9676_o = flags[1];
+  /* TG68KdotC_Kernel.vhd:4338:100  */
+  assign n9677_o = n9675_o & n9676_o;
+  /* TG68KdotC_Kernel.vhd:4338:83  */
+  assign n9678_o = n9673_o | n9677_o;
+  /* TG68KdotC_Kernel.vhd:4338:122  */
+  assign n9679_o = flags[2];
+  /* TG68KdotC_Kernel.vhd:4338:114  */
+  assign n9680_o = n9678_o | n9679_o;
+  /* TG68KdotC_Kernel.vhd:4338:25  */
   assign n9682_o = n9586_o == 4'b1111;
   assign n9683_o = {n9682_o, n9669_o, n9652_o, n9641_o, n9630_o, n9627_o, n9623_o, n9620_o, n9616_o, n9613_o, n9609_o, n9606_o, n9602_o, n9597_o, n9590_o, n9588_o};
-  /* TG68KdotC_Kernel.vhd:4319:17  */
+  /* TG68KdotC_Kernel.vhd:4322:17  */
   always @*
     case (n9683_o)
       16'b1000000000000000: n9686_o = n9680_o;
@@ -35563,51 +35656,51 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       16'b0000000000000001: n9686_o = 1'b1;
       default: n9686_o = 'bx;
     endcase
-  /* TG68KdotC_Kernel.vhd:4347:54  */
+  /* TG68KdotC_Kernel.vhd:4350:54  */
   assign n9691_o = exec[69];
-  /* TG68KdotC_Kernel.vhd:4349:60  */
+  /* TG68KdotC_Kernel.vhd:4352:60  */
   assign n9692_o = data_read[15:0];
-  /* TG68KdotC_Kernel.vhd:4350:43  */
+  /* TG68KdotC_Kernel.vhd:4353:43  */
   assign n9693_o = exec[69];
-  /* TG68KdotC_Kernel.vhd:4350:68  */
+  /* TG68KdotC_Kernel.vhd:4353:68  */
   assign n9694_o = set[69];
-  /* TG68KdotC_Kernel.vhd:4350:62  */
+  /* TG68KdotC_Kernel.vhd:4353:62  */
   assign n9695_o = n9693_o | n9694_o;
-  /* TG68KdotC_Kernel.vhd:4352:49  */
-  assign n9698_o = movem_regaddr == 4'b0000;
-  /* TG68KdotC_Kernel.vhd:4353:49  */
-  assign n9701_o = movem_regaddr == 4'b0001;
-  /* TG68KdotC_Kernel.vhd:4354:49  */
-  assign n9704_o = movem_regaddr == 4'b0010;
   /* TG68KdotC_Kernel.vhd:4355:49  */
-  assign n9707_o = movem_regaddr == 4'b0011;
+  assign n9698_o = movem_regaddr == 4'b0000;
   /* TG68KdotC_Kernel.vhd:4356:49  */
-  assign n9710_o = movem_regaddr == 4'b0100;
+  assign n9701_o = movem_regaddr == 4'b0001;
   /* TG68KdotC_Kernel.vhd:4357:49  */
-  assign n9713_o = movem_regaddr == 4'b0101;
+  assign n9704_o = movem_regaddr == 4'b0010;
   /* TG68KdotC_Kernel.vhd:4358:49  */
-  assign n9716_o = movem_regaddr == 4'b0110;
+  assign n9707_o = movem_regaddr == 4'b0011;
   /* TG68KdotC_Kernel.vhd:4359:49  */
-  assign n9719_o = movem_regaddr == 4'b0111;
+  assign n9710_o = movem_regaddr == 4'b0100;
   /* TG68KdotC_Kernel.vhd:4360:49  */
-  assign n9722_o = movem_regaddr == 4'b1000;
+  assign n9713_o = movem_regaddr == 4'b0101;
   /* TG68KdotC_Kernel.vhd:4361:49  */
-  assign n9725_o = movem_regaddr == 4'b1001;
+  assign n9716_o = movem_regaddr == 4'b0110;
   /* TG68KdotC_Kernel.vhd:4362:49  */
-  assign n9728_o = movem_regaddr == 4'b1010;
+  assign n9719_o = movem_regaddr == 4'b0111;
   /* TG68KdotC_Kernel.vhd:4363:49  */
-  assign n9731_o = movem_regaddr == 4'b1011;
+  assign n9722_o = movem_regaddr == 4'b1000;
   /* TG68KdotC_Kernel.vhd:4364:49  */
-  assign n9734_o = movem_regaddr == 4'b1100;
+  assign n9725_o = movem_regaddr == 4'b1001;
   /* TG68KdotC_Kernel.vhd:4365:49  */
-  assign n9737_o = movem_regaddr == 4'b1101;
+  assign n9728_o = movem_regaddr == 4'b1010;
   /* TG68KdotC_Kernel.vhd:4366:49  */
-  assign n9740_o = movem_regaddr == 4'b1110;
+  assign n9731_o = movem_regaddr == 4'b1011;
   /* TG68KdotC_Kernel.vhd:4367:49  */
+  assign n9734_o = movem_regaddr == 4'b1100;
+  /* TG68KdotC_Kernel.vhd:4368:49  */
+  assign n9737_o = movem_regaddr == 4'b1101;
+  /* TG68KdotC_Kernel.vhd:4369:49  */
+  assign n9740_o = movem_regaddr == 4'b1110;
+  /* TG68KdotC_Kernel.vhd:4370:49  */
   assign n9743_o = movem_regaddr == 4'b1111;
   assign n9744_o = {n9743_o, n9740_o, n9737_o, n9734_o, n9731_o, n9728_o, n9725_o, n9722_o, n9719_o, n9716_o, n9713_o, n9710_o, n9707_o, n9704_o, n9701_o, n9698_o};
   assign n9745_o = sndopc[0];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9746_o = n9745_o;
@@ -35629,7 +35722,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9746_o = n9745_o;
     endcase
   assign n9747_o = sndopc[1];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9748_o = n9747_o;
@@ -35651,7 +35744,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9748_o = n9747_o;
     endcase
   assign n9749_o = sndopc[2];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9750_o = n9749_o;
@@ -35673,7 +35766,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9750_o = n9749_o;
     endcase
   assign n9751_o = sndopc[3];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9752_o = n9751_o;
@@ -35695,7 +35788,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9752_o = n9751_o;
     endcase
   assign n9753_o = sndopc[4];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9754_o = n9753_o;
@@ -35717,7 +35810,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9754_o = n9753_o;
     endcase
   assign n9755_o = sndopc[5];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9756_o = n9755_o;
@@ -35739,7 +35832,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9756_o = n9755_o;
     endcase
   assign n9757_o = sndopc[6];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9758_o = n9757_o;
@@ -35761,7 +35854,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9758_o = n9757_o;
     endcase
   assign n9759_o = sndopc[7];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9760_o = n9759_o;
@@ -35783,7 +35876,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9760_o = n9759_o;
     endcase
   assign n9761_o = sndopc[8];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9762_o = n9761_o;
@@ -35805,7 +35898,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9762_o = n9761_o;
     endcase
   assign n9763_o = sndopc[9];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9764_o = n9763_o;
@@ -35827,7 +35920,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9764_o = n9763_o;
     endcase
   assign n9765_o = sndopc[10];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9766_o = n9765_o;
@@ -35849,7 +35942,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9766_o = n9765_o;
     endcase
   assign n9767_o = sndopc[11];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9768_o = n9767_o;
@@ -35871,7 +35964,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9768_o = n9767_o;
     endcase
   assign n9769_o = sndopc[12];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9770_o = n9769_o;
@@ -35893,7 +35986,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9770_o = n9769_o;
     endcase
   assign n9771_o = sndopc[13];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9772_o = n9771_o;
@@ -35915,7 +36008,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9772_o = n9771_o;
     endcase
   assign n9773_o = sndopc[14];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9774_o = n9773_o;
@@ -35937,7 +36030,7 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9774_o = n9773_o;
     endcase
   assign n9775_o = sndopc[15];
-  /* TG68KdotC_Kernel.vhd:4351:41  */
+  /* TG68KdotC_Kernel.vhd:4354:41  */
   always @*
     case (n9744_o)
       16'b1000000000000000: n9776_o = 1'b0;
@@ -35959,85 +36052,85 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
       default: n9776_o = n9775_o;
     endcase
   assign n9777_o = {n9776_o, n9774_o, n9772_o, n9770_o, n9768_o, n9766_o, n9764_o, n9762_o, n9760_o, n9758_o, n9756_o, n9754_o, n9752_o, n9750_o, n9748_o, n9746_o};
-  /* TG68KdotC_Kernel.vhd:4350:33  */
+  /* TG68KdotC_Kernel.vhd:4353:33  */
   assign n9778_o = n9695_o ? n9777_o : sndopc;
-  /* TG68KdotC_Kernel.vhd:4348:33  */
+  /* TG68KdotC_Kernel.vhd:4351:33  */
   assign n9779_o = decodeopc ? n9692_o : n9778_o;
-  /* TG68KdotC_Kernel.vhd:4379:26  */
+  /* TG68KdotC_Kernel.vhd:4382:26  */
   assign n9787_o = sndopc[3:0];
-  /* TG68KdotC_Kernel.vhd:4379:38  */
+  /* TG68KdotC_Kernel.vhd:4382:38  */
   assign n9789_o = n9787_o == 4'b0000;
-  /* TG68KdotC_Kernel.vhd:4380:34  */
+  /* TG68KdotC_Kernel.vhd:4383:34  */
   assign n9790_o = sndopc[7:4];
-  /* TG68KdotC_Kernel.vhd:4380:46  */
+  /* TG68KdotC_Kernel.vhd:4383:46  */
   assign n9792_o = n9790_o == 4'b0000;
-  /* TG68KdotC_Kernel.vhd:4382:42  */
+  /* TG68KdotC_Kernel.vhd:4385:42  */
   assign n9794_o = sndopc[11:8];
-  /* TG68KdotC_Kernel.vhd:4382:55  */
+  /* TG68KdotC_Kernel.vhd:4385:55  */
   assign n9796_o = n9794_o == 4'b0000;
-  /* TG68KdotC_Kernel.vhd:4383:50  */
+  /* TG68KdotC_Kernel.vhd:4386:50  */
   assign n9797_o = sndopc[15:12];
-  /* TG68KdotC_Kernel.vhd:4383:64  */
+  /* TG68KdotC_Kernel.vhd:4386:64  */
   assign n9799_o = n9797_o == 4'b0000;
-  /* TG68KdotC_Kernel.vhd:4383:41  */
+  /* TG68KdotC_Kernel.vhd:4386:41  */
   assign n9802_o = n9799_o ? 1'b0 : 1'b1;
-  /* TG68KdotC_Kernel.vhd:4387:60  */
+  /* TG68KdotC_Kernel.vhd:4390:60  */
   assign n9804_o = sndopc[15:12];
-  /* TG68KdotC_Kernel.vhd:4389:60  */
+  /* TG68KdotC_Kernel.vhd:4392:60  */
   assign n9805_o = sndopc[11:8];
-  /* TG68KdotC_Kernel.vhd:4382:33  */
+  /* TG68KdotC_Kernel.vhd:4385:33  */
   assign n9807_o = n9796_o ? 1'b1 : 1'b0;
-  /* TG68KdotC_Kernel.vhd:4382:33  */
+  /* TG68KdotC_Kernel.vhd:4385:33  */
   assign n9808_o = n9796_o ? n9804_o : n9805_o;
-  /* TG68KdotC_Kernel.vhd:4382:33  */
+  /* TG68KdotC_Kernel.vhd:4385:33  */
   assign n9810_o = n9796_o ? n9802_o : 1'b1;
-  /* TG68KdotC_Kernel.vhd:4392:52  */
+  /* TG68KdotC_Kernel.vhd:4395:52  */
   assign n9811_o = sndopc[7:4];
   assign n9813_o = {1'b1, n9807_o};
   assign n9814_o = n9813_o[0];
-  /* TG68KdotC_Kernel.vhd:4380:25  */
+  /* TG68KdotC_Kernel.vhd:4383:25  */
   assign n9815_o = n9792_o ? n9814_o : 1'b1;
   assign n9816_o = n9813_o[1];
-  /* TG68KdotC_Kernel.vhd:4380:25  */
+  /* TG68KdotC_Kernel.vhd:4383:25  */
   assign n9818_o = n9792_o ? n9816_o : 1'b0;
-  /* TG68KdotC_Kernel.vhd:4380:25  */
+  /* TG68KdotC_Kernel.vhd:4383:25  */
   assign n9819_o = n9792_o ? n9808_o : n9811_o;
-  /* TG68KdotC_Kernel.vhd:4380:25  */
+  /* TG68KdotC_Kernel.vhd:4383:25  */
   assign n9821_o = n9792_o ? n9810_o : 1'b1;
-  /* TG68KdotC_Kernel.vhd:4396:44  */
+  /* TG68KdotC_Kernel.vhd:4399:44  */
   assign n9822_o = sndopc[3:0];
   assign n9823_o = {n9818_o, n9815_o};
-  /* TG68KdotC_Kernel.vhd:4379:17  */
+  /* TG68KdotC_Kernel.vhd:4382:17  */
   assign n9825_o = n9789_o ? n9823_o : 2'b00;
-  /* TG68KdotC_Kernel.vhd:4379:17  */
+  /* TG68KdotC_Kernel.vhd:4382:17  */
   assign n9828_o = n9789_o ? n9819_o : n9822_o;
-  /* TG68KdotC_Kernel.vhd:4379:17  */
+  /* TG68KdotC_Kernel.vhd:4382:17  */
   assign n9830_o = n9789_o ? n9821_o : 1'b1;
-  /* TG68KdotC_Kernel.vhd:4398:29  */
+  /* TG68KdotC_Kernel.vhd:4401:29  */
   assign n9832_o = movem_mux[1:0];
-  /* TG68KdotC_Kernel.vhd:4398:41  */
+  /* TG68KdotC_Kernel.vhd:4401:41  */
   assign n9834_o = n9832_o == 2'b00;
-  /* TG68KdotC_Kernel.vhd:4400:37  */
+  /* TG68KdotC_Kernel.vhd:4403:37  */
   assign n9836_o = movem_mux[2];
-  /* TG68KdotC_Kernel.vhd:4400:40  */
+  /* TG68KdotC_Kernel.vhd:4403:40  */
   assign n9837_o = ~n9836_o;
   assign n9839_o = n9826_o[0];
-  /* TG68KdotC_Kernel.vhd:4400:25  */
+  /* TG68KdotC_Kernel.vhd:4403:25  */
   assign n9840_o = n9837_o ? 1'b1 : n9839_o;
-  /* TG68KdotC_Kernel.vhd:4404:37  */
+  /* TG68KdotC_Kernel.vhd:4407:37  */
   assign n9841_o = movem_mux[0];
-  /* TG68KdotC_Kernel.vhd:4404:40  */
+  /* TG68KdotC_Kernel.vhd:4407:40  */
   assign n9842_o = ~n9841_o;
   assign n9844_o = n9826_o[0];
-  /* TG68KdotC_Kernel.vhd:4404:25  */
+  /* TG68KdotC_Kernel.vhd:4407:25  */
   assign n9845_o = n9842_o ? 1'b1 : n9844_o;
   assign n9846_o = {1'b1, n9840_o};
   assign n9847_o = n9846_o[0];
-  /* TG68KdotC_Kernel.vhd:4398:17  */
+  /* TG68KdotC_Kernel.vhd:4401:17  */
   assign n9848_o = n9834_o ? n9847_o : n9845_o;
   assign n9849_o = n9846_o[1];
   assign n9850_o = n9826_o[1];
-  /* TG68KdotC_Kernel.vhd:4398:17  */
+  /* TG68KdotC_Kernel.vhd:4401:17  */
   assign n9851_o = n9834_o ? n9849_o : n9850_o;
   /* TG68KdotC_Kernel.vhd:643:17  */
   always @(posedge clk)
@@ -36086,9 +36179,9 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
   /* TG68KdotC_Kernel.vhd:1279:17  */
   always @(posedge clk)
     n9868_q <= n1925_o;
-  /* TG68KdotC_Kernel.vhd:4345:17  */
+  /* TG68KdotC_Kernel.vhd:4348:17  */
   assign n9869_o = clkena_lw ? n9779_o : sndopc;
-  /* TG68KdotC_Kernel.vhd:4345:17  */
+  /* TG68KdotC_Kernel.vhd:4348:17  */
   always @(posedge clk)
     n9870_q <= n9869_o;
   /* TG68KdotC_Kernel.vhd:1279:17  */
@@ -36193,12 +36286,12 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
   /* TG68KdotC_Kernel.vhd:1279:17  */
   always @(posedge clk)
     n9913_q <= n1946_o;
-  /* TG68KdotC_Kernel.vhd:4345:17  */
+  /* TG68KdotC_Kernel.vhd:4348:17  */
   assign n9914_o = clkena_lw ? n9691_o : movem_actiond;
-  /* TG68KdotC_Kernel.vhd:4345:17  */
+  /* TG68KdotC_Kernel.vhd:4348:17  */
   always @(posedge clk)
     n9915_q <= n9914_o;
-  /* TG68KdotC_Kernel.vhd:4345:17  */
+  /* TG68KdotC_Kernel.vhd:4348:17  */
   assign n9916_o = {n9825_o, n9851_o, n9848_o};
   /* TG68KdotC_Kernel.vhd:935:9  */
   always @(posedge clk)
@@ -36309,19 +36402,19 @@ module tg68kdotc_kernel_1_1_1_1_1_1_1_1_3_00846243744f90d9037438ce7c8db32e38c887
   /* TG68KdotC_Kernel.vhd:1279:17  */
   always @(posedge clk)
     n9956_q <= n1972_o;
-  /* TG68KdotC_Kernel.vhd:4273:9  */
+  /* TG68KdotC_Kernel.vhd:4276:9  */
   always @(posedge clk)
     n9957_q <= n9552_o;
-  /* TG68KdotC_Kernel.vhd:4273:9  */
+  /* TG68KdotC_Kernel.vhd:4276:9  */
   always @(posedge clk)
     n9958_q <= n9555_o;
-  /* TG68KdotC_Kernel.vhd:4273:9  */
+  /* TG68KdotC_Kernel.vhd:4276:9  */
   always @(posedge clk)
     n9959_q <= n9556_o;
-  /* TG68KdotC_Kernel.vhd:4273:9  */
+  /* TG68KdotC_Kernel.vhd:4276:9  */
   always @(posedge clk)
     n9960_q <= n9557_o;
-  /* TG68KdotC_Kernel.vhd:4273:9  */
+  /* TG68KdotC_Kernel.vhd:4276:9  */
   assign n9961_o = {n9454_o, n9452_o, n9450_o, n9449_o, n9448_o, n9447_o, n9446_o, n8170_o, n8127_o, n9445_o, n9461_o, n8125_o, n9443_o, n9442_o, n8120_o, n9441_o, n9440_o, n9439_o, n9438_o, n9460_o, n9436_o, n9459_o, n9434_o, n8113_o, n9457_o, n9433_o, n9431_o, n9429_o, n9428_o, n8102_o, n8099_o, n8096_o, n9427_o, n9426_o, n8088_o, n9425_o, n9424_o, n9423_o, n8073_o, n8071_o, n8068_o, n2408_o, n9422_o, n9421_o, n9420_o, n9419_o, n8058_o, n9418_o, n9417_o, n8145_o, n8054_o, n9455_o, n9416_o, n9414_o, n9413_o, n9412_o, n8140_o, n9411_o, n9410_o, n9409_o, n8046_o, n8138_o, n9408_o};
   assign n9962_o = {n8241_o, n8278_o, n8239_o, n8277_o, n8237_o, n8235_o, n8274_o, n8233_o, n8272_o, n8357_o, n8229_o, n8227_o, n8225_o, n8267_o, n8356_o, n8265_o, n8355_o, n9465_o, n9464_o, n9466_o, n8219_o, n8261_o, n8217_o, n8215_o, n8213_o, n8211_o, n8209_o, n8207_o, n8205_o, n8253_o, n8203_o, n8200_o, n8196_o, n8192_o, n8189_o, n8186_o, n8182_o, n8179_o, n8176_o};
   /* TG68KdotC_Kernel.vhd:1505:17  */
