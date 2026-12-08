@@ -35,10 +35,13 @@ untaken branch (step 28: its flags are written on the decode edge).
 2. **A radix-4 divider** (kernel change 10). Done.
 3. **`lea` / `pea` / `jsr` / `jmp`: the address on a second adder**
    (kernel change 11). Done.
-4. Next candidates, in order: brief-format indexed addressing without
-   `ld_AnXn2` (Xn on a third register-file read port in `ld_AnXn1`),
-   `movem`'s two no-bus steps, `jsr (An)` / `pea (An)`, radix 8 for the
-   divider.
+4. **Brief-format indexing in `ld_AnXn1` / `st_AnXn1`** (kernel change
+   12). Done.
+5. **`jsr (An)` pushes in the step after its decode** (kernel change 13).
+   Done.
+6. Next candidates: `movem`'s two no-bus steps (148 of bench c's 604
+   remaining no-bus steps), radix 8 for the divider. The untaken
+   branches' no-bus step (300) stays: step 28.
 
 ## Tests
 
@@ -94,3 +97,38 @@ on the v2.2 core); bus, top, fastmem, every bench; a build.
   bench op lea 4(a0),a1 3 -> 2 steps. Mutants (targeted run): no
   `exec(get_ea_now)` mask, no lea result (`use_direct_data`), base from
   the wrong port, no An on the second port: all caught.
+- Build (items 1-4, commit 397b5dd): **8 of 8 seeds pass** at 12x; best
+  22x 1.695x (seed 5), set by adapter 1T paths (early fetch address ->
+  icache 10.86 ns, icache/direct -> read-data latch 10.80 ns), not the
+  kernel: kernel -> kernel 38.94 ns of 4T (1.52x at 22x), the old
+  register file -> address adder -> ALU -> register file loop, not the
+  new adders.
+- **Item 4** (commit 397b5dd): kernel change 12. Xn from a third
+  register-file read port addressed by the brief word (registered at the
+  decode), scaled and sign-extended as `briefdata`, plus d8, in
+  `ld_AnXn1` / `st_AnXn1`, which then do what `ld_AnXn2` / `st_AnXn2` did;
+  full-format extensions keep the old path. Targeted runs against the
+  item 3 core: every form with an `<ea>` (8,760 cases in two halves; one
+  run of all of them hit tb_isa's 60M-clock limit), 0 differ, 807 fewer
+  steps; `--only idxw` (new: word indexes whose register's upper half is
+  not the sign of the lower half; the generator's index registers are
+  small, so .w and .l agreed everywhere else) 400 cases, 0 differ. isa 0
+  differ; bus, top, fastmem PASS; **bench c 54,036 -> 53,412 clocks
+  (-1.2%)**; bench op `move.l (a0,d3.w*4),d1` 4 -> 3 steps. Mutants: the
+  scale wrong: caught (39 differ); the word index's sign from the upper
+  half: caught only by `idxw` (348 differ); the base from the first read
+  port in `ld_AnXn1`: equivalent (both ports hold An in that step); no
+  `hold_dwr` in `st_AnXn1`: equivalent here (it matters for a write split
+  over two steps).
+- **Item 5** (commit b5cfaea): kernel change 13. jsr (An): the decode sets
+  up the push, the push step loads the PC from An (second read port) and,
+  once the push is done, the next fetch address; a split push's second
+  half fetches at the new PC (the first try loaded the fetch address in the
+  first half and sent the second half of the push to the target: caught
+  by the `jsr/rts` form). Targeted (`ea2,jsr,jmp,bsr,rtd,rtr,pea,lea,link`,
+  3,600 cases): 0 differ. isa 0 differ; bus, top, fastmem PASS; **bench c
+  53,412 -> 53,208 clocks (-0.4%)**. Mutants: no PC load: caught (34
+  differ); no fetch-address load: not caught by tb_isa (its bus is the
+  68000-style one, every push splits), caught by bench c (checksum). The
+  same holds for change 11's pushes: paired pushes are covered by bench
+  c / top / fastmem, not by tb_isa.
