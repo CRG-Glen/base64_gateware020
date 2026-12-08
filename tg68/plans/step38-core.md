@@ -39,9 +39,17 @@ untaken branch (step 28: its flags are written on the decode edge).
    12). Done.
 5. **`jsr (An)` pushes in the step after its decode** (kernel change 13).
    Done.
-6. Next candidates: `movem`'s two no-bus steps (148 of bench c's 604
-   remaining no-bus steps), radix 8 for the divider. The untaken
-   branches' no-bus step (300) stays: step 28.
+6. **`movem` (An), (An)+, -(An): the first transfer in `movem1`**
+   (kernel change 14). Done.
+7. **`movem` ends at its last transfer** (kernel change 15; not (An)+
+   loads). Done.
+8. **Radix 8 for the divider** (kernel change 16). Done.
+9. **The PC's +4 selected after the adder** (kernel change 17, timing
+   only). Done.
+10. Left: the untaken branches' no-bus step (300 of bench c's 602
+   remaining no-bus steps: step 28, needs the flags a step early); unlk
+   (needs a second register write port); link (one step, not in bench c);
+   the read-modify-write ALU step (the ALU into the write data path).
 
 ## Tests
 
@@ -132,3 +140,42 @@ on the v2.2 core); bus, top, fastmem, every bench; a build.
   68000-style one, every push splits), caught by bench c (checksum). The
   same holds for change 11's pushes: paired pushes are covered by bench
   c / top / fastmem, not by tb_isa.
+- Build (items 1-5, commit b5cfaea): 5 of 8 pass (3 fail adapter 1T
+  paths by -0.02 to -0.52 ns); best 22x 1.676x (seed 1).
+- **Item 6** (commit 483c909): kernel change 14. Measured first
+  (`tb_isa.sv -DMOVEMCHK` on the item 5 core): movem1 already has the first
+  transfer's address (An on the first read port for (An) / (An)+, the
+  address ALU's An - size for -(An)) and the An - size the 68020 writes for
+  -(An): 402 cases, 0 differ. movem1 now sets up the first transfer;
+  -(An) writes An at its end (`movem_an_now`, Wwrena and Lwrena). Targeted
+  (`movem,x;,link,cas`, 3,500 cases): 0 differ, 697 fewer steps. isa 0
+  differ; bus, top, fastmem PASS; **bench c 53,208 -> 52,872 (-0.6%)**.
+  Mutants: no An write: caught (39 differ); the address ALU's sum not
+  selected: equivalent on a 68020 (the An write makes the base right; kept
+  for 68000 mode).
+- **Item 7** (commit 1fe1272): kernel change 15. The last transfer ends
+  the instruction, except (An)+ loads (two register writes). For -(An)
+  stores the An write-back (memaddr, unchanged by the old no-bus step)
+  moves to the next step: its register is An (not the stored one) and its
+  fetch address the PC's (not the address ALU's next one). Targeted 3,500
+  cases 0 differ; isa 0 differ; bus, top, fastmem PASS; **bench c 52,872
+  -> 52,740 (-0.25%)**; bench op movem 15 regs out + in 38 -> 35 steps.
+  Mutants: write-back to the stored register: caught (190 differ); the
+  fetch at the next transfer address: caught (hang).
+- Build (items 1-7, commit 1fe1272): **8 of 8 pass**; best 22x 1.603x
+  (seed 7), set by a kernel path for the first time in this step:
+  long_ack -> ext32_ack -> the PC's +2/+4 adder -> the fetch-address mux
+  (two more inputs since changes 11-15) -> memaddr_delta_rega, 20.54 ns
+  of 2T. Hence item 9.
+- **Item 8** (commit 0b61198): kernel change 16, a third restoring stage.
+  div3 two bits (word) or three (long), div4 three: **divu/divs.w 11 -> 9
+  steps, .l 21 -> 16** (v2.2: 18 / 36). Divide and multiply stress
+  (`--only div` seed 7 and `div,mul` seed 13, 10,000 cases against the
+  item 7 core): 0 differ. isa 0 differ; bus, top, fastmem PASS. Mutants:
+  the third stage's negative-divisor arithmetic: caught (863 differ); its
+  bit in the overflow tracking: equivalent, as for change 10.
+- **Item 9** (commit 9abe610): kernel change 17, timing only:
+  TG68_PC + 4 on its own adder, ext32_ack selects after the adders (the
+  condition the old X"00000004" was reached under is `pc4_sel`).
+  Behaviour-neutral: isa, bus, top, fastmem and bench c step and clock
+  counts identical. Mutant (never +4): caught by bench c.
