@@ -384,6 +384,9 @@ architecture logic of TG68KdotC_Kernel is
 	-- Base64 change 14 (step 38): movem (An), (An)+, -(An) start in movem1
 	signal movem_first_sub	: bit;
 	signal movem_an_now		: bit;
+	-- Base64 change 15 (step 38): movem ends at its last transfer
+	signal movem_end			: bit;
+	signal movem_wb_end		: bit;
 	signal reg_QX				: std_logic_vector(31 downto 0);
 	signal QXbrief				: std_logic_vector(15 downto 0);
 	signal briefdataX			: std_logic_vector(31 downto 0);
@@ -647,6 +650,18 @@ ALU: TG68K_ALU
 	-- step fewer
 	jsr_an <= '1' WHEN ea2_op='1' AND ea2_kind="10" AND decodeOPC='1' AND opcode(5 downto 3)="010" ELSE '0';
 
+	-- Base64 change 15 (step 38): movem's last transfer (movem2 with no
+	-- register left) went on to a no-bus step that ended the instruction
+	-- (the -(An) / (An)+ An write-back in the next step). Now the last
+	-- transfer ends it, except for (An)+ loads, which have two register
+	-- writes to make (the last register and An). For -(An) stores the An
+	-- write-back (memaddr, which that no-bus step did not change) moves into
+	-- the next step: its register is An, not the stored one, and its fetch
+	-- address is the PC's, not the address ALU's next transfer address
+	movem_end <= '1' WHEN micro_state=movem2 AND movem_run='0' AND
+	                      NOT (opcode(10)='1' AND opcode(5 downto 3)="011") ELSE '0';
+	movem_wb_end <= '1' WHEN movem_end='1' AND opcode(5 downto 3)="100" ELSE '0';
+
 	idx1 <= '1' WHEN (micro_state=ld_AnXn1 OR micro_state=st_AnXn1) AND
 	                 (brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2)) ELSE '0';
 
@@ -870,7 +885,7 @@ PROCESS (OP1in, reg_QA, Regwrena_now, Bwrena, Lwrena, exe_datatype, WR_AReg, mov
 -----------------------------------------------------------------------------
 PROCESS (opcode, rf_source_addrd, brief, setstackaddr, dest_hbits, dest_areg, dest_LDRareg, data_is_source, sndOPC, exec, set, dest_2ndHbits, dest_2ndLbits, dest_LDRHbits, dest_LDRLbits, last_data_read)
 	BEGIN
-		IF exec(movem_action) ='1' THEN
+		IF exec(movem_action) ='1' AND movem_wb_end='0' THEN	-- Base64 change 15
 			rf_dest_addr <= rf_source_addrd;
 		ELSIF set(briefext)='1' THEN
 			rf_dest_addr <= brief(15 downto 12);
@@ -1259,7 +1274,11 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 					END IF;
 				ELSIF cand='1' AND l1='0' THEN
 					memaddr_delta_rega <= addr_p2;
-				ELSIF (memmaskmux(3)='0' AND cand='0') OR exec(mem_addsub)='1' OR movem_first_sub='1' THEN	-- Base64 change 14
+				ELSIF memmaskmux(3)='0' AND cand='0' THEN
+					memaddr_delta_rega <= addsub_q;
+				ELSIF movem_end='1' THEN		-- Base64 change 15: the next instruction's fetch
+					memaddr_delta_rega <= TG68_PC_add;
+				ELSIF exec(mem_addsub)='1' OR movem_first_sub='1' THEN	-- Base64 change 14
 					memaddr_delta_rega <= addsub_q;
 				ELSIF jsr_an_d='1' THEN		-- Base64 change 13: jsr (An)'s target, An, once
 					memaddr_delta_rega <= reg_QB;	-- the push is done (a split push's second half
@@ -2573,7 +2592,7 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 										IF opcode(6)='0' THEN
 											datatype <= "01";		--Word transfer
 										END IF;
-										IF (opcode(5 downto 3)="100" OR opcode(5 downto 3)="011") AND state="01" THEN	-- -(An), (An)+
+										IF ((opcode(5 downto 3)="100" OR opcode(5 downto 3)="011") AND state="01") OR movem_wb_end='1' THEN	-- -(An), (An)+; Base64 change 15
 											set_exec(save_memaddr) <= '1';
 											set_exec(Regwrena) <= '1';
 										END IF;
@@ -4051,7 +4070,9 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					END IF;
 				WHEN movem2 =>		--movem
 					IF movem_run='0' THEN
-						setstate <="01";
+						IF movem_end='0' THEN	-- Base64 change 15: else end here
+							setstate <="01";
+						END IF;
 					ELSE	
 						set(movem_action) <= '1';
 						set(mem_addsub) <= '1';
