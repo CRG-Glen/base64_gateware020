@@ -278,7 +278,9 @@ def qpick(bits):
     k = R.randrange(bits + 1)
     q = R.choice([1 << k, (1 << k) - 1, (1 << k) + 1])
     return -q if R.random() < 0.5 else q
-for sz, bits in (('w', 16), ('l', 32)):
+# (only with --only: the default program, which isa_ref.hex was made from,
+# must not change)
+for sz, bits in ((('w', 16), ('l', 32)) if args.only else ()):
     def f(c, L, sz=sz, bits=bits):
         r = R.randrange(8)
         h, l = R.sample(range(8), 2)
