@@ -82,8 +82,6 @@ speed 12          85.1 MHz, the board's own clock (power-on default)
 speed 16          113.5 MHz
 speed 20          141.9 MHz
 speed 22          156.1 MHz
-speed 20 RISE     force the 7 MHz sample to the rising clock edge
-speed 20 FALL     ... or to the falling edge (normally calibrated)
 ```
 
 - The switch happens at once, while the Amiga runs: the board waits for the
