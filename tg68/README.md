@@ -33,7 +33,9 @@ build's own files are few and marked `TG68:`.
 The bitstreams are not kept in git: download them from this repository's
 **Releases** page, or build them yourself. The test bitstreams of every
 step (the `bitstreams/stepN_*` folders below) were committed to that
-step's branch (`step15-fetch-predictor` and so on), where they still are.
+step's branch (`step15-fetch-predictor` and so on); those branches were
+removed after v2.2, so the table below is the record of them and the
+branch names in it are history.
 
 ## The bitstreams
 

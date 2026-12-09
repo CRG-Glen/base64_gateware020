@@ -22,7 +22,10 @@ when to stop and report. Results go in the plan's own log section.
   core is under 1% (step 38's item 10); the one larger idea is fetching a
   branch target in the branch's decode step (an adapter predecode,
   estimated 3-6%, several days, a timing risk at 22x), not planned.
-  Step 36b (`step36b-cnt`, timing only) is not in v2.2.
+  Step 36b (timing only) is not in v2.2; its branch was removed with the
+  others after the release (the plan file describes the change).
+- **9 December 2026:** Glen removed all the old step branches and their
+  test bitstreams; branch names below are history.
 - **8 December 2026: v2.2's first candidate merged** (`release-v2.2`, squash-merged to
   `main`): step 37 with the 7 MHz diagnostics off, `speed` 2.1. Runs at
   all four speeds, no slips; against v2.1 SysInfo +3.7%, AIBB +13%,
