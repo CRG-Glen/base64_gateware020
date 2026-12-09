@@ -57,10 +57,11 @@ Glen uses a larger model to **plan** each step and a smaller one to
 ```
 rtl/base64_tg68/   top level (base64_tg68_top.sv), bus adapter (tg68_bus.v),
                    clock generator (clkgen.v)
-rtl/tg68/          TG68K.C VHDL (m1nl's fork, a8e6f38) with FIVE marked
-                   changes, the tg68_020.vhd wrapper, and tg68_020_b0.v, the
-                   GHDL-converted netlist that is actually built (regenerate:
-                   YOSYS=yowasp-yosys sh scripts/gen_tg68.sh, ghdl 4.1.0)
+rtl/tg68/          TG68K.C VHDL (m1nl's fork, a8e6f38) with marked changes
+                   ("Base64 change 1-17"), the tg68_020.vhd wrapper, and
+                   tg68_020_b1.v, the GHDL-converted netlist that is actually
+                   built (regenerate: YOSYS=yowasp-yosys sh scripts/gen_tg68.sh 1,
+                   ghdl 4.1.0)
 rtl/base64_fx68k/  copies of the fx68k build's slaves; every change is
                    marked "TG68:" with the reason
 scripts/           build.py (yosys -> nextpnr -> ecppack), check_timing.py
@@ -218,29 +219,32 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 
 ## Current state (details and numbers: plans/README.md, docs/HISTORY.md)
 
-- `main` = **v2.2** (steps 26b to 37; v2.1 was steps 17 to 24): step
-  37's design with the 7 MHz diagnostics off (`DIAG7M_DEFAULT`,
+- `main` = **v2.2** (steps 26b to 38; v2.1 was steps 17 to 24): step
+  38's core with the 7 MHz diagnostics off (`DIAG7M_DEFAULT`,
   `QUARTER_DEFAULT` 0), `speed` 2.1. Runs on Glen's A500+ at all four
-  speeds, no slips; SysInfo +3.7%, AIBB +13%, Frontier CPU +10% on v2.1.
-  Released bitstream: seed 4 (1.609x at 22x); the patched nextpnr does
-  not rebuild it byte for byte.
+  speeds, no slips; against v2.1 SysInfo +9.4%, AIBB +13%, xSysInfo +18%,
+  Frontier CPU +16.5%. Released bitstream: step 38's seed 9 (1.638x at
+  22x). A first v2.2 candidate (step 37, merged as 7544aec) was never
+  published. Glen considers the project essentially complete.
 - **The SDRAM data pins decide 22x** (step 23): their pad -> register
   paths are now rows in `check_timing.py` (longest <= 4.50 ns, shortest
   >= 1.55 ns, calibrated on hardware; `scripts/sdram_pins.py`). On v2.1
   about one seed in ten passes them; with step 26d's placed registers
   every seed does. `build.py` picks the passing seed with the lowest 22x
   ratio.
-- **In v2.2 (steps 26b-37, details in docs/HISTORY.md):** fast branches
+- **In v2.2 (steps 26b-38, details in docs/HISTORY.md):** fast branches
   (kernel change 6), 32-bit pairs at 4n+2, the SDRAM read registers
-  placed beside their pins (26d, BEL attributes: every seed passes the
-  pins), the data-read predictor (27), pair writes in 4 clocks (30),
-  jump-target fetches (31, kernel change 8), SDRAM requests a clock
-  sooner (32), the fetch hits' register terms folded a clock early (34),
-  bus_berr / dp_fast / dp_eok off the hit compares (36, stage 1), and
-  the 7M aligner re-locking only after 16 disagreeing edges (37). The 7M
-  diagnostics (35a: quarter-phase samples, move counters at
-  +$F010-$F01A) stay in the RTL behind `DIAG7M_DEFAULT` /
-  `QUARTER_DEFAULT` for test builds.
+  placed beside their pins (26d), the data-read predictor (27), pair
+  writes in 4 clocks (30), jump-target fetches (31, kernel change 8),
+  SDRAM requests a clock sooner (32), the fetch hits' register terms
+  folded a clock early (34), registers off the hit compares (36), the 7M
+  aligner re-locking only after 16 disagreeing edges (37), and step 38's
+  core changes 9-17: extension pairs at 2 mod 4, a radix-8 divider, lea /
+  pea / jsr / jmp on a second adder (`ea2`), indexing in ld_AnXn1 (a
+  third register-file read port), jsr (An), movem without its no-bus
+  steps, the PC's +4 after its adder. tb_isa cannot pair a push (its bus
+  is the 68000-style one): paired pushes are covered by bench c / top /
+  fastmem.
 - **Dead ends, do not retry:** DELAYF on the 7M pin (step 33: Trellis
   cannot drive MOVE / DIRECTION, the build crashed at 22x); choosing
   among four 7M samples (35b: the noise tail reaches every point);
@@ -250,11 +254,12 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
   in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
   build (`--perf`).
-- What next, in order: `plans/README.md`: step 36 stage 2 (the
-  early-fetch compare's late select), then "The long plan" (a second
-  posted write; kernel-step items with the instruction test suite: the
-  core's own steps are 79% of Frontier's time). **Not** a deeper Chip RAM write buffer (step
-  18: Chip RAM's own speed is the limit). New work branches from `main`.
+- What next: nothing planned. In the core what is left is under 1%
+  (step 38's item 10); the one larger idea is a branch target fetched in
+  the branch's decode step (adapter predecode, est. 3-6%, risky at 22x).
+  Step 36b (timing only) waits on `step36b-cnt`. **Not** a deeper Chip
+  RAM write buffer (step 18: Chip RAM's own speed is the limit). New work
+  branches from `main`.
 
 ## Licensing (unresolved; check before publishing anything new)
 

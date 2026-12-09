@@ -11,12 +11,14 @@ ports and adds the caches and the direct SDRAM path. Changes to the fx68k
 build's own files are few and marked `TG68:`.
 
 > **v2.2** (the current release): v2.1's four speeds, plus the work of
-> steps 26 to 37: taken short branches in 2 CPU steps, 32-bit reads and
+> steps 26 to 38: taken short branches in 2 CPU steps, 32-bit reads and
 > writes at any even address, data-cache hits and jump-target fetches in
 > 4 clocks, pair writes in 4 clocks, SDRAM requests a clock sooner, a
-> restructured step decision (more timing margin), and a 7 MHz aligner
+> restructured step decision (more timing margin), a 7 MHz aligner
 > that rides out the Amiga clock's noise (no more red-LED slips at 22x in
-> testing). `speed` reports the clock and whether the 7 MHz timing
+> testing), and fewer CPU steps in the core itself (step 38: a second
+> address adder for lea / pea / jsr / jmp, indexed addressing a step
+> shorter, movem two steps shorter, a radix-8 divider). `speed` reports the clock and whether the 7 MHz timing
 > slipped. How to install it and use `speed` and `maprom`: the
 > [front page](../README.md).
 >
@@ -37,7 +39,8 @@ step's branch (`step15-fetch-predictor` and so on), where they still are.
 
 | Folder | What changed | Status |
 | --- | --- | --- |
-| **v2.2 release** (the zip on the Releases page; seed 4, the release candidate tested from branch `release-v2.2`) | step 37 (steps 26b to 37: fast branches, 32-bit pairs anywhere, data-cache hits and jump-target fetches in 4 clocks, pair writes in 4 clocks, SDRAM requests a clock sooner, the restructured step decision, the 7 MHz aligner riding out noise) with the 7 MHz diagnostics switched off (`DIAG7M_DEFAULT`, `QUARTER_DEFAULT` 0); `speed` 2.1 | **Runs on hardware at 12x, 16x, 20x and 22x, no slips**: SysInfo 11941 / 15946 / 19946 / 21941 (+3.7% on v2.1), AIBB 19.08 / 23.92 / 29.83 / 32.76 MB/s (+13%), xSysInfo 21374 / 28263 / 35297 / 38423 (+12%), Frontier CPU 37.3 / 49.4 / 61.8 / 67.8 fps (+10%). Seed 4 of 8 (7 pass): +1.32 ns; 1.17× / 1.46× / **1.61×**; pins 3.05 / 1.97 ns |
+| **v2.2 release** (the zip on the Releases page; step 38's seed 9, tested from branch `step38-core`) | step 38 (steps 26b to 38): the first v2.2 candidate below plus kernel changes 9-17, fewer CPU steps: 32-bit extension pairs at 2 mod 4, a radix-8 divider (divs.w 18 -> 9 steps, .l 36 -> 16), lea / pea / jsr / jmp on a second address adder, brief-format indexing without its no-bus step (a third register-file read port), jsr (An) a step shorter, movem without its two no-bus steps (one for (An)+ loads), the PC's +4 selected after its adder (timing). `speed` 2.1 | **Runs on hardware at 12x, 16x, 20x and 22x, no slips**: SysInfo 12608 / 16832 / 21048 / 23156 (+5.5% on the first candidate, +9.4% on v2.1), xSysInfo 22118 / 29768 / 36868 / 40557 (+18% on v2.1), fast RAM 26.51 / 32.75 / 41.00 / 44.95 MB/s, Frontier CPU 39.5 / 52.2 / 65.3 / 71.5 fps (+5.7%, +16.5% on v2.1), AIBB unchanged. bench c (sim) -4.7% clocks. Seed 9 of 16 (14 pass): +1.13 ns; 1.19× / 1.49× / **1.64×**; pins 3.38 / 1.99 ns |
+| first v2.2 candidate (never published; seed 4, branch `release-v2.2`, merged to `main` as 7544aec) | step 37 (steps 26b to 37: fast branches, 32-bit pairs anywhere, data-cache hits and jump-target fetches in 4 clocks, pair writes in 4 clocks, SDRAM requests a clock sooner, the restructured step decision, the 7 MHz aligner riding out noise) with the 7 MHz diagnostics switched off (`DIAG7M_DEFAULT`, `QUARTER_DEFAULT` 0); `speed` 2.1 | **Runs on hardware at 12x, 16x, 20x and 22x, no slips**: SysInfo 11941 / 15946 / 19946 / 21941 (+3.7% on v2.1), AIBB 19.08 / 23.92 / 29.83 / 32.76 MB/s (+13%), xSysInfo 21374 / 28263 / 35297 / 38423 (+12%), Frontier CPU 37.3 / 49.4 / 61.8 / 67.8 fps (+10%). Seed 4 of 8 (7 pass): +1.32 ns; 1.17× / 1.46× / **1.61×**; pins 3.05 / 1.97 ns |
 | `bitstreams/step37_slip_tol/` (branch `step37-slip-tol`) | step 34 + step 36 (two registers off the hit compares: a more robust build) + step 35a (four 7 MHz samples and move counters, speed 2.0) + the 7 MHz aligner ignoring up to 15 noisy edges in a row | **Runs on hardware at 22x**: Frontier CPU 5 times (~8.6 min), no slip, no swap, the sample in use never moved. Same CPU as step 32. Seed 9: +1.27 ns; 1.18× / 1.47× / **1.62×** |
 | `bitstreams/step34_decide/` (branch `step34-decide`) | step 32 + the fetch hits' register terms worked out a clock earlier: the same CPU clock for clock, more timing margin (8 of 8 seeds) | **Runs on hardware at 22x** (benchmarks, Frontier CPU 5 times), as step 32. Seed 7: +1.13 ns; 1.19× / 1.49× / 1.64× |
 | `bitstreams/step32_sdram_req/` (branch `step32-sdram-req`) | step 31 + fast RAM accesses that miss the caches reach the SDRAM a clock sooner (every access with the caches off) | **Runs on hardware at 12x and 22x**: caches off SysInfo 5310 / 8766 (+8-9%), AIBB 8.69 / 15.15 (+7-12%); caches on AIBB 19.08 / 32.77 (+4-6%), fast RAM 25.61 / 43.39 MB/s (+7.5%), Frontier CPU 37.3 / 67.7 fps. Seed 21 of 32: +1.23 ns; 1.18× / 1.48× / 1.62×. At 22x the 7 MHz capture slipped once (red LED) |

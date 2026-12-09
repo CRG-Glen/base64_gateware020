@@ -1,7 +1,7 @@
 # Step 38: fewer core steps (the big push)
 
-Status: **waiting for Glen's hardware test** (8 December 2026; test
-bitstreams `bitstreams/step38_core/`, seed 9). Glen: "please make all possible
+Status: **done, released as v2.2** (9 December 2026; Glen had not
+published the first v2.2 candidate, so step 38 replaces it). Glen: "please make all possible
 performance gains to the core ... I'd like to give it a big push here"
 (several changes together, accepting the risk). Branch `step38-core`,
 from `main` (v2.2).
@@ -189,5 +189,19 @@ on the v2.2 core); bus, top, fastmem, every bench; a build.
   adapter ctrl -> logic, -0.32 and -0.03 ns).
 - Summary against v2.2 (sim): bench c 55,320 -> 52,740 clocks (-4.7%);
   bench op: lea d16(An) 3 -> 2 steps, an indexed load 4 -> 3, movem 15
-  out + in 38 -> 35, divu/divs.w 18 -> 9, .l 36 -> 16. To do after
-  Glen's run: his numbers here and in docs/HISTORY.md / README.md.
+  out + in 38 -> 35, divu/divs.w 18 -> 9, .l 36 -> 16.
+- **Glen's run (9 December 2026), seed 9, all four speeds, no slips**
+  (caches on / off; 12x / 16x / 20x / 22x): SysInfo 12608 / 16832 /
+  21048 / 23156, off 5339 / 6515 / 7560 / 8071; AIBB 19.08 / 23.92 /
+  29.82 / 32.76, off 8.89 / 11.05 / 13.79 / 14.76 MB/s; xSysInfo 22118 /
+  29768 / 36868 / 40557, off 10721 / 12702 / 16647 / 18074; fast RAM
+  26.51 / 32.75 / 41.00 / 44.95, off 23.86 / 29.38 / 36.61 / 39.97 MB/s;
+  SD 2.0 / 2.2 / 2.7 / 3.0 MB/s; Frontier 30.5 / 34.4 / 37.0 / 37.8 fps,
+  Frontier CPU 39.5 / 52.2 / 65.3 / 71.5 fps. Against the first v2.2
+  candidate (caches on): SysInfo +5.5%, xSysInfo +3.5 to +5.6%, fast RAM
+  +3.5%, Frontier +1.6 to +3.4%, Frontier CPU +5.7%, AIBB unchanged.
+  Caches off: SysInfo -7.1 / +0.3 / -6.1 / -7.9%, xSysInfo +0.3 / -2.6 /
+  +7.4 / -1.1%. bench c with the caches off (`bench coff`) on both cores:
+  105,708 -> 103,440 clocks (-2.1%), so the board's cache-off readings
+  are taken as the benchmarks' spread (it goes both ways at different
+  speeds).
