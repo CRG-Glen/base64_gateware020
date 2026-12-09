@@ -61,6 +61,9 @@
 `define FPAIR_DEFAULT 1
 `endif
 
+`ifndef IPAIR2_DEFAULT
+`define IPAIR2_DEFAULT 1
+`endif
 `ifndef RPAIR2_DEFAULT
 `define RPAIR2_DEFAULT 1
 `endif
@@ -104,6 +107,7 @@ module tg68_bus #(
     // step 26c: 32-bit pair writes at 2 mod 4 as well (kernel change 7)
     parameter integer WPAIR2     = `WPAIR2_DEFAULT,
     parameter integer RPAIR2     = `RPAIR2_DEFAULT,   // step 26c: data-cache pair hits at 2 mod 4
+    parameter integer IPAIR2     = `IPAIR2_DEFAULT,   // step 38: instruction-cache pair hits at 2 mod 4 (32-bit extension words)
     parameter integer DPRED      = `DPRED_DEFAULT,    // step 27: DATA-READ PREDICTOR, a predicted data-cache hit in 4 clocks
     parameter integer WPA4       = `WPA4_DEFAULT,     // step 30: a posted pair write steps at DECIDE (4 clocks)
     parameter integer EFETCH     = `EFETCH_DEFAULT,   // step 31: EARLY FETCH, an unpredicted fetch hit in 4 clocks
@@ -489,9 +493,17 @@ module tg68_bus #(
     reg  [IC_AW-1:0] ic_wa;
     reg  [15:0]      ic_wd;
     reg  [TAGW-1:0]  ic_wt;
+    // step 38: the even bank reads the next row for the kernel's address at
+    // 2 mod 4 (as the data cache's dc_ra_ke, step 26c), so a 32-bit pair of
+    // extension words there (odd word of row r, even word of row r+1) is one
+    // lookup; a single word at 2 mod 4 uses the odd bank. The predicted and
+    // early fetch rows are unchanged.
+    wire [IC_AW-2:0] ic_ra_e = ((FPRED != 0) && !fp_rsel_n) ? fp_a[IC_AW:2]
+                             : ((EFETCH != 0) && ef_rsel)   ? k_addr_e[IC_AW:2]
+                             : (k_addr[IC_AW:2] + {{(IC_AW-2){1'b0}}, (IPAIR2 != 0) && k_addr[1]});
     always @(posedge clk) begin
-        ic_dq_e <= ic_data_e[ic_ra]; ic_dq_o <= ic_data_o[ic_ra];
-        ic_tq_e <= ic_tag_e[ic_ra];  ic_tq_o <= ic_tag_o[ic_ra];
+        ic_dq_e <= ic_data_e[ic_ra_e]; ic_dq_o <= ic_data_o[ic_ra];
+        ic_tq_e <= ic_tag_e[ic_ra_e];  ic_tq_o <= ic_tag_o[ic_ra];
         if (ic_we && !ic_wa[0]) begin
             ic_data_e[ic_wa[IC_AW-1:1]] <= ic_wd;
             ic_tag_e[ic_wa[IC_AW-1:1]]  <= ic_wt;
@@ -848,7 +860,11 @@ module tg68_bus #(
     // missed on 4 of 9 seeds). Since 15b's DECIDE split only the fetch
     // branch sees fp_hit0, and router1 (exp-router1) gave every build more
     // margin, so step 21 puts it back (FPAIR; -DFPAIR_DEFAULT=0 for 15b's).
-    wire        k_pcand = (FPAIR != 0) && (DP32_ACK != 0) && k_long_cand && !k_addr[1];
+    // step 38: a pair at 2 mod 4 too (kernel change 9 offers the 32-bit
+    // extension words there; the instruction cache's even bank reads the
+    // next row, ic_ra_e), not across a 1 KB block (the same rule as data)
+    wire        k_ipair_ok = !k_addr[1] || ((IPAIR2 != 0) && k_addr[9:2] != 8'hFF);
+    wire        k_pcand = (FPAIR != 0) && (DP32_ACK != 0) && k_long_cand && k_ipair_ok;
     // ------------------------------------------------------------------
     // EARLY FETCH (step 31). For a fetch the kernel's address is its
     // register memaddr_delta_rega (use_base and memaddr_delta_regb are 0;
@@ -1542,7 +1558,7 @@ module tg68_bus #(
                             k_din_sel <= 1'b1;
                             // 32-BIT DATA PATH: take the pair if both words hit
                             // (CCMP decides; see k_long_ack)
-                            k_long_ack <= (DP32_ACK != 0) && k_long_cand && !k_addr[1];
+                            k_long_ack <= (DP32_ACK != 0) && k_long_cand && k_ipair_ok;   // (step 38: 2 mod 4 too)
                         end else if (k_fast) begin
                             dp_req_i <= 1'b1;   // direct read
                             dp_busy  <= 1'b1; dp_kind  <= 2'd1;

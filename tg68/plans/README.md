@@ -13,7 +13,17 @@ when to stop and report. Results go in the plan's own log section.
   Released bitstream = step 24's seed 26.
 - Next: item 3 of the long plan below (step 24, its first item, is done;
   24b, the SDRAM outputs, waits for a reason: nothing has failed there).
-- **8 December 2026: v2.2 released** (`release-v2.2`, squash-merged to
+- **9 December 2026: v2.2 released as step 38** (`release-v2.2b`,
+  squash-merged to `main`; the first candidate, merged as 7544aec, was
+  never published). Step 38 (`step38-core.md`): the CPU core push, kernel
+  changes 9-17. On Glen's A500+ at all four speeds, no slips: against
+  v2.1 SysInfo +9.4%, AIBB +13%, xSysInfo +18%, Frontier CPU +16.5%.
+  Glen considers the project essentially complete. What is left in the
+  core is under 1% (step 38's item 10); the one larger idea is fetching a
+  branch target in the branch's decode step (an adapter predecode,
+  estimated 3-6%, several days, a timing risk at 22x), not planned.
+  Step 36b (`step36b-cnt`, timing only) is not in v2.2.
+- **8 December 2026: v2.2's first candidate merged** (`release-v2.2`, squash-merged to
   `main`): step 37 with the 7 MHz diagnostics off, `speed` 2.1. Runs at
   all four speeds, no slips; against v2.1 SysInfo +3.7%, AIBB +13%,
   xSysInfo +12%, Frontier CPU +10%. Next: step 36 stage 2 (the

@@ -184,6 +184,9 @@ architecture logic of TG68KdotC_Kernel is
 	signal TG68_PC				: std_logic_vector(31 downto 0);
 	signal tmp_TG68_PC		: std_logic_vector(31 downto 0);
 	signal TG68_PC_add		: std_logic_vector(31 downto 0);
+	signal TG68_PC_addn		: std_logic_vector(31 downto 0);	-- Base64 change 17
+	signal TG68_PC_add4		: std_logic_vector(31 downto 0);
+	signal pc4_sel				: bit;
 	signal PC_dataa			: std_logic_vector(31 downto 0);
 	signal PC_datab			: std_logic_vector(31 downto 0);
 	signal memaddr				: std_logic_vector(31 downto 0);
@@ -367,6 +370,29 @@ architecture logic of TG68KdotC_Kernel is
 	signal set_oddout			: std_logic;
 	signal PCbase				: std_logic;
 	signal set_PCbase			: std_logic;
+	-- Base64 change 11 (step 38): lea / pea / jsr / jmp finish their address
+	-- in the last extension step on a second adder (ea2)
+	signal ea2_op				: bit;
+	signal ea2_kind			: std_logic_vector(1 downto 0);	-- 00 lea, 01 pea, 10 jsr, 11 jmp
+	signal set_ea2				: bit;
+	signal ea2_push			: bit;
+	signal ea2					: std_logic_vector(31 downto 0);
+	signal ea2_base			: std_logic_vector(31 downto 0);
+	signal ea2_disp			: std_logic_vector(31 downto 0);
+	-- Base64 change 12 (step 38): brief-format indexing in ld_AnXn1 / st_AnXn1
+	signal idx1					: bit;
+	-- Base64 change 13 (step 38): jsr (An) pushes in the step after its decode
+	signal jsr_an				: bit;
+	signal jsr_an_d			: bit;
+	-- Base64 change 14 (step 38): movem (An), (An)+, -(An) start in movem1
+	signal movem_first_sub	: bit;
+	signal movem_an_now		: bit;
+	-- Base64 change 15 (step 38): movem ends at its last transfer
+	signal movem_end			: bit;
+	signal movem_wb_end		: bit;
+	signal reg_QX				: std_logic_vector(31 downto 0);
+	signal QXbrief				: std_logic_vector(15 downto 0);
+	signal briefdataX			: std_logic_vector(31 downto 0);
 		 
 	signal last_data_read	: std_logic_vector(31 downto 0);
 	signal last_data_in		: std_logic_vector(31 downto 0);
@@ -574,9 +600,13 @@ ALU: TG68K_ALU
 	       opcode(5 downto 4)="00"))) ELSE '0';
 
 	-- Accepting both words skips the following operand-only bus step.
+	-- Base64 change 9 (step 38): at any even address, not only at 0 mod 4
+	-- (was addr(1 downto 0)="00"), as change 7 did for data: the bus side
+	-- takes a pair at 2 mod 4 from the instruction cache (odd word of row
+	-- r, even word of row r+1) and otherwise leaves long_ack low
 	ext32_cand <= '1' WHEN CPU="11" AND Reset='0' AND state="00" AND
 	                      decodeOPC='1' AND memmask="100111" AND
-	                      addr(1 downto 0)="00" AND
+	                      addr(0)='0' AND
 	                      ((DataPath32(1)='1' AND imm32_op='1') OR
 	                       (DataPath32(2)='1' AND abs32_op='1')) ELSE '0';
 
@@ -591,6 +621,54 @@ ALU: TG68K_ALU
 	-- +0.3..+1.8 ns on every seed tried, against -0.1..-5.0 ns with it).
 	-- The test benches assert long_ack is never high without long_cand.
 	l1 <= long_ack;
+
+	-- Base64 change 11 (step 38): the last address step of lea, pea, jsr and
+	-- jmp (ld_nn, ld_dAn1, ld_AnXn2; for a long abs.l in two steps, the second)
+	-- computes the effective address on a second adder, ea2, instead of
+	-- leaving it to a following no-bus step on the one address adder (whose
+	-- output is the bus address of every step). There lea ends (its result
+	-- is written in the next step, as before), pea and jsr push in the next
+	-- step, jsr and jmp load the PC. The one adder's sum in that no-bus step
+	-- was the base (An, the PC of the extension word, or 0 with the base
+	-- suppressed) plus the displacement this step puts on memaddr_a: ea2 is
+	-- the same sum one step early (a test bench check on the unchanged core
+	-- compared the two on 9,600 steps before the change)
+	pc4_sel <= '1' WHEN exec(writePC_add)='0' AND state="00" AND TG68_PC_brw='0' AND br_take='0' ELSE '0';	-- Base64 change 17
+
+	set_ea2 <= '1' WHEN ea2_op='1' AND
+	                    (micro_state=ld_nn OR micro_state=ld_dAn1 OR micro_state=ld_AnXn2 OR
+	                     (micro_state=ld_AnXn1 AND idx1='1')) AND
+	                    (exec(longaktion)='0' OR long_done='1') ELSE '0';
+	ea2_push <= '1' WHEN set_ea2='1' AND (ea2_kind="01" OR ea2_kind="10") ELSE '0';
+
+	-- Base64 change 12 (step 38): a brief-format index, d8(An,Xn) and
+	-- d8(PC,Xn), is added in ld_AnXn1 / st_AnXn1 (the step that fetches the
+	-- word after the brief), not in a following no-bus ld_AnXn2 / st_AnXn2:
+	-- Xn comes from a third register-file read port addressed by the brief
+	-- word itself (registered at the decode), scaled and sign-extended as
+	-- briefdata does for the old path, plus d8. The step then does what
+	-- ld_AnXn2 / st_AnXn2 did. Full-format extensions keep the old path
+	-- Base64 change 13 (step 38): jsr (An) went decode, a no-bus step on An
+	-- (the PC loads it), the push, the target's fetch. Now the decode sets up
+	-- the push at once and the push step loads the PC from An, which the
+	-- decode put on the second read port (source_lowbits, change 11): one
+	-- step fewer
+	jsr_an <= '1' WHEN ea2_op='1' AND ea2_kind="10" AND decodeOPC='1' AND opcode(5 downto 3)="010" ELSE '0';
+
+	-- Base64 change 15 (step 38): movem's last transfer (movem2 with no
+	-- register left) went on to a no-bus step that ended the instruction
+	-- (the -(An) / (An)+ An write-back in the next step). Now the last
+	-- transfer ends it, except for (An)+ loads, which have two register
+	-- writes to make (the last register and An). For -(An) stores the An
+	-- write-back (memaddr, which that no-bus step did not change) moves into
+	-- the next step: its register is An, not the stored one, and its fetch
+	-- address is the PC's, not the address ALU's next transfer address
+	movem_end <= '1' WHEN micro_state=movem2 AND movem_run='0' AND
+	                      NOT (opcode(10)='1' AND opcode(5 downto 3)="011") ELSE '0';
+	movem_wb_end <= '1' WHEN movem_end='1' AND opcode(5 downto 3)="100" ELSE '0';
+
+	idx1 <= '1' WHEN (micro_state=ld_AnXn1 OR micro_state=st_AnXn1) AND
+	                 (brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2)) ELSE '0';
 
 	-- Used only with aligned data/extension pairs.
 	-- Base64 change 7: the second word of a pair is addr + 2 at 2 mod 4 too
@@ -743,6 +821,7 @@ PROCESS (clk, regfile, RDindex_A, RDindex_B, exec)
 	BEGIN
 		reg_QA <= regfile(RDindex_A);
 		reg_QB <= regfile(RDindex_B);
+		reg_QX <= regfile(conv_integer(brief(15 downto 12)));	-- Base64 change 12
 		IF rising_edge(clk) THEN
 		    IF clkena_lw='1' THEN
 				rf_source_addrd <= rf_source_addr;
@@ -786,7 +865,7 @@ PROCESS (OP1in, reg_QA, Regwrena_now, Bwrena, Lwrena, exe_datatype, WR_AReg, mov
 		Bwrena <= '0';
 		Wwrena <= '0';
 		Lwrena <= '0';
-		IF exec(presub)='1' OR exec(postadd)='1' OR exec(changeMode)='1' THEN		-- -(An)+
+		IF exec(presub)='1' OR exec(postadd)='1' OR exec(changeMode)='1' OR movem_an_now='1' THEN		-- -(An)+; Base64 change 14
 			Wwrena <= '1';
 			Lwrena <= '1';
 		ELSIF Regwrena_now='1' THEN		--dbcc	
@@ -811,7 +890,7 @@ PROCESS (OP1in, reg_QA, Regwrena_now, Bwrena, Lwrena, exe_datatype, WR_AReg, mov
 -----------------------------------------------------------------------------
 PROCESS (opcode, rf_source_addrd, brief, setstackaddr, dest_hbits, dest_areg, dest_LDRareg, data_is_source, sndOPC, exec, set, dest_2ndHbits, dest_2ndLbits, dest_LDRHbits, dest_LDRLbits, last_data_read)
 	BEGIN
-		IF exec(movem_action) ='1' THEN
+		IF exec(movem_action) ='1' AND movem_wb_end='0' THEN	-- Base64 change 15
 			rf_dest_addr <= rf_source_addrd;
 		ELSIF set(briefext)='1' THEN
 			rf_dest_addr <= brief(15 downto 12);
@@ -947,6 +1026,9 @@ PROCESS (clk)
 				ELSIF endOPC='1' OR set(ea_data_OP2)='1' THEN	
 					use_direct_data <= '0';
 				END IF;	
+				IF set_ea2='1' AND ea2_kind="00" THEN	-- Base64 change 11: lea's result, as set_direct_data did
+					use_direct_data <= '1';
+				END IF;
 				exec_DIRECT <= set_exec(opcMOVE);
 				
 				IF endOPC='1' THEN
@@ -1004,6 +1086,8 @@ PROCESS (clk)
 ------------------------------------
 --				ELSIF micro_state=trap0 THEN	
 --					data_write_tmp(15 downto 0) <= trap_vector(15 downto 0);
+				ELSIF set_ea2='1' AND ea2_kind(1)='0' THEN	-- Base64 change 11: lea's result, pea's push
+					data_write_tmp <= ea2;
 				ELSIF exec(hold_dwr)='1' THEN	
 					data_write_tmp <= data_write_tmp;
 				ELSIF exec(exg)='1' THEN	
@@ -1037,8 +1121,25 @@ PROCESS (clk)
 -----------------------------------------------------------------------------
 -- brief
 -----------------------------------------------------------------------------
-PROCESS (brief, OP1out, OP1outbrief, cpu)
+PROCESS (brief, OP1out, OP1outbrief, cpu, reg_QX, QXbrief)
 	BEGIN
+		-- Base64 change 12: the same from the third read port
+		IF brief(11)='1' THEN
+			QXbrief <= reg_QX(31 downto 16);
+		ELSE
+			QXbrief <= (OTHERS=>reg_QX(15));
+		END IF;
+		briefdataX <= QXbrief&reg_QX(15 downto 0);
+		IF extAddr_Mode=1 OR (cpu(1)='1' AND extAddr_Mode=2) THEN
+			CASE brief(10 downto 9) IS
+				WHEN "00" => briefdataX <= QXbrief&reg_QX(15 downto 0);
+				WHEN "01" => briefdataX <= QXbrief(14 downto 0)&reg_QX(15 downto 0)&'0';
+				WHEN "10" => briefdataX <= QXbrief(13 downto 0)&reg_QX(15 downto 0)&"00";
+				WHEN "11" => briefdataX <= QXbrief(12 downto 0)&reg_QX(15 downto 0)&"000";
+				WHEN OTHERS => NULL;
+			END CASE;
+		END IF;
+
 		IF brief(11)='1' THEN
 			OP1outbrief <= OP1out(31 downto 16);
 		ELSE
@@ -1114,14 +1215,34 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 		memaddr_a(7 downto 5) <= (OTHERS=>memaddr_a(4));
 		memaddr_a(15 downto 8) <= (OTHERS=>memaddr_a(7));
 		memaddr_a(31 downto 16) <= (OTHERS=>memaddr_a(15));
-		IF setdisp='1' THEN
-			IF exec(briefext)='1' THEN
-				memaddr_a <= briefdata+memaddr_delta;
-			ELSIF setdispbyte='1' THEN
-				memaddr_a(7 downto 0) <= last_data_read(7 downto 0);
-			ELSE
-				memaddr_a <= last_data_read;
-			END IF;	 
+		-- Base64 change 11: the displacement, also for ea2
+		IF exec(briefext)='1' THEN
+			ea2_disp <= briefdata+memaddr_delta;
+		ELSIF idx1='1' THEN					-- Base64 change 12: Xn scaled + d8
+			ea2_disp <= briefdataX+((31 downto 8 => brief(7)) & brief(7 downto 0));
+		ELSIF setdispbyte='1' THEN
+			ea2_disp(31 downto 8) <= (OTHERS => last_data_read(7));
+			ea2_disp(7 downto 0) <= last_data_read(7 downto 0);
+		ELSE
+			ea2_disp <= last_data_read;
+		END IF;
+		IF exec(dispouter)='1' THEN			-- (d16,PC)
+			ea2_base <= ea_data;
+		ELSIF Suppress_Base='1' THEN
+			ea2_base <= (OTHERS => '0');
+		ELSIF micro_state=ld_AnXn2 OR micro_state=ld_AnXn1 THEN	-- An on the second read port there
+			ea2_base <= reg_QB;
+		ELSE
+			ea2_base <= reg_QA;
+		END IF;
+		IF micro_state=ld_nn THEN
+			ea2 <= last_data_read;
+		ELSE
+			ea2 <= ea2_base+ea2_disp;
+		END IF;
+
+		IF setdisp='1' AND ea2_push='0' THEN	-- Base64 change 11: a push's predecrement
+			memaddr_a <= ea2_disp;
 		ELSIF set(presub)='1' THEN
 			IF set(longaktion)='1' THEN	
 				memaddr_a(4 downto 0) <= "11100";
@@ -1147,10 +1268,26 @@ PROCESS (clk, setdisp, memaddr_a, briefdata, memaddr_delta, setdispbyte, datatyp
 				memaddr_delta_regb <= (others => '0');
 				IF set_brspec='1' THEN		-- Base64 change 6: the target, for bra1's cycle
 					memaddr_delta_rega <= br_tgt_c;
+				ELSIF set_ea2='1' THEN		-- Base64 change 11
+					IF ea2_kind="11" THEN		-- jmp: the target's fetch
+						memaddr_delta_rega <= ea2;
+					ELSIF ea2_push='1' THEN		-- pea, jsr: the push
+						memaddr_delta_rega <= memaddr_a;
+						use_base <= '1';
+					ELSE						-- lea: the next fetch
+						memaddr_delta_rega <= TG68_PC_add;
+					END IF;
 				ELSIF cand='1' AND l1='0' THEN
 					memaddr_delta_rega <= addr_p2;
-				ELSIF (memmaskmux(3)='0' AND cand='0') OR exec(mem_addsub)='1' THEN
+				ELSIF memmaskmux(3)='0' AND cand='0' THEN
 					memaddr_delta_rega <= addsub_q;
+				ELSIF movem_end='1' THEN		-- Base64 change 15: the next instruction's fetch
+					memaddr_delta_rega <= TG68_PC_add;
+				ELSIF exec(mem_addsub)='1' OR movem_first_sub='1' THEN	-- Base64 change 14
+					memaddr_delta_rega <= addsub_q;
+				ELSIF jsr_an_d='1' THEN		-- Base64 change 13: jsr (An)'s target, An, once
+					memaddr_delta_rega <= reg_QB;	-- the push is done (a split push's second half
+													-- fetches at TG68_PC_add, the PC loaded below)
 				ELSIF set(restore_ADDR)='1' THEN
 					memaddr_delta_rega <= tmp_TG68_PC;
 				ELSIF exec(direct_delta)='1' THEN
@@ -1234,11 +1371,9 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 				PC_datab(1) <= '1';
 			END IF;
 		ELSIF state="00" THEN
-			IF ext32_ack='1' THEN
-				PC_datab <= X"00000004"; -- Both extension words consumed.
-			ELSE
-				PC_datab(1) <= '1';
-			END IF;
+			-- Base64 change 17: +4 when both extension words were consumed
+			-- (ext32_ack) is TG68_PC_add4 below, selected after the adders
+			PC_datab(1) <= '1';
 		END IF;	
 		IF TG68_PC_brw = '1' THEN	
 			IF TG68_PC_word='1' THEN
@@ -1252,7 +1387,20 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 			PC_datab <= X"00000002";
 		END IF;
 
-		TG68_PC_add <= PC_dataa+PC_datab;
+		-- Base64 change 17 (step 38): ext32_ack comes from the bus side's
+		-- long_ack; it chose PC_datab ahead of this adder, and the sum then went
+		-- through the fetch-address mux (deeper since changes 11-15) to
+		-- memaddr_delta_rega: long_ack -> rega was the 22x-limiting path
+		-- (20.5 ns of 2T). Now both sums are made and long_ack only selects.
+		-- pc4_sel is the condition under which the old code reached its
+		-- X"00000004" (the later TG68_PC_brw / br_take overrides excluded)
+		TG68_PC_addn <= PC_dataa+PC_datab;
+		TG68_PC_add4 <= TG68_PC+4;
+		IF pc4_sel='1' AND ext32_ack='1' THEN
+			TG68_PC_add <= TG68_PC_add4;
+		ELSE
+			TG68_PC_add <= TG68_PC_addn;
+		END IF;
 		
 		setopcode <= '0';
 		setendOPC <= '0';
@@ -1307,7 +1455,11 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 --					IF wbmemmask(5 downto 4)="11" THEN	
 --						wbmemmask <= memmask;
 --					END IF;
-					IF exec(directPC)='1' THEN
+					IF set_ea2='1' AND ea2_kind(1)='1' THEN	-- Base64 change 11: jsr, jmp
+						TG68_PC <= ea2;
+					ELSIF jsr_an_d='1' THEN		-- Base64 change 13: jsr (An)
+						TG68_PC <= reg_QB;
+					ELSIF exec(directPC)='1' THEN
 						TG68_PC <= data_read;
 					ELSIF exec(ea_to_pc)='1' THEN
 						IF l1='1' THEN
@@ -1520,6 +1672,8 @@ PROCESS (clk, IPL, setstate, addrvalue, state, exec_write_back, set_direct_data,
 					exec_tas <= set_exec_tas;
 				END IF;	
 				exec(get_2ndOPC) <= set(get_2ndOPC) OR setopcode;
+				-- Base64 change 11: the step after ea2 is not an address step
+				exec(get_ea_now) <= set(get_ea_now) AND NOT set_ea2 AND NOT jsr_an;
 			END IF;	
 		END IF;	
 	END PROCESS;
@@ -1681,6 +1835,10 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 		regdirectsource <= '0';
 		setdisp <= '0';
 		setdispbyte <= '0';
+		ea2_op <= '0';			-- Base64 change 11
+		ea2_kind <= "00";
+		movem_first_sub <= '0';	-- Base64 change 14
+		movem_an_now <= '0';
 		getbrief <= '0';
 		dest_LDRareg <= '0';
 		dest_areg <= '0';
@@ -2221,13 +2379,15 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 								set_exec(Regwrena) <= '1';
 								set_exec(opcMOVE) <='1';
 								set(no_Flags) <='1';
+								ea2_op <= '1';			-- Base64 change 11
+								ea2_kind <= "00";
 								IF opcode(5 downto 3)="010" THEN  	--lea (Am),An
 									dest_areg <= '1';
 									dest_hbits <= '1';
 								ELSE
 									ea_build_now <= '1';
 								END IF;	
-								IF set(get_ea_now)='1' THEN
+								IF set(get_ea_now)='1' AND set_ea2='0' THEN
 									setstate <= "01";
 									set_direct_data <= '1';
 								END IF;
@@ -2448,7 +2608,7 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 										IF opcode(6)='0' THEN
 											datatype <= "01";		--Word transfer
 										END IF;
-										IF (opcode(5 downto 3)="100" OR opcode(5 downto 3)="011") AND state="01" THEN	-- -(An), (An)+
+										IF ((opcode(5 downto 3)="100" OR opcode(5 downto 3)="011") AND state="01") OR movem_wb_end='1' THEN	-- -(An), (An)+; Base64 change 15
 											set_exec(save_memaddr) <= '1';
 											set_exec(Regwrena) <= '1';
 										END IF;
@@ -2558,14 +2718,24 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 											   opcode(5 downto 2)/="1111" THEN --ea illegal modes
 												ea_only <= '1';
 												ea_build_now <= '1';
+												ea2_op <= '1';			-- Base64 change 11
+												ea2_kind <= "01";
+												source_lowbits <= '1';	-- An on the second read port for ld_AnXn2
+												source_areg <= '1';
 												IF nextpass='1' AND micro_state=idle THEN
 													set(presub) <= '1';
 													setstackaddr <='1';
 													setstate <="11";
 													next_micro_state <= nop;
 												END IF;
-												IF set(get_ea_now)='1' THEN
+												IF set(get_ea_now)='1' AND set_ea2='0' THEN
 													setstate <="01";
+												END IF;
+												IF set_ea2='1' THEN		-- Base64 change 11: push ea2 next
+													set(presub) <= '1';
+													setstackaddr <='1';
+													setstate <="11";
+													next_micro_state <= nop;
 												END IF;
 											ELSE
 												trap_illegal <= '1';
@@ -2671,6 +2841,10 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 									datatype <= "10";
 									ea_only <= '1';
 									ea_build_now <= '1';
+									ea2_op <= '1';			-- Base64 change 11
+									ea2_kind <= '1' & opcode(6);
+									source_lowbits <= '1';	-- An on the second read port for ld_AnXn2
+									source_areg <= '1';
 									IF exec(ea_to_pc)='1' THEN
 										next_micro_state <= nop;
 									END IF;
@@ -2692,8 +2866,26 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 										IF exec(longaktion)='0' OR long_done='1' THEN
 											skipFetch <= '1';
 										END IF;
-										setstate <="01";
-										set(ea_to_pc) <= '1';
+										IF set_ea2='0' AND jsr_an='0' THEN
+											setstate <="01";
+											set(ea_to_pc) <= '1';
+										END IF;
+									END IF;
+									IF jsr_an='1' THEN		-- Base64 change 13: push next, the PC loads An there
+										set(presub) <= '1';
+										setstackaddr <='1';
+										setstate <="11";
+										next_micro_state <= nopnop;
+									END IF;
+									IF set_ea2='1' THEN		-- Base64 change 11: the PC loads ea2 here
+										IF opcode(6)='0' THEN		-- jsr: push the return PC next
+											set(presub) <= '1';
+											setstackaddr <='1';
+											setstate <="11";
+											next_micro_state <= nopnop;
+										ELSE						-- jmp: fetch at the target next
+											next_micro_state <= nop;
+										END IF;
 									END IF;
 								ELSE
 									trap_illegal <= '1';
@@ -3492,10 +3684,12 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 	        IF Reset='1' THEN
 				micro_state <= ld_nn;
 				brspec <= '0';		-- Base64 change 6
+				jsr_an_d <= '0';	-- Base64 change 13
 			ELSIF clkena_lw='1' THEN
 				trapd <= trapmake;
 				micro_state <= next_micro_state;
 				brspec <= set_brspec;		-- Base64 change 6
+				jsr_an_d <= jsr_an;		-- Base64 change 13
 				IF set_brspec='1' THEN
 					br_tgt <= br_tgt_c;
 				END IF;
@@ -3520,11 +3714,11 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					
 				WHEN ld_AnXn1 =>		-- d(An,Xn)=>, --d(PC,Xn)=>
 					IF brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2) THEN
-						setdisp <= '1';		--byte	
-						setdispbyte <= '1';
-						setstate <= "01";
-						set(briefext) <= '1';
-						next_micro_state <= ld_AnXn2;
+						-- Base64 change 12: was setdisp, setdispbyte, setstate "01",
+						-- set(briefext), next ld_AnXn2; now what ld_AnXn2 did
+						set(get_ea_now) <='1';
+						setdisp <= '1';		--brief (idx1)
+						setnextpass <= '1';
 					ELSE	
 						IF brief(7)='1'THEN		--suppress Base
 							set_suppress_base <= '1';
@@ -3612,11 +3806,12 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					
 				WHEN st_AnXn1 =>		-- =>d(An,Xn)
 					IF brief(8)='0' OR extAddr_Mode=0 OR (cpu(1)='0' AND extAddr_Mode=2) THEN
-						setdisp <= '1';		--byte	
-						setdispbyte <= '1';
-						setstate <= "01";
-						set(briefext) <= '1';
-						next_micro_state <= st_AnXn2;
+						-- Base64 change 12: was setdisp, setdispbyte, setstate "01",
+						-- set(briefext), next st_AnXn2; now what st_AnXn2 did
+						setstate <= "11";
+						setdisp <= '1';		--brief (idx1)
+						set(hold_dwr) <= '1';
+						next_micro_state <= nop;
 					ELSE	
 						IF brief(7)='1'THEN		--suppress Base
 							set_suppress_base <= '1';
@@ -3863,19 +4058,37 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					set(Regwrena) <= '1';
 					
 				WHEN movem1 =>		--movem
+					-- Base64 change 14 (step 38): movem1 (the fetch after the mask)
+					-- sets up the first transfer itself, as the no-bus movem2 after it
+					-- did (was: setstate "01", for -(An) set(mem_addsub) and, 68020,
+					-- set(Regwrena), next movem2). It has what that step used: An on
+					-- the first read port ((An), (An)+: the first address, with
+					-- use_base), the address ALU's An - size (-(An): the first
+					-- address, movem_first_sub) and the same value from the ALU, which
+					-- the 68020 writes to An now (movem_an_now; a test bench check on
+					-- the core before compared both with the old step's, 402 cases)
 					IF last_data_read(15 downto 0)/=X"0000" THEN
-						setstate <="01";
+						set(movem_action) <= '1';
+						set(mem_addsub) <= '1';
+						next_micro_state <= movem2;
+						IF opcode(10)='0' THEN
+							setstate <="11";
+							set(write_reg) <= '1';
+						ELSE
+							setstate <="10";
+						END IF;
 						IF opcode(5 downto 3)="100" THEN
-							set(mem_addsub) <= '1';
+							movem_first_sub <= '1';
 							IF cpu(1)='1' THEN
-								set(Regwrena) <= '1';	--tg
+								movem_an_now <= '1';	--tg
 							END IF;
 						END IF;
-						next_micro_state <= movem2;
 					END IF;
 				WHEN movem2 =>		--movem
 					IF movem_run='0' THEN
-						setstate <="01";
+						IF movem_end='0' THEN	-- Base64 change 15: else end here
+							setstate <="01";
+						END IF;
 					ELSE	
 						set(movem_action) <= '1';
 						set(mem_addsub) <= '1';
@@ -4211,10 +4424,16 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 					set(ld_rot_cnt) <= '1'; 
 					setstate <="01";
 				WHEN div3	=>		-- divu
+					-- Base64 change 10 (step 38): div3 and div4 shift two quotient
+					-- bits a step (TG68K_ALU), so div2 (1) + div3 (2) + div4 (2 x 6,
+					-- 2 x 14) + div_end1 (1) = 16 / 32 bits (were 13 / 29 div4 steps)
+					-- Base64 change 16 (step 38): three bits a div4 step, div3 two
+					-- (word) or three (long): 1 + 2 + 3 x 4 + 1 = 16, 1 + 3 + 3 x 9 + 1 = 32
+					-- (change 10: 6 / 14 div4 steps)
 					IF opcode(15)='1' OR DIV_Mode=0 THEN
-						set_rot_cnt <= "001101";
+						set_rot_cnt <= "000100";
 					ELSE
-						set_rot_cnt <= "011101";
+						set_rot_cnt <= "001001";
 					END IF;
 					setstate <="01";
 					next_micro_state <= div4;
@@ -4258,6 +4477,9 @@ PROCESS (clk, cpu, OP1out, OP2out, opcode, exe_condition, nextpass, micro_state,
 	
 				WHEN OTHERS => NULL;
 			END CASE;
+			IF set_ea2='1' OR jsr_an='1' THEN		-- Base64 changes 11, 13: no further address step
+				setnextpass <= '0';
+			END IF;
 	END PROCESS;
 
 -----------------------------------------------------------------------------

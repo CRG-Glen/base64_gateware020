@@ -30,7 +30,7 @@ Amiga's 7 MHz phase for a moment; the Amiga normally carries on. If it
 happens often at a speed, use a lower one.
 
 16x, 20x and 22x run the FPGA past its worst-case timing model (20x:
-about 1.5x, 22x: about 1.62x). They run on the developer's A500+, but
+about 1.5x, 22x: about 1.64x). They run on the developer's A500+, but
 every board is different: if one is unstable, use a lower speed.
 
 Needs the ICS570B clock chip strapped for 12x (stock). With gateware

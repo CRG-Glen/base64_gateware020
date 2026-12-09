@@ -478,7 +478,8 @@ style. `README.md` is the user-facing version of the same material.
 | step 32 (SDRAM requests a clock sooner, seed 21) at 12x / 22x | 11946 / 21944, off 5310 / 8766 (Frontier CPU 37.3 / 67.7) | 19.08 / 32.77, off 8.69 / 15.15 |
 | step 34 (shorter step-decision heads, seed 7) | as step 32 (the same clocks in every sim); runs at 22x, Frontier CPU 5 times. Step 33b's build (the same CPU) at 12x / 16x / 20x: 11942 / 15742 / 19936, off 5898 / 6665 / 8211 (Frontier CPU 37.3 / 49.3 / 61.9) | 19.08 / 23.92 / 29.83, off 8.69 / 11.07 / 14.08 |
 | steps 35a-37 (7 MHz counts, step 36 restructure, slip tolerance; seed 9) | as step 32 (the same clocks in every sim); 22x Frontier CPU 5 times (~8.6 min): no slip, no swap, the 7M sample in use never moved | as step 32 |
-| **v2.2 release** (seed 4) at 12x / 16x / 20x / 22x | 11941 / 15946 / 19946 / 21941, off 5745 / 6493 / 8052 / 8766 (Frontier CPU 37.3 / 49.4 / 61.8 / 67.8, xSysInfo 21374 / 28263 / 35297 / 38423) | 19.08 / 23.92 / 29.83 / 32.76, off 8.69 / 11.07 / 13.79 / 14.76 |
+| first v2.2 candidate (step 37, seed 4, not published) at 12x / 16x / 20x / 22x | 11941 / 15946 / 19946 / 21941, off 5745 / 6493 / 8052 / 8766 (Frontier CPU 37.3 / 49.4 / 61.8 / 67.8, xSysInfo 21374 / 28263 / 35297 / 38423) | 19.08 / 23.92 / 29.83 / 32.76, off 8.69 / 11.07 / 13.79 / 14.76 |
+| **v2.2 release** (step 38, seed 9) at 12x / 16x / 20x / 22x | 12608 / 16832 / 21048 / 23156, off 5339 / 6515 / 7560 / 8071 (Frontier CPU 39.5 / 52.2 / 65.3 / 71.5, xSysInfo 22118 / 29768 / 36868 / 40557, off 10721 / 12702 / 16647 / 18074) | 19.08 / 23.92 / 29.82 / 32.76, off 8.89 / 11.05 / 13.79 / 14.76 |
 | v2.1 rerun, caches off only (29.11.2026), 12x / 16x / 20x / 22x | off 4512 / 5977 / 7464 / 8106 | off 8.31 / 10.39 / 12.94 / 13.86 |
 
 - AIBB MemTest did not move from step 6 to step 7 (pairs only come from
@@ -544,7 +545,35 @@ style. `README.md` is the user-facing version of the same material.
   more sensitive to the CPU): 10.9 / 92.8 / 31.1, 14.5 / 128.6 / 41.2,
   18.2 / 154.8 / 57.1 fps (min / max / average, 12x / 16x / 20x). No
   v2.0 number to compare with; the baseline for the next steps.
-- **v2.2 release (8 December 2026, branch release-v2.2):** step 37 with
+- **The CPU core itself, fewer steps (step 38, branch step38-core,
+  kernel changes 9-17; the v2.2 release, 9 December 2026):** measured
+  first on bench c (13,314 steps, 1.80 an instruction): what was left was
+  no-bus steps for address work and split transfers. 9: 32-bit extension
+  pairs offered at 2 mod 4 (the instruction cache's even bank reads the
+  next row, `IPAIR2`). 10 / 16: the divider makes two, then three
+  quotient bits a step (restoring stages chained on `div_quot`): divs.w
+  18 -> 9 steps, .l 36 -> 16. 11: lea / pea / jsr / jmp compute the
+  effective address in their last extension step on a second adder
+  (`ea2`) instead of a no-bus step on the one address adder (which is the
+  bus address of every step). 12: brief-format indexing adds Xn in
+  ld_AnXn1 / st_AnXn1 from a third register-file read port addressed by
+  the brief word. 13: jsr (An) pushes straight after its decode. 14 / 15:
+  movem (An) / (An)+ / -(An) start in movem1 and end at the last transfer
+  (not (An)+ loads; a -(An) store's An write-back moves into the next
+  step). 17: the PC's +4 for an extension pair on its own adder, long_ack
+  selecting after it (the 22x-limiting path of the 1-7 build). Each was
+  checked with a test bench shadow check on the core before it where it
+  moved a computation a step earlier, ~35,000 targeted ISA cases against
+  the previous core, the regression sims and mutants. bench c -4.7%
+  (caches off -2.1%). 14 of 16 seeds; seed 9 1.19x / 1.49x / 1.638x. On
+  Glen's A500+ at all four speeds, no slips: against the first v2.2
+  candidate (caches on) SysInfo +5.5%, xSysInfo +3.5-5.6%, fast RAM
+  +3.5%, Frontier CPU +5.7%, AIBB unchanged; against v2.1 SysInfo +9.4%,
+  xSysInfo +18%, Frontier CPU +16.5%. With caches off SysInfo read 6-8%
+  lower at 12x / 20x / 22x (+0.3% at 16x) and xSysInfo -2.6% to +7.4%:
+  the sim is 2.1% faster there, so taken as the benchmarks' spread.
+- **First v2.2 candidate (8 December 2026, branch release-v2.2, merged
+  as 7544aec but not published; step 38 replaced it):** step 37 with
   the 7 MHz diagnostics off (`DIAG7M_DEFAULT` 0: the move counters'
   and quarter samples' report tied off, synthesis drops them;
   `QUARTER_DEFAULT` 0: no quarter-phase clock) and `speed` 2.1 (the

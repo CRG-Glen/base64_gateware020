@@ -17,7 +17,7 @@ a clock you can change while the Amiga runs.
 
 | | |
 | --- | --- |
-| CPU | TG68K.C, 68020 mode, 32-bit reads and writes at any even address (caches and fast RAM), taken short branches in 2 steps, barrel shifter (any shift in one step) |
+| CPU | TG68K.C, 68020 mode, 32-bit reads and writes at any even address (caches and fast RAM), taken short branches in 2 steps, barrel shifter (any shift in one step), a second address adder (lea / pea / jsr / jmp and indexed modes a step shorter), divide three bits a step (divs.w in 9 steps) |
 | Clock | **12x, 16x, 20x or 22x** the Amiga's 7.09 MHz (85.1, 113.5, 141.9, 156.1 MHz), switched at run time with the `speed` command; power-on 12x. No board mod |
 | Caches | 8 KB instruction (fast RAM, Kickstart and Chip RAM code) + 8 KB data (fast RAM and Kickstart), write-through; sequential fetches, jump targets and data reads predicted (cache hits in 4 clocks); a CPU write drops only its own cached code |
 | Fast RAM | up to 8 MB Zorro II + 16 MB at `$08000000`, direct SDRAM path |
@@ -28,16 +28,16 @@ Measured on an A500+ (Kickstart 3.x), v2.2, caches on / off:
 
 | | 12x | 16x | 20x | 22x |
 | --- | --- | --- | --- | --- |
-| SysInfo Dhrystones | 11941 / 5745 | 15946 / 6493 | 19946 / 8052 | **21941 / 8766** (22.90 MIPS) |
-| AIBB MemTest | 19.08 / 8.69 MB/s | 23.92 / 11.07 MB/s | 29.83 / 13.79 MB/s | **32.76 / 14.76 MB/s** |
-| xSysInfo Dhrystones | 21374 / 10685 | 28263 / 13036 | 35297 / 15495 | **38423 / 18283** |
-| xSysInfo fast RAM | 25.59 / 23.09 MB/s | 31.78 / 28.42 MB/s | 39.57 / 35.47 MB/s | **43.40 / 38.80 MB/s** |
+| SysInfo Dhrystones | 12608 / 5339 | 16832 / 6515 | 21048 / 7560 | **23156 / 8071** (24.17 MIPS) |
+| AIBB MemTest | 19.08 / 8.89 MB/s | 23.92 / 11.05 MB/s | 29.82 / 13.79 MB/s | **32.76 / 14.76 MB/s** |
+| xSysInfo Dhrystones | 22118 / 10721 | 29768 / 12702 | 36868 / 16647 | **40557 / 18074** |
+| xSysInfo fast RAM | 26.51 / 23.86 MB/s | 32.75 / 29.38 MB/s | 41.00 / 36.61 MB/s | **44.95 / 39.97 MB/s** |
 | SD card (xSysInfo) | 2.0 MB/s | 2.2 MB/s | 2.7 MB/s | 3.0 MB/s |
-| Frontier timedemo (average fps) | 29.5 | 33.6 | 36.2 | 37.2 |
-| Frontier CPU timedemo (average fps) | 37.3 | 49.4 | 61.8 | 67.8 |
+| Frontier timedemo (average fps) | 30.5 | 34.4 | 37.0 | 37.8 |
+| Frontier CPU timedemo (average fps) | 39.5 | 52.2 | 65.3 | 71.5 |
 
-Against v2.1 (caches on): SysInfo +3.7%, AIBB MemTest +13%, xSysInfo
-+12%, fast RAM +7.5%, the Frontier CPU timedemo +10% at every speed.
+Against v2.1 (caches on): SysInfo +9.4%, AIBB MemTest +13%, xSysInfo
++18%, fast RAM +11%, the Frontier CPU timedemo +16.5% at every speed.
 
 Games that keep their code in Chip RAM (Frontier, Gloom) run from the
 instruction cache, and their screen writes go through the write buffer
@@ -100,7 +100,7 @@ speed 20 FALL     ... or to the falling edge (normally calibrated)
   Amiga's 7 MHz phase for a moment; v2.2 rides out the noise on the
   Amiga's 7 MHz clock that caused the occasional slip at 22x before.
 - 16x, 20x and 22x run the FPGA past its worst-case timing model (20x:
-  about 1.5x, 22x: about 1.62x). They run on the developer's A500+,
+  about 1.5x, 22x: about 1.64x). They run on the developer's A500+,
   including hours at 20x and long Frontier CPU timedemo runs at 22x, but
   every board is different: if one is unstable, use a lower speed. 22x also runs the SDRAM close to its 166 MHz rating.
 - The ICS570B clock chip must be strapped for x12 (stock).

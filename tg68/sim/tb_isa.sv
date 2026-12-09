@@ -94,6 +94,57 @@ module tb;
         end
     end
 `endif
+`ifdef EA2CHK
+    // step 38 (measuring, on the unchanged core): in the last address step
+    // of lea / pea / jsr / jmp (ld_nn 2, ld_dAn1 4, ld_AnXn2 6 with
+    // set(get_ea_now) and ea_only), the effective address computed there
+    // from that step's values must equal the next step's address
+    integer e2_n [0:7], e2_bad [0:7]; reg e2_pend = 0; reg [31:0] e2_c = 0; reg [6:0] e2_ms = 0; reg [15:0] e2_op = 0;
+    initial for (i = 0; i < 8; i = i + 1) begin e2_n[i] = 0; e2_bad[i] = 0; end
+    always @(negedge clk) if (dut.k_clkena) begin
+        if (e2_pend) begin
+            e2_n[e2_ms] = e2_n[e2_ms] + 1;
+            if (dut.core.cpu.addr !== e2_c) begin
+                if (e2_bad[e2_ms] < 8 || e2_op[15:8] != 8'h48) $display("EA2 case %0d op %h ms %0d: early %h, next step %h", cas, e2_op, e2_ms, e2_c, dut.core.cpu.addr);
+                e2_bad[e2_ms] = e2_bad[e2_ms] + 1;
+            end
+        end
+        e2_ms = dut.core.cpu.micro_state; e2_op = dut.core.cpu.opcode;
+        e2_pend = (e2_ms == 2 || e2_ms == 4 || e2_ms == 6) && dut.core.cpu.set[62] && dut.core.cpu.ea_only
+                  && (!dut.core.cpu.exec[73] || dut.core.cpu.long_done);   // the last step of a two-word abs.l
+        if (e2_ms == 2) e2_c = dut.core.cpu.last_data_read;
+        else if (dut.core.cpu.exec[22]) e2_c = dut.core.cpu.ea_data + dut.core.cpu.memaddr_a;
+        else if (e2_ms == 4) e2_c = (dut.core.cpu.suppress_base ? 32'd0 : dut.core.cpu.reg_qa) + dut.core.cpu.memaddr_a;
+        else e2_c = (dut.core.cpu.suppress_base ? 32'd0 : dut.core.cpu.reg_qb) + dut.core.cpu.memaddr_a;
+    end
+    final for (i = 0; i < 8; i = i + 1) if (e2_n[i] != 0) $display("EA2 ms %0d: %0d checked, %0d differ", i, e2_n[i], e2_bad[i]);
+`endif
+`ifdef MOVEMCHK
+    // step 38 (measuring, on the core before change 14): for movem (An),
+    // (An)+, -(An), the values movem1 has (the address ALU's sum and An on
+    // the first read port) against what the no-bus movem2 after it
+    // produces: the first transfer's address, and for -(An) the An - size
+    // the 68020 writes there
+    reg mv_p = 0, mv_q = 0; reg [31:0] mv_sum = 0, mv_alu = 0, mv_qa = 0; reg [15:0] mv_op = 0;
+    integer mv_n = 0, mv_bad = 0;
+    always @(negedge clk) if (dut.k_clkena) begin
+        if (mv_q) begin             // the first transfer step
+            mv_n = mv_n + 1;
+            if (mv_op[5:3] == 3'b100 ? (dut.core.cpu.addr !== mv_sum || dut.core.cpu.reg_qa !== mv_alu)
+                                     : (dut.core.cpu.addr !== mv_qa)) begin
+                if (mv_bad < 10) $display("MV case %0d op %h: movem1 sum %h alu %h qa %h; first transfer at %h, An %h",
+                                          cas, mv_op, mv_sum, mv_alu, mv_qa, dut.core.cpu.addr, dut.core.cpu.reg_qa);
+                mv_bad = mv_bad + 1;
+            end
+        end
+        mv_q = mv_p && dut.core.cpu.micro_state == 27;   // after the no-bus movem2
+        mv_p = 0;
+        if (dut.core.cpu.micro_state == 26 && dut.core.cpu.sndopc != 0) begin
+            mv_p = 1; mv_op = dut.core.cpu.opcode; mv_sum = dut.core.cpu.addsub_q; mv_alu = dut.core.cpu.aluout; mv_qa = dut.core.cpu.reg_qa;
+        end else if (mv_q && dut.core.cpu.state != 2'b01) mv_q = 0;
+    end
+    final $display("MV movem1 checked %0d, %0d differ", mv_n, mv_bad);
+`endif
     // ---- kernel steps per case ----------------------------------------
     integer steps = 0, case_steps = 0, clocks = 0;
     integer stp [0:16383];

@@ -693,6 +693,30 @@ module tb;
         end
     end
 `endif
+`ifdef OPTRACE
+    // step 38 (sim only): every step of the first two of each distinct
+    // opcode in the timed pass: micro state, bus state (00 fetch, 01 none,
+    // 10 read, 11 write), address, pair offer / ack
+    integer ot_last = 0, ot_clk = 0; reg ot_on = 0; reg [15:0] ot_op = 0;
+    integer ot_seen [0:65535];
+    integer ot_i;
+    initial for (ot_i = 0; ot_i < 65536; ot_i = ot_i + 1) ot_seen[ot_i] = 0;
+    always @(negedge dut.clk) begin
+        ot_clk = ot_clk + 1;
+        if (oh_on && dut.cpu.k_clkena) begin
+            if (dut.cpu.core.cpu.decodeopc) begin
+                ot_op = dut.cpu.core.cpu.opcode;
+                ot_on = (ot_seen[ot_op] < 2);
+                ot_seen[ot_op] = ot_seen[ot_op] + 1;
+                if (ot_on) $display("OT ---- %h", ot_op);
+            end
+            if (ot_on) $display("OT %0d clk ms=%0d bs=%b a=%h nwr=%b cand=%b ack=%b",
+                                ot_clk - ot_last, dut.cpu.core.cpu.micro_state, dut.cpu.k_bs, dut.cpu.k_addr,
+                                dut.cpu.k_nwr, dut.cpu.k_long_cand, dut.cpu.k_lack);
+            ot_last = ot_clk;
+        end
+    end
+`endif
 `ifdef JUMPMEAS
     // step 29 (sim only): fetches that took 5 clocks and were not the next
     // word after the last fetch, by the instruction that made them

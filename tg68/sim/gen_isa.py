@@ -22,6 +22,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--seed', type=int, default=1)
 ap.add_argument('--out', default='isa_test.s')
 ap.add_argument('--n', type=int, default=10)
+ap.add_argument('--only', default='', help='comma-separated form-name prefixes (step 38: e.g. div for a divide stress test)')
 args = ap.parse_args()
 R = random.Random(args.seed)
 
@@ -269,6 +270,44 @@ for op in ('divul', 'divsl'):
         h, l = R.sample(range(8), 2)
         return ['%s.l %%d%d,%%d%d:%%d%d' % (op, r, h, l)]
     form(op)(f)
+# step 38: signed divides with chosen quotients (powers of two and their
+# neighbours, the overflow edges), dividend = q * divisor + r: the overflow
+# logic's quotient-nonzero tracking only shows when the quotient's ones sit
+# in few, chosen positions (random operands never isolate them)
+def qpick(bits):
+    k = R.randrange(bits + 1)
+    q = R.choice([1 << k, (1 << k) - 1, (1 << k) + 1])
+    return -q if R.random() < 0.5 else q
+# (only with --only: the default program, which isa_ref.hex was made from,
+# must not change)
+for sz, bits in ((('w', 16), ('l', 32)) if args.only else ()):
+    def f(c, L, sz=sz, bits=bits):
+        r = R.randrange(8)
+        h, l = R.sample(range(8), 2)
+        while l == r:
+            l = R.randrange(8)
+        dmax = (1 << 15) - 1 if sz == 'w' else (1 << 20)
+        dv = R.randint(1, dmax) * R.choice([1, -1])
+        q = qpick(bits)
+        rem = R.randrange(abs(dv)) * (1 if q >= 0 else -1) if R.random() < 0.5 else 0
+        x = q * dv + rem
+        if sz == 'w':
+            x = max(min(x, (1 << 31) - 1), -(1 << 31))
+            c.d[r] = dv & 0xFFFF
+            c.d[l] = x & 0xFFFFFFFF
+            return ['divs.w %%d%d,%%d%d' % (r, l)]
+        x = max(min(x, (1 << 63) - 1), -(1 << 63))
+        c.d[r] = dv & 0xFFFFFFFF
+        if R.random() < 0.5:
+            x = max(min(x, (1 << 31) - 1), -(1 << 31))
+            c.d[l] = x & 0xFFFFFFFF
+            return ['divs.l %%d%d,%%d%d' % (r, l)]
+        while h == r or h == l:
+            h = R.randrange(8)
+        c.d[l] = x & 0xFFFFFFFF
+        c.d[h] = (x >> 32) & 0xFFFFFFFF
+        return ['divs.l %%d%d,%%d%d:%%d%d' % (r, h, l)]
+    form('divsq.' + sz)(f)
 for op in ('bftst', 'bfextu', 'bfexts', 'bfffo', 'bfset', 'bfclr', 'bfchg', 'bfins'):
     def f(c, L, op=op):
         if R.random() < 0.5:
@@ -332,6 +371,68 @@ form('bsr/rts')(lambda c, L: ['bsr.%s 2f' % R.choice('swl'), 'bra.s 3f', '2: add
 form('jsr/rts')(lambda c, L: ['lea 2f,%a0', 'jsr (%a0)', 'bra.s 3f', '2: addq.l #3,%d0', 'rts', '3:'])
 form('jsr d16(pc)')(lambda c, L: ['jsr (2f,%pc)', 'bra.s 3f', '2: subq.l #3,%d0', 'rts', '3:'])
 form('jmp')(lambda c, L: ['lea 2f,%a1', 'jmp (%a1)', 'moveq #-1,%d7', '2:'])
+# step 38: jsr / jmp through every control mode (the targeted forms, only
+# with --only, as the divides: the default program must not change). The
+# base registers are set in the case so the address is the label 2 (behind:
+# gas sizes a forward reference in d8(PC,Xn) as a full extension and fails)
+def jea(c, L):
+    n = R.randrange(4)
+    m = R.choice(['(An)', 'd16(An)', 'd8(An,Xn)', 'bd(An,Xn)', '([bd,An],Xn,od)', '([bd,An,Xn],od)', 'abs.l', 'd16(PC)', 'd8(PC,Xn)'])
+    xr = R.choice([4, 5]); xs = R.choice(['w', 'l']); sc = R.choice([1, 2, 4, 8])
+    xv = 2 * R.randint(-6, 6)          # even: gas refuses an odd d8(PC,Xn) target
+    pre = ['move.l #%d,%%a%d' % (xv, xr)]
+    X = '%%a%d.%s*%d' % (xr, xs, sc)
+    idx = xv * sc
+    if m == '(An)':
+        return pre, '(%%a%d)' % n, ['lea 2b,%%a%d' % n]
+    if m == 'd16(An)':
+        d = R.randint(-30000, 30000)
+        return pre, '(%d,%%a%d)' % (d, n), ['lea 2b-(%d),%%a%d' % (d, n)]
+    if m == 'd8(An,Xn)':
+        d = R.randint(-100, 100)
+        return pre, '(%d,%%a%d,%s)' % (d, n, X), ['lea 2b-(%d)-(%d),%%a%d' % (d, idx, n)]
+    if m == 'bd(An,Xn)':
+        d = R.choice([R.randint(-30000, 30000), R.randint(-0x100000, 0x100000)])
+        return pre, '(%d,%%a6,%s)' % (d, X), ['lea 2b-(%d)-(%d),%%a6' % (d, idx)]
+    if m in ('([bd,An],Xn,od)', '([bd,An,Xn],od)'):
+        p = 4 * R.randrange(SZ // 4)
+        P = SCR + 64
+        c.ptr(p, P)
+        if m == '([bd,An],Xn,od)':
+            return pre, '([%d,%%a%d],%s,2b-%d-(%d))' % (SCR + p - c.a[n], n, X, P, idx), []
+        return pre, '([%d,%%a%d,%s],2b-%d)' % (SCR + p - c.a[n] - idx, n, X, P), []
+    if m == 'abs.l':
+        return pre, '(2b).l', []
+    if m == 'd16(PC)':
+        return pre, '(2b,%pc)', []
+    xv = abs(xv); idx = xv * sc      # d8 then never 0, which gas refuses as a "branch offset"
+    pre = ['move.l #%d,%%a%d' % (xv, xr)]
+    return pre, '(2b-(%d),%%pc,%s)' % (idx, X), []
+# step 38: a word index whose register's upper half is not the sign of its
+# lower half (the index registers are small elsewhere, so .w and .l agree):
+# the brief-format index in ld_AnXn1 / st_AnXn1 (kernel change 12)
+def idxw(c, L):
+    n = R.randrange(4); sc = R.choice([1, 2, 4, 8])
+    while True:                     # an operand inside the scratch area, d8 in range
+        lo = R.randint(-6, 6); t = SCR + 8 + R.randrange(SZ - 16)
+        d = t - c.a[n] - lo * sc
+        if -128 <= d <= 127:
+            break
+    c.a[4] = ((R.getrandbits(16) << 16) | (lo & 0xFFFF)) & 0xFFFFFFFF
+    e = '(%d,%%a%d,%%a4.w*%d)' % (d, n, sc)
+    return R.choice(['lea %s,%%a5' % e, 'move.l %s,%%d1' % e, 'move.w %s,%%d2' % e, 'move.l %%d3,%s' % e,
+                     'add.l %s,%%d4' % e, 'pea %s' % e, 'move.l %s,(%%a3)' % e])
+if args.only:
+    form('idxw')(lambda c, L: [idxw(c, L)])
+if args.only:
+    def f(c, L):
+        pre, e, setup = jea(c, L)
+        return ['bra.s 4f', '2: addq.l #3,%d0', 'rts', '4:'] + pre + setup + ['jsr ' + e]
+    form('ea2 jsr')(f)
+    def f(c, L):
+        pre, e, setup = jea(c, L)
+        return ['bra.s 4f', '2: bra.s 3f', '4:'] + pre + setup + ['jmp ' + e, 'moveq #-1,%d7', '3:']
+    form('ea2 jmp')(f)
 form('rtd')(lambda c, L: ['move.l #0x11223344,-(%sp)', 'pea 3f', 'rtd #%d' % R.choice([4, 8, -4]), 'moveq #-1,%d7', '3:'])
 form('rtr')(lambda c, L: ['pea 3f', 'move.w #0x%x,-(%%sp)' % R.getrandbits(16), 'rtr', 'moveq #-1,%d7', '3:'])
 form('link/unlk')(lambda c, L: ['link.%s %%a3,#%d' % (R.choice('wl'), -4 * R.randint(0, 8)), 'move.l %d0,-4(%a3)', 'move.l -4(%a3),%d1', 'unlk %a3'])
@@ -340,7 +441,10 @@ form('trap')(lambda c, L: [R.choice(['trap #%d' % R.randrange(16), 'trapv', 't%s
 # ---- the program -----------------------------------------------------------------
 cases = []
 count = collections.Counter()
+ONLY = [p for p in args.only.split(',') if p]
 for name, f in FORMS.items():
+    if ONLY and not any(name.startswith(p) for p in ONLY):
+        continue
     for _ in range(args.n):
         c = Case()
         L = str(len(cases))
