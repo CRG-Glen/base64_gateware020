@@ -123,8 +123,10 @@ and the boot ROM sets it again.
 v2.2 runs on the developer's A500+ at 12x, 16x, 20x and 22x. The design
 notes in [`tg68/README.md`](tg68/README.md) describe every step of the
 speed-up work, and [`tg68/docs/HISTORY.md`](tg68/docs/HISTORY.md) has the
-measurements. The old step-by-step branches (each with its test
-bitstreams) are still on GitHub.
+measurements. The step-by-step branches and their test bitstreams were
+removed after v2.2: the code is on `main` (each release squash-merged),
+the published bitstreams are on the Releases page, and the plans and
+history keep what every step did and measured.
 [`tg68/CLAUDE.md`](tg68/CLAUDE.md) and [`tg68/plans/`](tg68/plans/README.md)
 hold the working rules and plans.
 

@@ -139,10 +139,11 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 ## Git and GitHub
 
 - **One change per branch**, named after it (`step17-...`), from `main`.
-  Branches stack while earlier steps wait for a hardware test. The old
-  step branches (with their test bitstreams) are still on GitHub: this
-  session's git access cannot push tags or delete branches, so archiving
-  them (tag, then delete) is Glen's to do on GitHub.
+  Branches stack while earlier steps wait for a hardware test. Glen
+  removed all the old step branches (and their test bitstreams) after
+  v2.2; branch names in plans/ and docs/HISTORY.md are history. This
+  session's git access cannot push tags or delete branches: that stays
+  Glen's to do on GitHub.
 - **Commit author:** Glen Milford <casualretrogamer@outlook.com>. **No
   Co-Authored-By or other attribution lines** (Glen's instruction).
 - **No pull request, merge or release unless Glen asks.** A release: a
@@ -202,7 +203,7 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
 - **nextpnr's target frequency changes nothing** in this flow (12, 24 and
   86 MHz gave byte-identical routed designs). Only the netlist and the
   seed matter. A second clock buffer for the kernel was tried and dropped
-  (branch `exp-kernel-clock-buffer`).
+  (branch `exp-kernel-clock-buffer`, since removed).
 - **YoWASP cannot read files under /tmp**: worktrees and build folders go
   under /home/user.
 - Do not run two sims at once in the same `sim/` folder (shared obj_dir).
@@ -252,12 +253,13 @@ steps up to 18 were router2: `ROUTER=router2` rebuilds them byte for byte).
   patched nextpnr is not reproducible run to run (same netlist and seed:
   1.688x, then 1.638x).
 - Parked after measuring: burst cache fills (step 23, ~1%), untaken Bcc.s
-  in 1 step (step 28, 0.6%). `step23-burst` holds the 24-counter perf
-  build (`--perf`).
+  in 1 step (step 28, 0.6%). The 24-counter perf build (`--perf`) was on
+  `step23-burst`, since removed; `main` has the 20-counter one.
 - What next: nothing planned. In the core what is left is under 1%
   (step 38's item 10); the one larger idea is a branch target fetched in
   the branch's decode step (adapter predecode, est. 3-6%, risky at 22x).
-  Step 36b (timing only) waits on `step36b-cnt`. **Not** a deeper Chip
+  Step 36b (timing only; its branch was removed, `plans/step36-late-select.md`
+  describes it). **Not** a deeper Chip
   RAM write buffer (step 18: Chip RAM's own speed is the limit). New work
   branches from `main`.
 
