@@ -5,7 +5,8 @@ module cc_alu (
     input  [3:0]  bsel,
     input  [3:0]  fn,        // effective (the microcode's or the instruction's)
     input  [2:0]  mf,
-    input  [1:0]  sz,
+    input  [1:0]  ksz,       // the size constant: the micro-op's memory size
+    input  [1:0]  isz,       // the instruction's size
     input  [31:0] qa,
     input  [31:0] qb,
     input  [30:0] pc,
@@ -56,12 +57,14 @@ module cc_alu (
         4'd3: b = {28'b0, ir[11:9] == 3'b0, ir[11:9]};          // ADDQ/SUBQ 1 to 8
         4'd4: b = {{24{ir[7]}}, ir[7:0]};                       // MOVEQ
         4'd5: b = din;
-        4'd6: b = {29'b0, sz == 2'd2, sz == 2'd1, sz == 2'd0};  // 1, 2, 4
+        4'd6: b = {29'b0, ksz == 2'd2, ksz == 2'd1, ksz == 2'd0}; // 1, 2, 4
         4'd7: b = bfmask;
         4'd8: b = {22'b0, vec, 2'b0};
         4'd9: b = 32'b0;
         4'd10: b = {24'b0, ext[23:16]};
         4'd11: b = 32'hFFFFFFFF;
+        4'd12: b = (isz == 2'd2) ? ext : {{16{ext[31]}}, ext[31:16]};   // immediate
+        4'd13: b = (isz == 2'd1) ? {{16{qb[15]}}, qb[15:0]} : qb;       // ADDA.W and the like
         default: b = 32'b0;
     endcase
 

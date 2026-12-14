@@ -1,7 +1,11 @@
 # Study: a compact 68020 core (feasibility)
 
-Status: **stopped at phase 2's stop test** (14 December 2026: the size passes, the one-clock micro-op
-does not close at 85 MHz; see the log). Whether to go on with a two-clock micro-op is the planner's call. A study, not a step: it
+Status: **phase 3 done** (14 December 2026: 4,709 ISA cases equal and none
+different, bench c runs at 4.2 to 4.4 clocks an instruction against
+TG68K's 7.03; see the log). Phase 4 (the report) is next. Phase 2's stop
+test failed on timing (the one-clock micro-op does not close at 85 MHz);
+**on 14 December 2026 the user decided to go on with the two-clock
+micro-op** (ARCH.md's model D), which closes. A study, not a step: it
 answers one question with numbers, and changes nothing in the build. Branch
 `study-compact-core`, from `main` (v2.2). Work happens in a new folder,
 `tg68/study/core/`, and nothing in `rtl/` is touched.
@@ -158,6 +162,11 @@ study ends there with a report.
 - Record: cases equal / differ, clocks per instruction for the subset
   (the bench counts them), and the size again (real microcode now).
 - **Stop test:** more than a few differences that the phase can't fix.
+- Added for phase 3 by the user (14 December 2026): the micro-op is two
+  fabric clocks, and the RTL is built for that. The phase's real question
+  is clocks per instruction, measured. A second stop test: if the subset
+  is **slower than TG68K** on the same instructions, say so plainly: that
+  ends the speed case.
 
 ### Phase 4: report
 
@@ -294,4 +303,169 @@ study ends there with a report.
     TG68K), so measure it early; the real microcode decides whether the
     wide muxes can shrink; the adapter side (cache answer inside a 2T
     step) is still unmeasured.
+- **14 December 2026, phase 3 (microcode for the subset, run against
+  TG68K): both stop tests passed.** The user chose the two-clock micro-op
+  after phase 2. Everything is in `study/core/`: `rtl/` (rebuilt for two
+  clocks), `ucode/` (the microcode source `ucode.u`, the decode rows
+  `decode.py`, the assembler `uasm.py`), `sim/` (the bench `tb_cc.sv`,
+  `run.sh`). Reproduce, from `tg68/`: `sh study/core/sim/run.sh isa 1 12`,
+  `... c`, `... op` (`DLAT=2 FLAT=2` for the latency), then
+  `sh study/core/scripts/synth.sh && sh study/core/scripts/pnr.sh`.
+  Outputs go to `build/study_sim/` and `build/study_core/`; nothing under
+  `sim/` or `rtl/` is touched (the TG68K reference is built from those
+  sources into the build folder).
+  - **Results equal to TG68K's.** `gen_isa.py --only` with the subset's
+    forms (`sim/isa_forms.txt`), seeds 1 to 4, 12 variants: 5,808 cases,
+    **4,709 equal, 0 differ**, 1,099 outside the subset and not compared
+    (their text has TRAP, CHK, a multiply or divide, or a 68020
+    memory-indirect or `(bd,An,Xn)` mode; the core takes the illegal
+    instruction vector on those and the test goes on). The first complete
+    run already had no differences; one sequencer bug was found before it
+    (below). Four microcode mutants (the shifts' flags, ADDA.W's sign
+    extension, ROXx's X, the index register), one on top of the other,
+    added 118, 2, 45 and 56 differences.
+  - **bench c runs whole on the soft core**: the same binary and loader
+    (`sim/test_c.s`, `bench_c.c`), both checksums right ($05364511,
+    $61FEF797), and the timed pass is the same 7,382 instructions.
+  - **Clocks per instruction, measured** (fabric clocks; "latency" is the
+    memory model's clocks from an address to its data, the same on the
+    fetch and data ports):
 
+    | bench c, timed pass | clocks | per instruction | against TG68K |
+    | --- | --- | --- | --- |
+    | TG68K v2.2 (its own caches and SDRAM) | 51,888 | 7.03 | 1.00 |
+    | soft core, latency 1 | 31,292 | **4.24** | 0.60 (1.66 times faster) |
+    | soft core, latency 2 (today's cache hit: RAM read, then compare) | 32,258 | **4.37** | 0.62 (1.61 times) |
+    | soft core, latency 3 | 39,722 | 5.38 | 0.77 |
+    | soft core, latency 4 | 40,688 | 5.51 | 0.78 |
+    | phase 1's paper model D | | 5.20 | 0.74 |
+    | one-clock micro-op, latency 1 (does not close: for the record) | 16,129 | 2.19 | 0.31 |
+
+    1.68 micro-ops an instruction (the model said 1.33: it left out the
+    empty micro-ops after a redirect). Latencies 1 and 2 cost the same
+    inside a two-clock micro-op, but for a long that is not aligned to
+    its word pair (two reads). A tried refill that counts the words
+    leaving the queue gave 4.17, and was taken out for its path (below).
+  - bench c by kind, latency 2, against TG68K (`sim/ophist.py` on both):
+
+    | kind | count | TG68K clocks each | soft core | ratio |
+    | --- | --- | --- | --- | --- |
+    | bcc | 1,133 | 8.0 | 6.1 | 0.76 |
+    | move.b mem to reg | 824 | 9.0 | 6.0 | 0.67 |
+    | addq reg | 839 | 4.1 | 2.1 | 0.53 |
+    | move.l reg to mem | 360 | 8.9 | 3.6 | 0.41 |
+    | move.b reg to mem | 300 | 8.2 | 4.0 | 0.49 |
+    | add, cmp reg to Dn | 1,100 | 4.0 | 2.0 | 0.50 |
+    | move.l mem to reg | 228 | 9.7 | 8.0 | 0.83 |
+    | move.l mem to mem | 132 | 15.7 | 11.5 | 0.73 |
+    | jsr | 109 | 16.1 | 12.2 | 0.75 |
+    | movea.l mem | 132 | 11.2 | 6.4 | 0.57 |
+    | rts | 109 | 13.5 | 12.9 | 0.95 |
+    | moveq | 348 | 4.0 | 2.0 | 0.50 |
+    | addq mem | 36 | 30.6 | 9.3 | 0.30 |
+    | the other 30 kinds | 1,444 | 6.2 | 3.5 | 0.56 |
+
+    Two of the 46 kinds are slower than TG68K's: MOVEM to registers
+    (29.7 against 27.5) and the register shifts (4.1 against 4.0).
+  - bench op (`sim/gen_op_cc.py`: `gen_op.py`'s list without what the
+    subset has not got; the same at latency 1 and 2), clocks, soft core
+    against TG68K: register operations 2 against 4; shifts 4 against 4;
+    `move.l (a0),d1` 6 against 9; `move.l 4(a0),d1` 6 against 13;
+    `move.l d1,(a0)` 4 against 8.4; `move.l (a0),4(a0)` 8 against 17;
+    `addq.l #1,(a0)` 8 against 17; `lea 4(a0),a1` 3.6 against 8; a branch
+    not taken 2 against 8, **taken 8 against 8**; `jsr (a2)` + `rts` 22
+    against 25; `dbra` taken 10 against 12; 15-register MOVEM out and in
+    160 against 171; **`mulu.l d2,d1` 12 against 8** (the only slower
+    one). The list's sum: 397 against 521 (0.76; without MOVEM 0.68).
+  - The ISA test's own instructions (not its harness; `sim/isa_cpi.py`,
+    seed 1, 1,280 instructions, the ROXx loops and every addressing
+    mode among them): 6.8 clocks each at latency 1, 7.0 at 2, 8.3 at 3.
+    There is no TG68K number to set beside that: `tb_isa.sv` runs TG68K
+    from a cold cache on a 68000-style bus (45 clocks an instruction).
+  - **Stop tests.** Differences the phase could not fix: none. Slower
+    than TG68K on the same instructions: no (0.60 to 0.62 of its clocks
+    on bench c, 0.76 on bench op's list; still 0.78 at latency 4).
+  - **Size, with the real microcode** (yosys 0.70 `synth_ecp5 -abc9`):
+
+    | | LUT4 | CCU2C | FF | DPR16X4 | EBR | DSP |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | core, hierarchy kept | 4,633 to 4,688 | 201 | 1,062 | 32 | 6 | 4 |
+    | core, flattened | 4,222 to 4,428 | 200 | 1,048 | 32 | 6 | 4 |
+    | phase 2 (placeholders, one clock) | 3,893 / 4,243 | 180 | 975 | 32 | 6 | 4 |
+    | TG68K v2.2 | 9,560 | 536 | 1,004 | 24 | 0 | 10 |
+
+    **4,200 to 4,700 LUT4, 44% to 49% of TG68K** (limit 5,700); two
+    builds of nearly the same RTL were 4,222 and 4,428 flattened. The
+    muxes did **not** shrink: the ROMs are opaque to synthesis, and the
+    A, B and result muxes are as wide as in phase 2. The core grew by
+    about 400: sequencer 538 (294 in phase 2: the dispatch plan below),
+    shifter 1,194 (1,046: ROXx stepping), multiplier 203 (100: the
+    signed high half in logic), address unit 473 (414), fetch 221,
+    ALU 1,296 (1,468). Microcode: 237 words written, 492 of 1,024 with
+    the unused table slots; 713 of 1,024 decode rows used.
+  - **Timing, two-clock micro-op** (the wrapper clocked at the micro-op
+    rate, the core without its clock enable: the divided-clock form,
+    which nextpnr times by itself; target 42.56 MHz = 23.5 ns at 12x):
+
+    | seed | Fmax MHz | path ns | path |
+    | --- | --- | --- | --- |
+    | 1 | 49.34 | 20.27 | decode ROM -> dispatch -> microcode ROM address |
+    | 2 | 51.53 | 19.41 | decode ROM -> dispatch -> return address register |
+    | 3 | 52.84 | 18.92 | microinstruction register -> register file write |
+    | 4 | 53.65 | 18.64 | decode ROM -> dispatch -> microcode ROM address |
+
+    **Closes on all four seeds, 3.2 to 4.9 ns to spare** (phase 2: 18.71
+    worst). At 22x (12.82 ns) it is 1.45 to 1.58 times the budget (v2.2
+    ships at 1.64). 5,303 logic cells routed. The refill that counted
+    the leaving words made decode ROM -> dispatch -> fetch address the
+    worst path at 20.2 to 21.1 ns, ending at a port; it was dropped.
+  - **What was built** (ARCH.md section 13 has it): every register of
+    the core is enabled every second clock, and the ports change and are
+    sampled only then. The sequencer sets a three-deep plan at dispatch,
+    so no micro-op is spent going from an EA routine to the execute
+    routine or to the next instruction; a memory operand is EA micro-op,
+    one wait, execute micro-op (6 clocks), and a store is one micro-op
+    with the write posted. Only a micro-op that uses the read data or
+    starts an access waits for the access in flight. A redirect costs
+    three empty micro-ops (fetch, decode ROM, microcode ROM): a taken
+    branch is 8 clocks, level with TG68K's.
+  - The one bug found by the test: MOVE with a memory source and a
+    destination that has extension words. Those words were taken by the
+    EA routine's micro-op, in the same micro-op as the early dispatch,
+    which then decoded a displacement as an opcode. They are now taken
+    a micro-op earlier into a register of their own (`dx`).
+  - Beyond the plan's list, because the test harness or bench c needs
+    them: MOVEM, MOVE to CCR, MOVE from SR, MOVEC to CACR, RTE (format
+    $0), NOP, the illegal instruction exception; EXTB, Scc Dn, ADDX and
+    SUBX Dn, MULx.L (32 and 64 bit, source Dn or #imm), and two
+    full-format modes, `(bd.l,An,Xn)` and `(bd.l,Xn)`, as a source.
+  - **Not done, and what the numbers do not cover:**
+    - The memory is a model: every access answers after the latency,
+      and a write never waits. The adapter (cache miss, SDRAM, Chip RAM,
+      the write queue) is not there; TG68K's 7.03 has all of it, with
+      bench c hitting nearly every time.
+    - Timing is of the divided-clock form. As a clock enable there is
+      one more path, the phase register to every enable, in one clock;
+      not measured.
+    - No interrupts, no user mode (one stack), no exception but illegal
+      instruction (VBR taken as 0), MOVEC only to CACR, no byte
+      adjustment on A7, no V on the 32-bit MULx.L, MOVEM with its own
+      address register in the list not checked. A full-format extension
+      word other than the two forms is refused (illegal instruction).
+    - The microcode word (72 bits) and the decode word (36) are both
+      full; the privilege bit is in the decode word but nothing uses it.
+  - Where the clocks go on bench c, for phase 4: taken branches, calls
+    and returns are 30% of the clocks, and the three empty micro-ops
+    after a redirect are the reason (fetching a Bcc's target when the
+    Bcc is dispatched would take two of them away: about 10% of bench
+    c, an estimate). Loads are 27%: the wait micro-op is there because the data is registered
+    before it is used. Shifts are two micro-ops and MULx.L six, where a
+    two-clock micro-op has room for less. The barrel shifter is a
+    quarter of the core's LUTs (the DSP shifter of ARCH.md 3.4 was not
+    tried).
+  - Next: phase 4, the report. The inputs it has now: 4,200 to 4,700
+    LUT4 against 9,560; 4.2 to 4.4 clocks an instruction against 7.03 on
+    bench c with an idealised memory; 237 microcode words written so
+    far (ARCH.md 8.1 counted 473 for the whole set); and the adapter
+    side, which is still an outline (ARCH.md section 10) and is the
+    largest unknown.

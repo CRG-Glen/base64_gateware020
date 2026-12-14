@@ -1,0 +1,440 @@
+; Microcode of the compact core study, phase 3: the 68000 integer subset
+; (and what the test programs need besides). Assembled by uasm.py, which
+; has the syntax. The decode ROM's rows are in decode.py.
+;
+; Rules of this machine that the routines below follow:
+;  - The word after a jump always runs (the microcode ROM is a two-stage
+;    pipeline). "end" therefore goes in the last micro-op but one. A
+;    routine that the decode ROM marks single / xsingle is one micro-op
+;    and has no "end": the sequencer dispatches by itself.
+;  - A micro-op that uses DIN or starts an access waits for the access in
+;    flight. Any other micro-op runs beside it.
+;  - A redirect (>pc) ends the instruction: no "end".
+;  - Registers: EA = IR[2:0] (Dn or An by the mode), DN / AN = IR[11:9],
+;    XR = the index register of the extension word, SP = A7, MM = MOVEM's
+;    current register, T0..T3 temporaries. XDL, XDH = MULx.L's registers,
+;    XWX the index register, all three from the instruction's second word.
+
+; ---------------------------------------------------------------- reset
+.org 0
+RESET:  au=ZERO+0 >ar rd.L
+        a=DIN fn=A w=SP.l  au=AR+SZ >ar rd.L
+        au=ZERO+DIN >pc
+
+; ------------------------------------- illegal instruction (vector 4)
+; A format $0 frame. VBR is taken as 0 (MOVEC to VBR is not in the subset).
+.org 0x010
+ILL:    au=IPC+-SZ ksz=W wau=T1.l  misc=VECK k=4      ; T1 = the instruction's address
+        au=SP+-SZ >ar wau=SP.l  b=VEC fn=B  wr.W       ; format and vector offset
+        au=SP+-SZ >ar wau=SP.l  b=T1 fn=B   wr.L       ; PC
+        au=SP+-SZ >ar wau=SP.l  a=SR fn=A   wr.W  misc=SUPER
+        a=ZERO b=VEC fn=ADD w=T0.l
+        au=T0+0 >ar rd.L
+        au=ZERO+DIN >pc
+
+; ------------------------------------------------- effective addresses
+; kind READ: the address to AR and the operand read
+.ea READ IND
+        au=EA+0 >ar rd.I
+.ea READ POSTINC
+        au=EA+0 >ar rd.I  a=EA b=SZ fn=ADD w=EA.l
+.ea READ PREDEC
+        au=EA+-SZ >ar wau=EA.l rd.I
+.ea READ D16
+        au=EA+X16 >ar rd.I
+.ea READ IDX
+        au=EA+D8 >ar ret
+        au=AR+XN >ar rd.I
+.ea READ FULL                           ; 68020 (bd.l,Xn): one of two full-format forms
+        q=2 jump:EA_FULL
+        au=ZERO+X32 >ar ret
+.ea READ FULLB                          ; 68020 (bd.l,An,Xn)
+        q=2 jump:EA_FULL
+        au=EA+X32 >ar ret
+.ea READ IMM                            ; MULx.L #imm (the only way here): load the multiplier
+        a=XDL b=IMM misc=MUL
+.ea READ ABSW
+        au=ZERO+X16 >ar rd.I
+.ea READ ABSL
+        au=ZERO+X32 >ar rd.I
+.ea READ PC16
+        au=IPC+X16 >ar rd.I
+.ea READ PCIDX
+        au=IPC+D8 >ar ret
+        au=AR+XN >ar rd.I
+; kind ADDR: the address to AR
+.ea ADDR IND
+        au=EA+0 >ar
+.ea ADDR POSTINC
+        au=EA+0 >ar ksz=I  a=EA b=SZ fn=ADD w=EA.l
+.ea ADDR PREDEC
+        au=EA+-SZ >ar ksz=I wau=EA.l
+.ea ADDR D16
+        au=EA+X16 >ar
+.ea ADDR IDX
+        au=EA+D8 >ar ret
+        au=AR+XN >ar
+.ea ADDR ABSW
+        au=ZERO+X16 >ar
+.ea ADDR ABSL
+        au=ZERO+X32 >ar
+.ea ADDR PC16
+        au=IPC+X16 >ar
+.ea ADDR PCIDX
+        au=IPC+D8 >ar ret
+        au=AR+XN >ar
+; kind LEA: the address to An (the whole instruction)
+.ea LEA IND
+        au=EA+0 wau=AN.l
+.ea LEA D16
+        au=EA+X16 wau=AN.l
+.ea LEA IDX
+        au=EA+D8 >ar end
+        au=AR+XN wau=AN.l
+.ea LEA ABSW
+        au=ZERO+X16 wau=AN.l
+.ea LEA ABSL
+        au=ZERO+X32 wau=AN.l
+.ea LEA PC16
+        au=IPC+X16 wau=AN.l
+.ea LEA PCIDX
+        au=IPC+D8 >ar end
+        au=AR+XN wau=AN.l
+; kind JUMP: the address is the next PC (JMP, and JSR after its push)
+.ea JUMP IND
+        au=EA+0 >pc
+.ea JUMP D16
+        au=EA+X16 >pc
+.ea JUMP IDX
+        au=EA+D8 >ar
+        au=AR+XN >pc
+.ea JUMP ABSW
+        au=ZERO+X16 >pc
+.ea JUMP ABSL
+        au=ZERO+X32 >pc
+.ea JUMP PC16
+        au=IPC+X16 >pc
+.ea JUMP PCIDX
+        au=IPC+D8 >ar
+        au=AR+XN >pc
+
+EA_FULL: au=AR+XNW >ar rd.I
+
+; ------------------------------------------------------------------ MOVE
+; One table per destination mode; slots: 0 source Dn, 1 An, 2 #imm,
+; 3 memory (the operand is in DIN). With a memory source the EA routine
+; has already taken the destination's extension words into ext.
+.org 0x100
+.table MOVE_DN 4
+.slot 0 1
+        a=EA fn=A w=DN.i cc=LOGIC
+.slot 2
+        b=IMM fn=B w=DN.i cc=LOGIC
+.slot 3
+        a=DIN fn=A w=DN.i cc=LOGIC
+.endtable
+.table MOVEA 4                          ; fn from the decode ROM: A, or sign-extend the word
+.slot 0 1
+        a=EA fn=INST w=AN.l
+.slot 2
+        b=IMM fn=B w=AN.l
+.slot 3
+        a=DIN fn=A w=AN.l
+.endtable
+.table MOVE_IND 4
+.slot 0 1
+        au=AN+0 >ar b=EA fn=B wr.I cc=LOGIC
+.slot 2
+        au=AN+0 >ar b=IMM fn=B wr.I cc=LOGIC
+.slot 3
+        au=AN+0 >ar a=DIN fn=A wr.I cc=LOGIC
+.endtable
+.table MOVE_PI 4
+.slot 0 1
+        au=AN+0 >ar b=EA fn=B wr.I cc=LOGIC end
+        au=AN+SZ ksz=I wau=AN.l
+.slot 2
+        au=AN+0 >ar b=IMM fn=B wr.I cc=LOGIC end
+        au=AN+SZ ksz=I wau=AN.l
+.slot 3
+        au=AN+0 >ar ksz=I a=AN b=SZ fn=ADD w=AN.l end      ; beside the read
+        a=DIN fn=A wr.I cc=LOGIC
+.endtable
+.table MOVE_PD 4
+.slot 0 1
+        au=AN+-SZ >ar wau=AN.l b=EA fn=B wr.I cc=LOGIC
+.slot 2
+        au=AN+-SZ >ar wau=AN.l b=IMM fn=B wr.I cc=LOGIC
+.slot 3
+        au=AN+-SZ >ar wau=AN.l a=DIN fn=A wr.I cc=LOGIC
+.endtable
+.table MOVE_D16 4                       ; register source: the displacement came at dispatch
+.slot 0 1
+        au=AN+X16 >ar b=EA fn=B wr.I cc=LOGIC
+.slot 2
+        b=IMM fn=B w=T0.l q=1 jump:MV_D16I
+        au=AN+X16 >ar end
+.slot 3
+        au=AN+X16 >ar a=DIN fn=A wr.I cc=LOGIC
+.endtable
+MV_D16I: b=T0 fn=B wr.I cc=LOGIC
+.table MOVE_IDX 4
+.slot 0 1
+        au=AN+D8 >ar end
+        au=AR+XN >ar a=EA fn=A wr.I cc=LOGIC
+.slot 2
+        b=IMM fn=B w=T0.l q=1 jump:MV_IDXI
+        au=AN+D8 >ar end
+.slot 3
+        au=AN+D8 >ar end
+        au=AR+XN >ar a=DIN fn=A wr.I cc=LOGIC
+.endtable
+MV_IDXI: au=AR+XN >ar a=T0 fn=A wr.I cc=LOGIC
+.table MOVE_AW 4
+.slot 0 1
+        au=ZERO+X16 >ar b=EA fn=B wr.I cc=LOGIC
+.slot 2
+        b=IMM fn=B w=T0.l q=1 jump:MV_AWI
+        au=ZERO+X16 >ar end
+.slot 3
+        au=ZERO+X16 >ar a=DIN fn=A wr.I cc=LOGIC
+.endtable
+MV_AWI: b=T0 fn=B wr.I cc=LOGIC
+.table MOVE_AL 4
+.slot 0 1
+        au=ZERO+X32 >ar b=EA fn=B wr.I cc=LOGIC
+.slot 2
+        b=IMM fn=B w=T0.l q=2 jump:MV_ALI
+        au=ZERO+X32 >ar end
+.slot 3
+        au=ZERO+X32 >ar a=DIN fn=A wr.I cc=LOGIC
+.endtable
+MV_ALI: b=T0 fn=B wr.I cc=LOGIC
+
+; ------------------------------------------ ADD SUB AND OR EOR CMP
+; fn and cc come from the decode ROM, so one routine serves the group.
+.table ALU_DN 4                         ; <ea>,Dn
+.slot 0 1
+        a=DN b=EA fn=INST cc=INST w=DN.i
+.slot 2
+        a=DN b=IMM fn=INST cc=INST w=DN.i
+.slot 3
+        a=DN b=DIN fn=INST cc=INST w=DN.i
+.endtable
+.table CMP_DN 4
+.slot 0 1
+        a=DN b=EA fn=SUB cc=CMP fsz=I
+.slot 2
+        a=DN b=IMM fn=SUB cc=CMP fsz=I
+.slot 3
+        a=DN b=DIN fn=SUB cc=CMP fsz=I
+.endtable
+.table ALU_MEM 4                        ; Dn,<ea>
+.slot 3
+        a=DIN b=DN fn=INST cc=INST wr.I
+.endtable
+.table ADD_MEM 4                        ; and ADDX Dy,Dx in the Dn slot
+.slot 0
+        a=DN b=EA fn=ADDX cc=ARITHX w=DN.i
+.slot 3
+        a=DIN b=DN fn=INST cc=INST wr.I
+.endtable
+.table SUB_MEM 4                        ; and SUBX Dy,Dx
+.slot 0
+        a=DN b=EA fn=SUBX cc=ARITHX w=DN.i
+.slot 3
+        a=DIN b=DN fn=INST cc=INST wr.I
+.endtable
+.table EOR_MEM 4                        ; EOR Dn,<ea> has a Dn destination too
+.slot 0
+        a=EA b=DN fn=EOR cc=LOGIC w=EA.i
+.slot 3
+        a=DIN b=DN fn=EOR cc=LOGIC wr.I
+.endtable
+.table ADDA 4                           ; ADDA, SUBA: 32 bits, a word source is sign-extended
+.slot 0 1
+        a=AN bx=EA fn=INST w=AN.l
+.slot 2
+        a=AN b=IMM fn=INST w=AN.l
+.slot 3
+        a=AN b=DIN fn=INST w=AN.l
+.endtable
+.table CMPA 4
+.slot 0 1
+        a=AN bx=EA fn=SUB cc=CMP fsz=L
+.slot 2
+        a=AN b=IMM fn=SUB cc=CMP fsz=L
+.slot 3
+        a=AN b=DIN fn=SUB cc=CMP fsz=L
+.endtable
+; immediate to <ea>: slot 0 Dn, slot 1 the word in front of the EA routine
+; (it keeps the immediate and takes the EA's extension words), slot 2 the
+; execute micro-op
+.table ALUI 3
+.slot 0
+        a=EA b=IMM fn=INST cc=INST w=EA.i
+.slot 1
+        b=IMM fn=B w=T0.l q=EA
+.slot 2
+        a=DIN b=T0 fn=INST cc=INST wr.I
+.endtable
+.table CMPI 3
+.slot 0
+        a=EA b=IMM fn=SUB cc=CMP fsz=I
+.slot 1
+        b=IMM fn=B w=T0.l q=EA
+.slot 2
+        a=DIN b=T0 fn=SUB cc=CMP fsz=I
+.endtable
+.table ADDQ 4                           ; ADDQ, SUBQ
+.slot 0
+        a=EA b=QK fn=INST cc=INST w=EA.i
+.slot 1
+        a=EA b=QK fn=INST w=EA.l                           ; An: 32 bits, no flags
+.slot 3
+        a=DIN b=QK fn=INST cc=INST wr.I
+.endtable
+
+; ------------------------------------------------- one-operand group
+.table CLR 4
+.slot 0
+        a=ZERO fn=A cc=LOGIC w=EA.i
+.slot 3
+        a=ZERO fn=A cc=LOGIC wr.I
+.endtable
+.table TST 4
+.slot 0 1
+        a=EA fn=A cc=LOGIC fsz=I
+.slot 2
+        b=IMM fn=B cc=LOGIC fsz=I
+.slot 3
+        a=DIN fn=A cc=LOGIC fsz=I
+.endtable
+.table SWAP_PEA 4                       ; SWAP Dn; PEA after the address routine
+.slot 0
+        a=EA fn=MISC mf=SWAP cc=LOGIC w=EA.l
+.slot 3
+        a=AR fn=A  au=SP+-SZ >ar wau=SP.l wr.L
+.endtable
+.table MOVE_SR 4                        ; MOVE SR,<ea>
+.slot 0
+        a=SR fn=A w=EA.w
+.slot 3
+        a=SR fn=A wr.W
+.endtable
+.table MOVE_CCR 4                       ; MOVE <ea>,CCR
+.slot 0
+        a=EA fn=A misc=CCR
+.slot 2
+        b=IMM fn=B misc=CCR
+.slot 3
+        a=DIN fn=A misc=CCR
+.endtable
+MOVEQ:  b=MQ fn=B w=DN.l cc=LOGIC
+EXTB:   a=EA fn=MISC mf=EXTB cc=LOGIC w=EA.l
+
+; ------------------------------------------------------------ branches
+BCC:    au=IPC+BD >pc?CC                                    ; Bcc and BRA: one micro-op
+BSR:    a=PC fn=A  au=SP+-SZ >ar wau=SP.l wr.L
+        au=IPC+BD >pc
+JSR:    a=PC fn=A  au=SP+-SZ >ar wau=SP.l wr.L             ; then the EA routine of kind JUMP
+        nop
+.table SCC 8                            ; by IR[5:3]: 0 Scc Dn, 1 DBcc
+.slot 0
+        fn=MISC mf=SCC w=EA.b
+.slot 1
+        q=1 a=EA fn=A fsz=W jump:DBCC2                      ; the counter's word: zero?
+        a=EA b=ONES fn=ADD w=EA.w misc=DBW  au=IPC+X16 >pc?DBGO
+.endtable
+DBCC2:  end                                                 ; not taken
+        nop
+
+; ---------------------------------------------- $4E40-$4E7F by IR[5:0]
+.table T4E 64
+.slot 0x31                              ; NOP
+        end
+        nop
+.slot 0x33                              ; RTE (format $0 frames)
+        au=SP+0 >ar rd.W  a=SP b=SZ fn=ADD w=SP.l  jump:RTE2
+        a=DIN fn=A misc=SR  au=SP+0 >ar rd.L
+.slot 0x35                              ; RTS
+        au=SP+0 >ar rd.L  a=SP b=SZ fn=ADD w=SP.l
+        au=ZERO+DIN >pc
+.slot 0x3B                              ; MOVEC Rn,Rc: CACR whatever Rc is
+        q=1 jump:MOVEC2
+        a=XR fn=A misc=CACR
+.endtable
+RTE2:   a=SP b=SZ fn=ADD w=SP.l ksz=L
+        a=SP b=SZ fn=ADD w=SP.l ksz=W  au=ZERO+DIN >pc
+MOVEC2: end
+        nop
+
+; ------------------------------------------------------------- shifts
+; register forms by IR[5:3] = {count in a register, kind}. The barrel
+; shifter does ASx LSx ROx in one go; ROXx goes a bit a micro-op.
+.table SHIFT 8
+.slot 0 1 3 4 5 7
+        a=EA b=DN misc=SHR fsz=I end
+        fn=SH w=EA.i cc=SHIFT
+.slot 2 6
+        a=EA b=DN misc=SHR fsz=I jump:ROX2
+        fn=SH fsz=I cc=SHIFT misc=SHS rep:LCZ
+.endtable
+ROX2:   fn=SH w=EA.i cc=SHIFT end
+        nop
+.table SHIFTM 4                         ; memory forms: a word, by one
+.slot 3
+        a=DIN misc=SHM fsz=W end
+        fn=SH wr.W cc=SHIFT
+.endtable
+
+; ------------------------------------------------------------ MULx.L
+; <ea>,Dl and <ea>,Dh:Dl; the source is Dn or #imm. The multiplier is
+; three micro-ops deep (operands, products, sum). No V for the 32-bit form.
+.table MULL 3
+.slot 0
+        a=XDL b=EA misc=MUL jump:MULL_X
+        nop
+.slot 1
+        q=EA                                                ; then .ea READ IMM
+.slot 2
+MULL_X: jcc:X32:MULL_32
+        nop
+.endtable
+        fn=MUL w=XDL.l cc=LOGIC end
+        fn=MULH w=XDH.l cc=LOGIC misc=ZST
+MULL_32: end
+        fn=MUL w=XDL.l cc=LOGIC
+
+; -------------------------------------------------------------- MOVEM
+; registers to memory, by IR[5:3]; slot 0 is EXT (the same opcode rows)
+.table MVMS 8
+.slot 0
+        a=EA fn=INST cc=LOGIC w=EA.i
+.slot 2 5 6 7
+        q=1 ea:ADDR:MVMS_C
+        misc=MML q=EA
+.slot 4
+        q=1 jump:MVMS_P
+        misc=MML  au=EA+0 >ar end
+.endtable
+MVMS_C: au=AR+-SZ >ar ksz=I end
+        a=MM fn=A  au=AR+SZ >ar wr.I  misc=MMS rep:MML
+MVMS_P: a=MM fn=A  au=AR+-SZ >ar wau=EA.l wr.I  misc=MMS rep:MML
+; memory to registers
+.table MVML 8
+.slot 2 5 6 7
+        q=1 ea:ADDR:MVML_C
+        misc=MML q=EA
+.slot 3
+        q=1 jump:MVML_P
+        misc=MML  au=EA+0 >ar
+.endtable
+MVML_C: rd.I jcc:MMM:MVML_C
+        a=DIN fn=A w=MM.l  au=AR+SZ >ar ksz=I  misc=MMS
+        end
+        nop
+MVML_P: rd.I jcc:MMM:MVML_P
+        a=DIN fn=A w=MM.l  au=AR+SZ >ar ksz=I  misc=MMS
+        au=AR+0 wau=EA.l end
+        nop

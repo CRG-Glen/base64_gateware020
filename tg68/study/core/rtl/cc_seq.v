@@ -1,44 +1,68 @@
 // Micro-sequencer, microcode ROM, decode ROM, the instruction register
-// pipeline. ARCH.md 4.2 and 5.
+// pipeline. ARCH.md 4.2 and 5, as rebuilt in phase 3. Clocked with ce.
 //
-// Pipeline: ua (the microcode ROM's address, chosen in clock t) -> rom_q
-// (t + 1) -> mir (runs in t + 2). The word after a jump always runs.
+// Pipeline: ua (the microcode ROM's address, chosen in micro-op t) ->
+// rom_q (t + 1) -> mir (runs in t + 2). The word after a jump always runs.
 // The decode ROM reads the queue's next head word on every edge, so dq is
 // always the decode of q0.
+//
+// Dispatch (decode field EA):
+//   0  entry                              (1 + LEN words; LEN 3: Bcc's length)
+//   1  operand address, 2  operand read:  Dn -> entry, An -> entry + 2,
+//      #imm -> entry + 4, memory -> the EA routine, then entry + 6
+//   3  the EA routine that jumps (JMP)
+//   4  entry + 2 * IR[5:3] (LEN 3: entry + 2 * IR[5:0])
+//   5  an immediate first: Dn -> entry; memory -> entry + 2 (one word that
+//      keeps the immediate and takes the EA's words), the EA routine
+//      (read), then entry + 4
+//   6  entry (one word), then the EA routine that jumps (JSR)
+//   7  the EA routine that writes the address to An (LEA)
+// EA routines are at {001, kind, code, 0}: kind 0 LEA, 1 address, 2 read,
+// 3 jump; two words each. A one-word routine needs no sequencing of its
+// own: the three-deep plan n1..n3 (what the next micro-ops' addresses are)
+// is set at dispatch, so no micro-op is spent on getting from the EA
+// routine to the execute routine or to the next instruction.
 `include "cc_defs.vh"
 module cc_seq #(
     parameter UCODE = "mem/ucode.mem",
-    parameter DECODE = "mem/decode.mem",
-    parameter DECREG = 0      // timing probe: a register after the decode ROM
+    parameter DECODE = "mem/decode.mem"
 ) (
     input         clk,
+    input         ce,
     input         rst,
     input         run,
     input         redirect,
+    input         ill,        // this micro-op found a 68020 extension word: illegal
     input  [15:0] q0,
     input  [15:0] q1,
     input  [15:0] q2,
     input  [15:0] qn0,        // q0 after this edge
+    input  [1:0]  qcnt,
     input  [30:0] pc,
     input         cond_u,
     input         sup,
     input         irq_pend,
     input         trace,
     input  [5:0]  b_lo,
+    input  [5:0]  sh_n,
     output reg [71:0] mir,
     output reg [15:0] ir,
-    output reg    ir_an,      // IR[5:3] is not Dn
+    output reg    ir_an,      // IR[2:0] is an address register
     output reg [1:0] isz,     // the instruction's size
     output reg [3:0] dr_fn,
     output reg [2:0] dr_cc,
     output reg [2:0] dr_mf,
     output reg [31:0] ext,
+    output reg [15:0] xw,     // the instruction's second word, kept
     output reg [30:0] ipc,
     output        disp_now,
+    output        disp_short, // the queue has not got the next instruction's words
+    output [1:0]  qeff,       // extension words this micro-op takes
     output [1:0]  take,
     output        lc_zero
 );
-    localparam [9:0] A_ILL = 10'h3F0, A_PRIV = 10'h3F2, A_IRQ = 10'h3F4;
+    localparam [9:0] A_ILL = 10'h010, A_PRIV = 10'h010, A_IRQ = 10'h010;
+    localparam [1:0] N_NONE = 2'd0, N_EA = 2'd1, N_X = 2'd2, N_DISP = 2'd3;
 
     (* ram_style = "block" *) reg [71:0] rom [0:1023];
     (* ram_style = "block" *) reg [35:0] dec [0:1023];
@@ -46,23 +70,36 @@ module cc_seq #(
     initial $readmemh(DECODE, dec);
 
     reg [71:0] rom_q;
-    reg [35:0] dq_m, dq_r;
-    wire [35:0] dq = DECREG ? dq_r : dq_m;
-    reg [9:0]  upc, rs0, rs1;
+    reg [35:0] dq;
+    reg [9:0]  upc, rs0, xaddr;
     reg [5:0]  lc;
-    reg        single_r, flush, disp_d;
+    reg        flush, disp_d, ea_pend, p_xs;
+    reg [1:0]  n1, n2, n3;
 
     wire [2:0] seq = mir[`U_SEQ];
     wire [9:0] nxt = mir[`U_NEXT];
     wire [4:0] misc = mir[`U_MISC];
 
-    assign disp_now = (seq == `SEQ_END) | single_r | flush;
-    wire rep = (seq == `SEQ_REP) & ~cond_u & ~disp_now;
+    assign disp_now = (seq == `SEQ_END) | (n1 == N_DISP) | flush;
+    wire rep = (seq == `SEQ_REP) & ~cond_u;
     wire seq_ce = run & ~rep;
-    wire disp = seq_ce & disp_now;
+    wire disp = seq_ce & disp_now & ~ill;
+
+    // ---- EA mode code and extension words --------------------------
+    function [3:0] code_f(input [5:0] e);
+        code_f = (e[5:3] == 3'd7) ? {1'b1, e[2:0]} : {1'b0, e[5:3]};
+    endfunction
+    function [1:0] elen_f(input [3:0] c, input [1:0] sz);
+        elen_f = (c == 4'd9) ? 2'd2 :
+                 (c == 4'd12) ? ((sz == 2'd2) ? 2'd2 : 2'd1) :
+                 (c == 4'd5 || c == 4'd6 || c == 4'd8 || c == 4'd10 || c == 4'd11) ? 2'd1 : 2'd0;
+    endfunction
+    function one_f(input [3:0] c);
+        one_f = (c != 4'd6) & (c != 4'd11);
+    endfunction
 
     // ---- decode of the head word -----------------------------------
-    wire [3:0] code = (q0[5:3] == 3'd7) ? {1'b1, q0[2:0]} : {1'b0, q0[5:3]};
+    wire [3:0] code = code_f(q0[5:0]);
     function [15:0] modeset(input [3:0] s);
         case (s)
             4'd0: modeset = 16'h1F7F;   // all
@@ -80,7 +117,7 @@ module cc_seq #(
             4'd12: modeset = 16'h0001;  // Dn
             4'd13: modeset = 16'h0F7D;  // data, not immediate
             4'd14: modeset = 16'h0F7C;  // memory, not immediate
-            default: modeset = 16'h0003;
+            default: modeset = 16'h1001;  // Dn or immediate
         endcase
     endfunction
     reg [15:0] memb, mset;
@@ -89,70 +126,135 @@ module cc_seq #(
         mset = modeset(i[3:0]);
         memb[i] = mset[code];
     end
-    wire ok = memb[dq[`D_MODES]];
 
-    wire [1:0] hsz = (dq[`D_SIZE] == 2'd3) ? q0[7:6] : dq[`D_SIZE];
-    wire [1:0] elen = (code == 4'd9) ? 2'd2 :
-                      (code == 4'd12) ? ((hsz == 2'd2) ? 2'd2 : 2'd1) :
-                      (code == 4'd5 || code == 4'd6 || code == 4'd8 ||
-                       code == 4'd10 || code == 4'd11) ? 2'd1 : 2'd0;
     wire [2:0] dea = dq[`D_EA];
-    wire ea_on = (dea == 3'd1) | (dea == 3'd2) | (dea == 3'd3);
-    wire [1:0] n_take = 2'd1 + (ea_on ? elen : dq[`D_LEN]);
+    wire [9:0] ent = dq[`D_ENTRY];
+    wire [1:0] hsz = (dq[`D_SIZE] == 2'd3) ? q0[7:6] : dq[`D_SIZE];
+    wire [1:0] elen = elen_f(code, hsz);
+    wire       one = one_f(code);
+    wire is_var = (dea == 3'd1) | (dea == 3'd2);
+    wire is5    = dea == 3'd5;
+    wire chk    = (dea != 3'd0) & (dea != 3'd4);
+    // A 68020 full-format extension word (bit 8) is illegal here, but for
+    // two forms as a source operand: (bd.l,An,Xn) and (bd.l,Xn), no memory
+    // indirection. Their routines are in the unused slots 13 and 7.
+    wire lea_dn = (dea == 3'd7) & (code == 4'd0);     // EXTB.L shares LEA's rows
+    wire t_ea0  = (is_var & ~v_reg & ~v_imm) | (dea == 3'd3) | ((dea == 3'd7) & ~lea_dn);
+    wire full   = ((code == 4'd6) | (code == 4'd11)) & q1[8] & (t_ea0 | (dea == 3'd6));
+    wire fullok = (code == 4'd6) & ({q1[8], q1[6:0]} == 8'hB0) & (dea == 3'd2) & (dq[`D_LEN] == 2'd0);
+    wire bad    = (chk & ~memb[dq[`D_MODES]]) | (dq[`D_PRIV] & ~sup) | (full & ~fullok);
+    wire v_reg  = code[3:1] == 3'b000;
+    wire v_imm  = code == 4'd12;
+    wire t_ea   = t_ea0;
+    wire t_pre  = (is5 & (code != 4'd0)) | (dea == 3'd6);
+    wire d6     = (dea == 3'd4) & (dq[`D_LEN] == 2'd3);
+    wire [1:0] blen = (q0[7:0] == 8'h00) ? 2'd1 : (q0[7:0] == 8'hFF) ? 2'd2 : 2'd0;
+    wire [1:0] len  = (dq[`D_LEN] != 2'd3) ? dq[`D_LEN] : (dea == 3'd0) ? blen : 2'd0;
+    wire [1:0] kind = (dea == 3'd7) ? 2'd0 : (dea == 3'd1) ? 2'd1 :
+                      (dea == 3'd3 || dea == 3'd6) ? 2'd3 : 2'd2;
+    wire [9:0] ea_addr = {3'b001, kind, full ? (q1[7] ? 4'd7 : 4'd13) : code, 1'b0};
+    wire [9:0] xent = ent + (is5 ? 10'd4 : 10'd6);
     wire exc = irq_pend | trace;
-    wire [9:0] daddr = exc ? A_IRQ :
-                       (dq[`D_PRIV] & ~sup) ? A_PRIV :
-                       ((dea != 3'd0) & ~ok) ? A_ILL :
-                       ea_on ? {3'b001, dea[1:0], code, 1'b0} :
-                       (dea == 3'd4) ? (dq[`D_ENTRY] | {7'b0, q0[5:3]}) :
-                       dq[`D_ENTRY];
-    assign take = disp ? n_take : (run ? mir[`U_Q] : 2'd0);
+    wire [9:0] daddr = exc ? A_IRQ : bad ? A_ILL :
+                       t_ea ? ea_addr :
+                       (is_var & v_reg) ? ent + {8'b0, code[0], 1'b0} :
+                       (is_var & v_imm) ? ent + 10'd4 :
+                       (is5 & (code != 4'd0)) ? ent + 10'd2 :
+                       (dea == 3'd4) ? ent + (d6 ? {3'b0, q0[5:0], 1'b0} : {6'b0, q0[5:3], 1'b0}) :
+                       ent;
+    wire [1:0] n_take = 2'd1 + ((t_ea | (dea == 3'd6) | (is_var & v_imm)) ? elen : len);
+    wire s_now = ((is_var & v_reg) | (is5 & (code == 4'd0)) | (dea == 3'd0) | lea_dn) ? dq[`D_SINGLE] :
+                 (is_var & v_imm) ? dq[`D_ISINGLE] :
+                 (dea == 3'd4) ? (dq[`D_SINGLE] & (q0[5:3] == 3'd0) & ~d6) :
+                 (dea == 3'd7) ? one : 1'b0;
+    assign disp_short = disp_now & (qcnt < n_take);
+
+    // the EA of the instruction that is running (SEQ_EA, q = 3)
+    wire [3:0] code_i = code_f(ir[5:0]);
+    // MOVE with a memory source: the destination's extension words are
+    // taken in the micro-op after the dispatch (aq, into dx) and become
+    // ext when the EA routine's last micro-op is done (xq; xw: that is its
+    // second). So the head of the queue is the next opcode in time for an
+    // early dispatch, and no micro-op is spent on those words.
+    reg [1:0]  aq;
+    reg [31:0] dx;
+    reg        xq_p, xw_p, xq_r, xw_r;
+    wire [1:0] q_uop = (mir[`U_Q] == 2'd3) ? elen_f(code_i, isz) : mir[`U_Q];
+    assign qeff = (aq != 2'd0) ? aq : q_uop;
+    assign take = disp ? n_take : (run ? qeff : 2'd0);
 
     // ---- next microcode address ------------------------------------
-    wire [3:0] code2 = (ir[8:6] == 3'd7) ? {1'b1, ir[11:9]} : {1'b0, ir[8:6]};
     wire [9:0] upc1 = upc + 10'd1;
     reg [9:0] ua;
     always @* begin
         if (rst) ua = 10'd0;
+        else if (ill) ua = A_ILL;
         else if (disp_now) ua = daddr;
+        else if (n1 == N_EA) ua = xaddr;
+        else if (n1 == N_X) ua = rs0;
         else case (seq)
-            `SEQ_JUMP, `SEQ_CALL: ua = nxt;
+            `SEQ_JUMP: ua = nxt;
+            `SEQ_DSP3: ua = nxt + {6'b0, ir[2:0], 1'b0};
             `SEQ_RET: ua = rs0;
-            `SEQ_DST: ua = {nxt[9:4], code2};
+            `SEQ_EA: ua = {3'b001, mir[54:53], code_i, 1'b0};
             `SEQ_JCC: ua = cond_u ? nxt : upc1;
             default: ua = upc1;
         endcase
     end
 
-    always @(posedge clk) dq_m <= dec[qn0[15:6]];
-    always @(posedge clk) dq_r <= dq_m;
-    always @(posedge clk) if (seq_ce | rst) rom_q <= rom[ua];
+    always @(posedge clk) if (ce) begin
+        dq <= dec[qn0[15:6]];
+        if (seq_ce | rst) rom_q <= rom[ua];
 
-    always @(posedge clk) begin
-        if (rst | redirect | flush) mir <= 72'b0;
+        if (rst | redirect | flush | (run & ill)) mir <= 72'b0;
         else if (seq_ce) mir <= rom_q;
 
         if (rst) begin
-            flush <= 1'b0; single_r <= 1'b0; disp_d <= 1'b0; upc <= 10'd0;
+            flush <= 1'b0; disp_d <= 1'b0; upc <= 10'd0; ea_pend <= 1'b0;
+            n1 <= N_NONE; n2 <= N_NONE; n3 <= N_NONE;
         end else begin
-            if (redirect) begin
-                flush <= 1'b1; single_r <= 1'b0;
-            end else if (seq_ce) begin
-                if (disp_now) flush <= 1'b0;
-                single_r <= disp_now & dq[`D_SINGLE] & ~exc;
-            end
+            if (redirect) flush <= 1'b1;
+            else if (disp) flush <= 1'b0;
             if (seq_ce) begin
                 upc <= ua;
-                disp_d <= disp_now;
-                if (disp & ea_on & ok) begin rs1 <= rs0; rs0 <= dq[`D_ENTRY]; end
-                else if (~disp_now & seq == `SEQ_CALL) begin rs1 <= rs0; rs0 <= upc1; end
-                else if (~disp_now & seq == `SEQ_RET) rs0 <= rs1;
+                disp_d <= disp & ~redirect;
+            end
+            if (redirect | (run & ill)) begin
+                n1 <= N_NONE; n2 <= N_NONE; n3 <= N_NONE; ea_pend <= 1'b0;
+            end else if (disp) begin
+                n1 <= N_NONE; n2 <= N_NONE; n3 <= N_NONE; ea_pend <= 1'b0;
+                if (exc | bad) ;
+                else if (t_ea) begin
+                    if (is_var) begin
+                        rs0 <= xent;
+                        if (one) begin n1 <= N_X; if (dq[`D_XSINGLE]) n2 <= N_DISP; end
+                        else begin ea_pend <= 1'b1; p_xs <= dq[`D_XSINGLE]; end
+                    end else if (s_now) n1 <= N_DISP;
+                end else if (t_pre) begin
+                    xaddr <= ea_addr; rs0 <= xent; n1 <= N_EA;
+                    if (is5) begin
+                        if (one) begin n2 <= N_X; if (dq[`D_XSINGLE]) n3 <= N_DISP; end
+                        else begin ea_pend <= 1'b1; p_xs <= dq[`D_XSINGLE]; end
+                    end
+                end else if (s_now) n1 <= N_DISP;
+            end else if (seq_ce) begin
+                n1 <= n2; n2 <= n3; n3 <= N_NONE;
+                if (n1 == N_NONE) begin
+                    if (seq == `SEQ_EA) begin
+                        rs0 <= nxt; ea_pend <= 1'b0;
+                        if (one_f(code_i)) n1 <= N_X;
+                    end else if (seq == `SEQ_RET && ea_pend) begin
+                        ea_pend <= 1'b0;
+                        if (p_xs) n1 <= N_DISP;
+                    end
+                end
             end
         end
 
         if (run) begin
             if (misc == `M_LC_B) lc <= b_lo;
             else if (misc == `M_LC_K) lc <= nxt[5:0];
+            else if (misc == `M_SHR) lc <= sh_n;
             else if (seq == `SEQ_REP) lc <= lc - 6'd1;
         end
     end
@@ -165,16 +267,31 @@ module cc_seq #(
     reg [3:0]  fn_p;
     reg [2:0]  cc_p, mf_p;
     reg [1:0]  sz_p;
-    always @(posedge clk) begin
+    reg        an_p;
+    always @(posedge clk) if (ce) begin
         if (disp) begin
             ir_p <= q0; ext_p <= {q1, q2}; ipc_p <= pc + 31'd1;
             fn_p <= dq[`D_FN]; cc_p <= dq[`D_CC]; mf_p <= dq[`D_MF]; sz_p <= hsz;
+            an_p <= (|q0[5:3]) & ~dq[`D_FDN];
+            xq_p <= t_ea & is_var & (len != 2'd0); xw_p <= ~one;
         end
+        if (rst | redirect | (run & ill)) aq <= 2'd0;
+        else if (disp) aq <= (t_ea & is_var) ? len : 2'd0;
+        else if (run & (aq != 2'd0)) begin aq <= 2'd0; dx <= {q0, q1}; end
+
+        if (rst | redirect | (run & ill)) xq_r <= 1'b0;
+        else if (seq_ce & disp_d) begin xq_r <= xq_p; xw_r <= xw_p; end
+        else if (run) begin
+            if (xw_r) xw_r <= 1'b0; else xq_r <= 1'b0;
+        end
+
         if (seq_ce & disp_d) begin
-            ir <= ir_p; ir_an <= |ir_p[5:3]; isz <= sz_p;
+            ir <= ir_p; ir_an <= an_p; isz <= sz_p;
             dr_fn <= fn_p; dr_cc <= cc_p; dr_mf <= mf_p;
-            ext <= ext_p; ipc <= ipc_p;
-        end else if (run & (mir[`U_Q] != 2'd0))
-            ext <= {q0, q1};
+            ext <= ext_p; ipc <= ipc_p; xw <= ext_p[31:16];
+        end else if (run & xq_r & ~xw_r) ext <= dx;
+        else if (run & (q_uop != 2'd0)) begin
+            ext <= {q0, q1}; ipc <= pc;         // d16(PC) counts from its own word
+        end
     end
 endmodule

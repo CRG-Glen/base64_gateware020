@@ -5,6 +5,7 @@ module cc_muldiv (
     input         clk,
     input         run,
     input         mul_ld,
+    input         sgn,       // the product's high half is of signed operands
     input         dqh_ld,
     input         dql_ld,
     input         div_step,
@@ -31,7 +32,7 @@ module cc_muldiv (
         p   <= {phh, pll} + {15'b0, {1'b0, plh} + {1'b0, phl}, 16'b0};
     end
     assign mul_lo = p[31:0];
-    assign mul_hi = p[63:32];
+    assign mul_hi = p[63:32] - ((sgn & ma[31]) ? mb : 32'b0) - ((sgn & mb[31]) ? ma : 32'b0);
     assign mul_w  = pll;
 
     reg [63:0] dq;

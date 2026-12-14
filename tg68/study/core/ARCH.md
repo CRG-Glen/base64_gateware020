@@ -51,6 +51,13 @@ not be worth it for speed alone.
 > the micro-op needs two clocks, so of section 7's models only **D** (5.2
 > clocks an instruction) stands; A, B and C do not.
 
+> **Phase 3, 14 December 2026 (measured):** the user chose the two-clock
+> micro-op. Built, with real microcode for the 68000 integer subset, it
+> runs bench c at **4.2 to 4.4 clocks an instruction** (TG68K 7.03), with
+> results equal to TG68K's on 4,709 test cases, in 4,200 to 4,700 LUT4,
+> and closes at 12x on four seeds. Section 13 has what was built; the
+> plan's log has the numbers.
+
 ## 2. What the core has to do (from the TG68K sources)
 
 ### 2.1 How TG68K runs today
@@ -703,3 +710,94 @@ at or under their guesses.
   ROXL/ROXR go one bit a micro-op. MULx.W is 3 micro-ops (load, product,
   write), not 2. The byte `(A7)+` adjustment is not built.
 
+## 13. Phase 3: the two-clock micro-op as built (14 December 2026)
+
+The RTL in `rtl/` and the microcode in `ucode/` are the reference; this
+section says where they differ from sections 3 to 7 and 12.
+
+**The clock.** `cc_core` makes `ce`, high every second clock (`UOP2T = 1`).
+Every register in the core is enabled by it, so every path has two
+clocks, and the fetch and data ports change and are sampled only at
+clocks with `ce`. The same thing as a divided clock is `UOP2T = 0` on a
+clock of half the rate: that is how `cc_wrap` is placed and routed.
+
+**Ports** (section 10's outline, made concrete for the bench):
+
+- Fetch: `f_addr` (a word address, combinational) is taken at a clock with
+  `ce`; `f_data` and `f_valid` (0, 1 or 2 words) answer at a later one.
+- Data: `d_req` with a byte address of any alignment, a size, and data
+  left-aligned, until `d_done`. An access that crosses a word pair is
+  the adapter's to split (phase 2 had that in the core). The request has
+  its own address register, so AR can move on while a write is in flight.
+- An answer within two clocks costs nothing more than one within one.
+
+**Sequencer.** The pipeline is still address -> ROM output -> the
+microinstruction register, so the word after a jump runs. New:
+
+- The decode ROM's entry is a small table by the kind of source: Dn,
+  An, #imm, memory (`entry`, `+2`, `+4`, `+6`). MOVE has one table for
+  each destination mode, since the decode ROM's ten bits include it.
+- At dispatch the sequencer sets a plan for the next three micro-op
+  addresses (`n1` to `n3`): the EA routine, then the execute routine,
+  then the next dispatch. So a one-word EA routine and a one-word
+  execute routine need no sequencing micro-ops and no "end": `move.l
+  (a0),d1` is two micro-ops and one wait. The decode ROM says which
+  variants are one micro-op (`single`, `isingle`, `xsingle`).
+- An instruction with an immediate before its EA (ADDI and the like) has
+  one word that keeps the immediate and takes the EA's words, then the
+  EA routine, then the execute micro-op. JSR has its push, then the EA
+  routine of the kind that jumps.
+- EA routines come in four kinds: address into AR, address and read,
+  address into An (LEA is one micro-op), address into the PC (JMP is
+  one micro-op and its refill).
+- MOVE to a destination with extension words, from memory: the words go
+  into `dx` in the micro-op after the dispatch and become `ext` when
+  the EA routine is done.
+- `xw` keeps the instruction's second word (MULx.L's registers, the
+  full-format index).
+- `seq` codes: next, jump, jump by IR[2:0], return, end, EA routine,
+  jump on condition, repeat. No call stack: nothing needed one.
+
+**Memory rule.** A micro-op that uses DIN or starts an access waits for
+the access in flight; any other runs beside it. So a store is one
+micro-op and the instruction after it runs during the write, a load's
+wait can hold a useful micro-op (MOVE memory to `(An)+` updates An in
+it), and two accesses in a row are two micro-ops apart.
+
+**Micro-ops an instruction** (two clocks each; the plan's log has the
+clocks measured):
+
+| | micro-ops | waits |
+| --- | --- | --- |
+| register to register, MOVEQ, ADDQ, EXT, SWAP, Scc Dn | 1 | |
+| load, ALU from memory: (An), (An)+, -(An), d16, abs | 2 | 1 |
+| the same, indexed | 3 | 1 |
+| store from a register (not indexed, not (An)+) | 1 | |
+| ALU to memory, ADDQ to memory | 2 | 1, and 1 after it for the write |
+| MOVE memory to memory | 2 | 1 |
+| LEA; indexed | 1; 2 | |
+| shift by a count; ROXx | 2; 4 + the count | |
+| Bcc not taken; taken; BRA | 1; 1 + 3 empty | |
+| BSR; JSR (An); RTS | 2 + 3; 2 + 3; 2 + 1 wait + 3 | |
+| DBcc taken | 2 + 3 | |
+| MOVEM | about 5 + 2 a register out, 3 in | |
+| MULx.L | 6 | |
+
+**Datapath changes.** B mux: the immediate by the instruction's size,
+and a register sign-extended from a word (ADDA.W). The size constant and
+the flags' size follow the memory operand. The shifter can shift its own
+register by one (ROXx: a micro-op a bit, repeated by the loop counter).
+The multiplier's high half is corrected for signed operands in logic,
+not microcode. The address unit has the branch displacement (8, 16 or 32
+bits by the opcode) and a second index input from `xw`.
+
+**What section 7's model had wrong.** Micro-ops an instruction on bench
+c: 1.68, not 1.33, because the model counted a redirect as clocks, not
+as micro-ops, and MOVEM, JSR and the shifts cost more. Clocks: 4.24 at
+latency 1, where model D said 5.20: the model charged a read two extra
+micro-ops, and one is enough because the cache's answer fits inside the
+wait.
+
+**Still open** (the plan's log lists them): the adapter, interrupts and
+the other exceptions, user mode, the rest of the instruction set, and
+the enable path if the core is not given a divided clock.

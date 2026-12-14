@@ -6,8 +6,10 @@
 // ROXL/ROXR: one bit a micro-op (the fill is X), looped by microcode.
 module cc_shift #(parameter OUTREG = 0) (
     input         clk,
-    input         run,
+    input         run,      // (the caller's clock enable is in it)
     input         load,
+    input         step,     // shift the register itself by its count (ROXL/ROXR, a bit a micro-op)
+    input         stop,     // count <= 0: the result is the register
     input  [31:0] a,
     input  [5:0]  n,
     input  [1:0]  kind,     // 0 AS, 1 LS, 2 ROX, 3 RO
@@ -20,15 +22,18 @@ module cc_shift #(parameter OUTREG = 0) (
     output        xw
 );
     reg [31:0] x;
+    integer i;
+    reg [31:0] xr, yy;
     reg [5:0]  cnt;
     reg [1:0]  k, s;
     reg        l;
-    always @(posedge clk) if (run & load) begin
-        x <= a; cnt <= n; k <= kind; l <= left; s <= sz;
+    always @(posedge clk) if (run) begin
+        if (load) begin x <= a; cnt <= n; k <= kind; l <= left; s <= sz; end
+        else if (step) x <= yy;
+        else if (stop) cnt <= 6'd0;
     end
 
-    integer i;
-    reg [31:0] xr;
+
     always @* for (i = 0; i < 32; i = i + 1)
         case (s)
             2'd0: xr[i] = l ? x[7 - (i % 8)]   : x[i % 8];
@@ -54,7 +59,6 @@ module cc_shift #(parameter OUTREG = 0) (
     wire [31:0] vm = (cnt[5] ? 32'hFFFFFFFF : ~(32'hFFFFFFFE << cnt[4:0])) & wm;
     wire [31:0] yr = (k == 2'd3) ? rot : (rot & keep) | ({32{fill}} & ~keep);
 
-    reg [31:0] yy;
     always @* for (i = 0; i < 32; i = i + 1)
         if (!l) yy[i] = yr[i];
         else if (s == 2'd0) yy[i] = yr[(39 - i) % 8];      // 7 - i below 8; above: don't care
@@ -62,7 +66,8 @@ module cc_shift #(parameter OUTREG = 0) (
         else yy[i] = yr[31 - i];
 
     wire nz = cnt != 6'd0;
-    wire cc = nz & ((k != 2'd3 && ({1'b0, cnt} > w)) ? fill : rot[31]);
+    // a ROXL/ROXR by 0 leaves C = X
+    wire cc = nz ? ((k != 2'd3 && ({1'b0, cnt} > w)) ? fill : rot[31]) : ((k == 2'd2) & xin);
     wire any1 = |(xr & vm);
     wire any0 = |(~xr & vm);
     wire vv = l & (k == 2'd0) & any1 & (any0 | over);

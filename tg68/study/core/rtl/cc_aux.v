@@ -8,7 +8,7 @@ module cc_aux (
     input  [31:0] b,
     input         rev,           // -(An): the mask is the other way round
     output reg [3:0] mm_rn,
-    output        mm_empty,
+    output        mm_last,       // at most one register left
     output [31:0] bfmask
 );
     reg [15:0] mm;
@@ -23,7 +23,7 @@ module cc_aux (
         mm <= mm_in;
         mm_rn <= pe ^ {4{rev}};
     end
-    assign mm_empty = mm == 16'b0;
+    assign mm_last = (mm & (mm - 16'd1)) == 16'b0;
 
     // bitfield: offset and width (0 = 32); bit 31 is offset 0
     reg [4:0] off, wid;

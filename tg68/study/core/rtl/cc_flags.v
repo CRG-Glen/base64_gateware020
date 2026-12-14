@@ -5,6 +5,7 @@
 `include "cc_defs.vh"
 module cc_flags (
     input         clk,
+    input         ce,
     input         rst,
     input         run,
     input  [2:0]  cc,        // effective flag rule of this micro-op
@@ -23,11 +24,12 @@ module cc_flags (
     input         sh_xw,
     input  [15:0] ir,
     input  [31:0] ext,
+    input  [15:0] xw,        // the instruction's second word
     input  [7:0]  din,
     input  [7:0]  kvec,      // the microcode word's constant
     input  [2:0]  ipl,
     input         lc_zero,
-    input         mm_empty,
+    input         mm_last,
     output reg [31:0] r,
     output [15:0] sr,
     output        x,
@@ -49,7 +51,7 @@ module cc_flags (
     reg [2:0] p_cc;
     reg [1:0] p_sz;
     reg [2:0] p_am, p_bm;    // operand sign bits at long, word, byte
-    reg       p_x16, p_x8, p_c32, p_dc, p_dv, p_xw, p_bz;
+    reg       p_x16, p_x8, p_c32, p_dc, p_dv, p_xw, p_bz, p_zst;
 
     wire z8  = r[7:0] == 8'b0;
     wire z16 = z8 & (r[15:8] == 8'b0);
@@ -65,7 +67,7 @@ module cc_flags (
 
     reg [4:0] ccr_now;
     always @* case (p_cc)
-        3'd1: ccr_now = {ccr[4], n, z, 2'b00};
+        3'd1: ccr_now = {ccr[4], n, z & (~p_zst | ccr[2]), 2'b00};
         3'd2: ccr_now = {c, n, z, v, c};
         3'd3: ccr_now = {c, n, z & ccr[2], v, c};
         3'd4: ccr_now = {ccr[4:3], p_bz, ccr[1:0]};
@@ -104,11 +106,11 @@ module cc_flags (
         4'd2: cond_u = z;
         4'd3: cond_u = n;
         4'd4: cond_u = lc_zero;
-        4'd5: cond_u = mm_empty;
+        4'd5: cond_u = mm_last;
         4'd6: cond_u = s;
-        4'd7: cond_u = t;
-        4'd8: cond_u = irq_pend;
-        4'd9: cond_u = ext[24];
+        4'd7: cond_u = ~mm_last;
+        4'd8: cond_u = ~cond_i & ~z;          // DBcc: go round again
+        4'd9: cond_u = ~xw[10];               // MULx.L: a 32-bit result
         4'd10: cond_u = ext[23];
         4'd11: cond_u = ext[22];
         4'd12: cond_u = ext[21];
@@ -117,7 +119,7 @@ module cc_flags (
         default: cond_u = |ext[17:16];
     endcase
 
-    always @(posedge clk) begin
+    always @(posedge clk) if (ce) begin
         ipl_r <= ipl;
         irq_pend <= (ipl_r > im) | (ipl_r == 3'd7);
         if (rst) begin
@@ -138,6 +140,7 @@ module cc_flags (
             p_dv  <= sh_v;
             p_xw  <= sh_xw;
             p_bz  <= bit_z;
+            p_zst <= misc == `M_ZST;
             ccr   <= ccr_now;
             case (misc)
                 `M_SR:    begin t <= res[15]; s <= res[13]; im <= res[10:8]; ccr <= res[4:0]; end

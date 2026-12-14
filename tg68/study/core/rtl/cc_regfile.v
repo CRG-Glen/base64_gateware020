@@ -10,6 +10,8 @@ module cc_ram16 #(parameter W = 8) (
     output     [W-1:0] rd
 );
     reg [W-1:0] m [0:15];
+    integer k;
+    initial for (k = 0; k < 16; k = k + 1) m[k] = {W{1'b0}};
     always @(posedge clk) if (we) m[wa] <= wd;
     assign rd = m[ra];
 endmodule
