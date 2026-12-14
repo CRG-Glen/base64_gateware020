@@ -45,7 +45,7 @@ module cc_seq #(
     input         trace,
     input  [5:0]  b_lo,
     input  [5:0]  sh_n,
-    output reg [71:0] mir,
+    output reg [`UW-1:0] mir,
     output reg [15:0] ir,
     output reg    ir_an,      // IR[2:0] is an address register
     output reg [1:0] isz,     // the instruction's size
@@ -61,24 +61,24 @@ module cc_seq #(
     output [1:0]  take,
     output        lc_zero
 );
-    localparam [9:0] A_ILL = 10'h010, A_PRIV = 10'h010, A_IRQ = 10'h010;
+    localparam [10:0] A_ILL = 11'h010, A_PRIV = 11'h010, A_IRQ = 11'h010;
     localparam [1:0] N_NONE = 2'd0, N_EA = 2'd1, N_X = 2'd2, N_DISP = 2'd3;
 
-    (* ram_style = "block" *) reg [71:0] rom [0:1023];
-    (* ram_style = "block" *) reg [35:0] dec [0:1023];
+    (* ram_style = "block" *) reg [`UW-1:0] rom [0:2047];
+    (* ram_style = "block" *) reg [`DW-1:0] dec [0:1023];
     initial $readmemh(UCODE, rom);
     initial $readmemh(DECODE, dec);
 
-    reg [71:0] rom_q;
-    reg [35:0] dq;
-    reg [9:0]  upc, rs0, xaddr;
+    reg [`UW-1:0] rom_q;
+    reg [`DW-1:0] dq;
+    reg [10:0] upc, rs0, xaddr;
     reg [5:0]  lc;
     reg        flush, disp_d, ea_pend, p_xs;
     reg [1:0]  n1, n2, n3;
 
     wire [2:0] seq = mir[`U_SEQ];
-    wire [9:0] nxt = mir[`U_NEXT];
-    wire [4:0] misc = mir[`U_MISC];
+    wire [10:0] nxt = mir[`U_NEXT];
+    wire [5:0] misc = mir[`U_MISC];
 
     assign disp_now = (seq == `SEQ_END) | (n1 == N_DISP) | flush;
     wire rep = (seq == `SEQ_REP) & ~cond_u;
@@ -128,7 +128,7 @@ module cc_seq #(
     end
 
     wire [2:0] dea = dq[`D_EA];
-    wire [9:0] ent = dq[`D_ENTRY];
+    wire [10:0] ent = dq[`D_ENTRY];
     wire [1:0] hsz = (dq[`D_SIZE] == 2'd3) ? q0[7:6] : dq[`D_SIZE];
     wire [1:0] elen = elen_f(code, hsz);
     wire       one = one_f(code);
@@ -152,15 +152,15 @@ module cc_seq #(
     wire [1:0] len  = (dq[`D_LEN] != 2'd3) ? dq[`D_LEN] : (dea == 3'd0) ? blen : 2'd0;
     wire [1:0] kind = (dea == 3'd7) ? 2'd0 : (dea == 3'd1) ? 2'd1 :
                       (dea == 3'd3 || dea == 3'd6) ? 2'd3 : 2'd2;
-    wire [9:0] ea_addr = {3'b001, kind, full ? (q1[7] ? 4'd7 : 4'd13) : code, 1'b0};
-    wire [9:0] xent = ent + (is5 ? 10'd4 : 10'd6);
+    wire [10:0] ea_addr = {4'b0001, kind, full ? (q1[7] ? 4'd7 : 4'd13) : code, 1'b0};
+    wire [10:0] xent = ent + (is5 ? 11'd4 : 11'd6);
     wire exc = irq_pend | trace;
-    wire [9:0] daddr = exc ? A_IRQ : bad ? A_ILL :
+    wire [10:0] daddr = exc ? A_IRQ : bad ? A_ILL :
                        t_ea ? ea_addr :
-                       (is_var & v_reg) ? ent + {8'b0, code[0], 1'b0} :
-                       (is_var & v_imm) ? ent + 10'd4 :
-                       (is5 & (code != 4'd0)) ? ent + 10'd2 :
-                       (dea == 3'd4) ? ent + (d6 ? {3'b0, q0[5:0], 1'b0} : {6'b0, q0[5:3], 1'b0}) :
+                       (is_var & v_reg) ? ent + {9'b0, code[0], 1'b0} :
+                       (is_var & v_imm) ? ent + 11'd4 :
+                       (is5 & (code != 4'd0)) ? ent + 11'd2 :
+                       (dea == 3'd4) ? ent + (d6 ? {4'b0, q0[5:0], 1'b0} : {7'b0, q0[5:3], 1'b0}) :
                        ent;
     wire [1:0] n_take = 2'd1 + ((t_ea | (dea == 3'd6) | (is_var & v_imm)) ? elen : len);
     wire s_now = ((is_var & v_reg) | (is5 & (code == 4'd0)) | (dea == 3'd0) | lea_dn) ? dq[`D_SINGLE] :
@@ -184,19 +184,19 @@ module cc_seq #(
     assign take = disp ? n_take : (run ? qeff : 2'd0);
 
     // ---- next microcode address ------------------------------------
-    wire [9:0] upc1 = upc + 10'd1;
-    reg [9:0] ua;
+    wire [10:0] upc1 = upc + 11'd1;
+    reg [10:0] ua;
     always @* begin
-        if (rst) ua = 10'd0;
+        if (rst) ua = 11'd0;
         else if (ill) ua = A_ILL;
         else if (disp_now) ua = daddr;
         else if (n1 == N_EA) ua = xaddr;
         else if (n1 == N_X) ua = rs0;
         else case (seq)
             `SEQ_JUMP: ua = nxt;
-            `SEQ_DSP3: ua = nxt + {6'b0, ir[2:0], 1'b0};
+            `SEQ_DSP3: ua = nxt + {7'b0, ir[2:0], 1'b0};
             `SEQ_RET: ua = rs0;
-            `SEQ_EA: ua = {3'b001, mir[54:53], code_i, 1'b0};
+            `SEQ_EA: ua = {4'b0001, mir[54:53], code_i, 1'b0};
             `SEQ_JCC: ua = cond_u ? nxt : upc1;
             default: ua = upc1;
         endcase
@@ -206,11 +206,11 @@ module cc_seq #(
         dq <= dec[qn0[15:6]];
         if (seq_ce | rst) rom_q <= rom[ua];
 
-        if (rst | redirect | flush | (run & ill)) mir <= 72'b0;
+        if (rst | redirect | flush | (run & ill)) mir <= {`UW{1'b0}};
         else if (seq_ce) mir <= rom_q;
 
         if (rst) begin
-            flush <= 1'b0; disp_d <= 1'b0; upc <= 10'd0; ea_pend <= 1'b0;
+            flush <= 1'b0; disp_d <= 1'b0; upc <= 11'd0; ea_pend <= 1'b0;
             n1 <= N_NONE; n2 <= N_NONE; n3 <= N_NONE;
         end else begin
             if (redirect) flush <= 1'b1;
@@ -253,7 +253,7 @@ module cc_seq #(
 
         if (run) begin
             if (misc == `M_LC_B) lc <= b_lo;
-            else if (misc == `M_LC_K) lc <= nxt[5:0];
+            else if (misc == `M_LC_K) lc <= mir[80:75];
             else if (misc == `M_SHR) lc <= sh_n;
             else if (seq == `SEQ_REP) lc <= lc - 6'd1;
         end

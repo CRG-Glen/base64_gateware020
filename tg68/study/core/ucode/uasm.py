@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Microcode assembler for the compact core study (phase 3).
+"""Microcode assembler for the compact core study (phase 3; stage A1: the wider words).
 
   python3 -I ucode/uasm.py            (from study/core)
 
 Reads ucode/ucode.u (the micro-ops) and ucode/decode.py (the decode ROM's
-rows) and writes mem/ucode.mem (1,024 x 72 bits), mem/decode.mem (1,024 x
-36 bits) and mem/ucode.lst (a listing). The field layout is cc_defs.vh's.
+rows) and writes mem/ucode.mem (2,048 x 90 bits), mem/decode.mem (1,024 x
+54 bits) and mem/ucode.lst (a listing). The field layout is cc_defs.vh's.
 
 A micro-op is one line of tokens; everything not named is 0 (do nothing).
 
@@ -28,7 +28,7 @@ A micro-op is one line of tokens; everything not named is 0 (do nothing).
   ksz=s    the size constant SZ when there is no rd/wr
   q=N      take N extension words into ext (q=EA: the EA's own)
   misc=X   SR CCR SUPER SHR SHM SHS MML MMS CACR VECK DBW MUL ...
-  k=N      the constant for misc=VECK / LC_K (the next-address field)
+  k=N      the constant for misc=VECK / LC_K (a field of its own, 9 bits)
   end      dispatch the next instruction (in the last micro-op but one)
   ret      return to the execute routine (two-word EA routines)
   jump:L   jcc:C:L   rep:C   ea:KIND:L   dsp3:L
@@ -36,15 +36,18 @@ Conditions: T CC Z N LCZ MML S MMM DBGO X32.
 
 Directives: .org N, label:, .ea KIND MODE (the fixed EA routine slots),
 .table NAME N (N two-word slots, unused ones jump to ILL), .slot K [K ...],
-.endtable.
+.endtable, .float (the routine that follows, up to the next directive, has
+no address of its own: the assembler packs it into the first gap that
+holds it, after everything with a fixed address is placed).
 """
 import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 F = dict(ra=(0, 3), rb=(3, 3), rw=(6, 3), rt=(9, 4), we=(13, 1), rws=(14, 1), wsz=(15, 2),
          asel=(17, 3), bsel=(20, 4), fn=(24, 4), mf=(28, 3), cc=(31, 3), aub=(34, 2), auo=(36, 4),
-         aud=(40, 2), cred=(42, 1), mem=(43, 3), msz=(46, 2), q=(48, 2), seq=(50, 3), cond=(53, 4),
-         next=(57, 10), misc=(67, 5))
+         aud=(40, 2), cred=(42, 1), mem=(43, 3), msz=(46, 2), q=(48, 2), seq=(50, 3), cond=(53, 5),
+         next=(58, 11), misc=(69, 6), k=(75, 9))
+UW, DW, ROMN = 90, 54, 2048
 REG = dict(EA=0, DN=1, AN=2, XR=3, XDH=(4, 0), XDL=(4, 1), XWX=(4, 2), SP=5, MM=7, T0=(6, 8), T1=(6, 9), T2=(6, 10), T3=(6, 11))
 ASEL = dict(PC=1, AR=2, DIN=3, SR=4, ZERO=5, DIVA=6, R=7)
 BSEL = dict(X16=1, X32=2, QK=3, MQ=4, DIN=5, SZ=6, BFM=7, VEC=8, ZERO=9, X8=10, ONES=11, IMM=12)
@@ -149,7 +152,7 @@ def parse(tok, u):
             if off == 'XNW': u.reg('rb', 'XWX')
         elif k == 'q': u.set('q', 3 if v == 'EA' else int(v))
         elif k == 'misc': u.set('misc', MISC[v])
-        elif k == 'k': u.set('next', int(v, 0))
+        elif k == 'k': u.set('k', int(v, 0))
         else: raise Err('what is %s' % tok)
     else:
         raise Err('what is %s' % tok)
@@ -158,9 +161,10 @@ def parse(tok, u):
 def assemble(path):
     rom, labels = {}, {}
     org, tab, tabend, slots, off = 0, None, 0, None, 0
+    floats, fl = [], None          # .float blocks: [line, [uops], {label: offset}]
 
     def put(at, u):
-        if at >= 1024: raise Err('past the end of the ROM')
+        if at >= ROMN: raise Err('past the end of the ROM')
         if at in rom and not getattr(rom[at], 'filler', False):
             raise Err('address %03x is used twice' % at)
         rom[at] = u
@@ -170,7 +174,10 @@ def assemble(path):
         if not text.strip(): continue
         try:
             t = text.split()
+            if t[0].startswith('.'): fl = None
             if t[0] == '.org': org = int(t[1], 0); slots = None; continue
+            if t[0] == '.float':
+                fl = [n, [], {}]; floats.append(fl); slots = None; continue
             if t[0] == '.ea':
                 org = 0x80 + EAKIND[t[1]] * 0x20 + EAMODE[t[2]] * 2; slots = None; continue
             if t[0] == '.table':
@@ -185,14 +192,19 @@ def assemble(path):
             if t[0] == '.endtable':
                 org = tabend; tab = None; slots = None; continue
             if t[0].endswith(':'):
-                if t[0][:-1] in labels: raise Err('label %s twice' % t[0][:-1])
-                labels[t[0][:-1]] = (tab + 2 * slots[0] + off) if slots else org; t = t[1:]
+                if t[0][:-1] in labels or any(t[0][:-1] in f[2] for f in floats):
+                    raise Err('label %s twice' % t[0][:-1])
+                if fl: fl[2][t[0][:-1]] = len(fl[1])
+                else: labels[t[0][:-1]] = (tab + 2 * slots[0] + off) if slots else org
+                t = t[1:]
                 if not t: continue
             u = Uop(n, ' '.join(t))
             for k in t: parse(k, u)
             if u.f.get('seq') == SEQ['END'] and u.f.get('q'):
                 raise Err('a micro-op cannot take extension words and end the instruction')
-            if slots:              # the same routine in every slot named on the .slot line
+            if fl:
+                fl[1].append(u)
+            elif slots:            # the same routine in every slot named on the .slot line
                 if off >= 2: raise Err('a slot has two words')
                 for s in slots:
                     if tab + 2 * s >= tabend: raise Err('no slot %d' % s)
@@ -202,18 +214,27 @@ def assemble(path):
                 put(org, u); org += 1
         except (Err, KeyError, ValueError) as e:
             sys.exit('%s:%d: %s\n    %s' % (path, n, e, text.strip()))
+    # the packing: each .float routine into the first gap that holds it.
+    # Not below 0x100: the entry points and the EA routines' slots are there.
+    for n, uops, labs in floats:
+        at = 0x100
+        while any(at + i in rom for i in range(len(uops))):
+            at += 1
+            if at + len(uops) > ROMN: sys.exit('%s:%d: no room for this .float routine' % (path, n))
+        for i, u in enumerate(uops): rom[at + i] = u
+        for k, v in labs.items(): labels[k] = at + v
     return rom, labels
 
 
 def decode(labels):
     rows = [None] * 1024
     def row(pat, entry='ILL', ea='NONE', fn='ADD', cc='NONE', mf='SWAP', size='IR', modes='ALL', length=0,
-            single=False, isingle=False, xsingle=False, fdn=False, name=''):
+            single=False, isingle=False, xsingle=False, fdn=False, priv=False, name=''):
         pat = pat.replace(' ', '')
         assert len(pat) == 10, pat
-        w = labels[entry] | DEA[ea] << 10 | FN[fn] << 13 | CC[cc] << 17 | \
-            (3 if size == 'IR' else SZ[size]) << 20 | MODES[modes] << 22 | single << 27 | \
-            (3 if length in ('BR', 'D6') else length) << 28 | MF[mf] << 30 | xsingle << 33 | fdn << 34 | isingle << 35
+        w = labels[entry] | DEA[ea] << 11 | FN[fn] << 15 | CC[cc] << 19 | \
+            (3 if size == 'IR' else SZ[size]) << 22 | MODES[modes] << 24 | priv << 29 | single << 30 | \
+            (3 if length in ('BR', 'D6') else length) << 31 | MF[mf] << 33 | xsingle << 36 | fdn << 37 | isingle << 38
         for i in range(1024):
             b = format(i, '010b')
             if all(p in 'x' + c for p, c in zip(pat, b)):
@@ -230,22 +251,22 @@ def main():
     fill = Uop(0, '(unused) jump:ILL'); parse('jump:ILL', fill)
     out = os.path.join(HERE, '..', 'mem')
     try:
-        words = [(rom[i] if i in rom else fill).word(labels) for i in range(1024)]
+        words = [(rom[i] if i in rom else fill).word(labels) for i in range(ROMN)]
     except Err as e:
         sys.exit('ucode.u: %s' % e)
     rows = decode(labels)
-    open(os.path.join(out, 'ucode.mem'), 'w').write(''.join('%018x\n' % w for w in words))
-    open(os.path.join(out, 'decode.mem'), 'w').write(''.join('%09x\n' % r[0] for r in rows))
+    open(os.path.join(out, 'ucode.mem'), 'w').write(''.join('%0*x\n' % ((UW + 3) // 4, w) for w in words))
+    open(os.path.join(out, 'decode.mem'), 'w').write(''.join('%0*x\n' % ((DW + 3) // 4, r[0]) for r in rows))
     inv = {}
     for k, v in labels.items(): inv.setdefault(v, []).append(k)
     with open(os.path.join(out, 'ucode.lst'), 'w') as f:
-        for i in range(1024):
+        for i in range(ROMN):
             if i in rom:
-                f.write('%03x %018x  %-12s %s\n' % (i, words[i], ','.join(inv.get(i, [])), rom[i].text))
+                f.write('%03x %0*x  %-12s %s\n' % (i, (UW + 3) // 4, words[i], ','.join(inv.get(i, [])), rom[i].text))
     used = sum(1 for i in rom if not getattr(rom[i], 'filler', False))
     kinds = len(set(r[1] for r in rows))
-    print('microcode: %d words written (%d with the unused table slots), %d of 1024 decode rows are not ILL, %d entries'
-          % (used, len(rom), sum(1 for r in rows if r[1] != 'ILL'), kinds))
+    print('microcode: %d words written (%d of %d addresses with the unused table slots, the last at %03x), %d of 1024 decode rows are not ILL, %d entries'
+          % (used, len(rom), ROMN, max(rom), sum(1 for r in rows if r[1] != 'ILL'), kinds))
 
 
 main()

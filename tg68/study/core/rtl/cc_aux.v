@@ -3,7 +3,7 @@
 module cc_aux (
     input         clk,
     input         run,
-    input  [4:0]  misc,
+    input  [5:0]  misc,
     input  [31:0] ext,
     input  [31:0] b,
     input         rev,           // -(An): the mask is the other way round

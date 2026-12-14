@@ -10,7 +10,7 @@ module cc_flags (
     input         run,
     input  [2:0]  cc,        // effective flag rule of this micro-op
     input  [1:0]  sz,
-    input  [4:0]  misc,
+    input  [5:0]  misc,
     input  [3:0]  cond,
     input  [31:0] res,
     input  [31:0] a,

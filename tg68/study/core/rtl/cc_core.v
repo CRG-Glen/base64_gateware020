@@ -46,7 +46,7 @@ module cc_core #(
 `endif
     assign ce = UOP2T ? ph : 1'b1;
 
-    wire [71:0] mir;
+    wire [`UW-1:0] mir;
     wire [15:0] ir;
     wire        ir_an;
     wire [1:0]  isz;
@@ -71,7 +71,7 @@ module cc_core #(
     wire        mm_last, busy;
 
     // ---- microcode fields ------------------------------------------
-    wire [4:0] misc = mir[`U_MISC];
+    wire [5:0] misc = mir[`U_MISC];
     wire [2:0] mem  = mir[`U_MEM];
     wire [3:0] fn  = (mir[`U_FN] == 4'd15) ? dr_fn : mir[`U_FN];
     wire [2:0] mf  = (mir[`U_FN] == 4'd15) ? dr_mf : mir[`U_MF];
@@ -165,7 +165,7 @@ module cc_core #(
         .cond(mir[`U_COND]), .res(res), .a(a), .beff(beff), .cout(sum[32]),
         .sub(sub), .bit_z(bit_z), .bcd_c(bcd_c), .sh_c(sh_c), .sh_v(sh_v),
         .sh_xw(sh_xw), .ir(ir), .ext(ext), .xw(xw), .din(din[7:0]),
-        .kvec(mir[64:57]), .ipl(ipl), .lc_zero(lc_zero), .mm_last(mm_last),
+        .kvec(mir[`U_K]), .ipl(ipl), .lc_zero(lc_zero), .mm_last(mm_last),
         .r(r), .sr(sr), .x(x), .cond_i(cond_i), .cond_u(cond_u), .p_hc(p_hc),
         .p_c(p_c), .p_sub(p_sub), .sup(sup), .irq_pend(irq_pend),
         .trace(trace), .vec(vec), .cacr(cacr));

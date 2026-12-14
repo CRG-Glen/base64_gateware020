@@ -295,7 +295,7 @@ module tb;
         if (dut.run) n_uop = n_uop + 1;
         if (ce && dut.redirect) n_redir = n_redir + 1;
         if (ce && dut.ill) n_ill = n_ill + 1;
-        if (ce && dut.u_seq.disp && dut.u_seq.daddr == 10'h010 && !dut.redirect) begin
+        if (ce && dut.u_seq.disp && dut.u_seq.daddr == 11'h010 && !dut.redirect) begin
             n_illd = n_illd + 1;        // (may still be thrown away by a redirect in the next micro-op)
             if (showill && n_illd <= 20) $display("ILLEGAL at %h: %h %h (clock %0d)", {dut.pc, 1'b0}, dut.q0, dut.q1, clocks);
         end
