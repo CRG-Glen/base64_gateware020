@@ -8,8 +8,16 @@
 // this top's clock is the micro-op clock: half the fabric clock. That is
 // the two-clock micro-op as a divided clock, which nextpnr can time by
 // itself: the target is 42.56 MHz at 12x.
+// Phase 4: -DCC_PHCLK builds the clock-enable form instead (UOP2T = 1, the
+// fabric clock on clk) with the core's phase register on a clock pin of
+// its own, clk2: nextpnr then gives phase -> enable its own number
+// (scripts/pnr_ce.sh). The paths inside clk are then two-clock paths that
+// nextpnr times as one.
 module cc_wrap (
     input        clk,
+`ifdef CC_PHCLK
+    input        clk2,
+`endif
     input        rst_n,
     input        sin,
     output reg [3:0] fold
@@ -27,8 +35,13 @@ module cc_wrap (
     wire [1:0]  d_size;
     wire [3:0]  cacr;
 
+`ifdef CC_PHCLK
+    cc_core #(.UOP2T(1)) u_core (
+        .clk(clk), .ph_clk(clk2), .rst(rst), .ce(ce),
+`else
     cc_core #(.UOP2T(0)) u_core (
         .clk(clk), .rst(rst), .ce(ce),
+`endif
         .f_addr(f_addr), .f_data(s[31:0]), .f_valid(s[33:32]),
         .d_addr(d_addr), .d_wdata(d_wdata), .d_req(d_req), .d_we(d_we),
         .d_size(d_size), .d_rdata(s[65:34]), .d_done(s[66]),

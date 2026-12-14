@@ -801,3 +801,9 @@ wait.
 **Still open** (the plan's log lists them): the adapter, interrupts and
 the other exceptions, user mode, the rest of the instruction set, and
 the enable path if the core is not given a divided clock.
+
+**Phase 4** (14 December 2026): the adapter is designed in `ADAPTER.md`,
+which also has the enable path measured (it closes) and the cache hit
+path routed with the real RAMs. Two changes to the RTL came with it:
+`run` is split into `go` and `run` (`cc_core.v`), and the data port has
+`d_addr_n`.

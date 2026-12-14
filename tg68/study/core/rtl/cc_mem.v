@@ -19,6 +19,7 @@ module cc_mem (
     output reg [31:0] ar,
     output reg [31:0] din,
     output [31:0] d_addr,
+    output [31:0] d_addr_n,   // phase 4: d_addr after this edge, if an access starts (the data cache's read address)
     output [31:0] d_wdata,
     output reg    d_req,
     output reg    d_we,
@@ -27,6 +28,7 @@ module cc_mem (
 );
     reg [31:0] dout, ma;      // ma: the access's own address, so AR can move on
     assign d_addr = ma;
+    assign d_addr_n = ar_ld ? au : ar;
     assign d_wdata = dout;
 
     always @(posedge clk) if (ce) begin
@@ -35,7 +37,7 @@ module cc_mem (
         end else if (run & (mem != 3'd0)) begin
             busy <= 1'b1; d_req <= 1'b1;
             d_we <= mem == 3'd2; d_size <= msz;
-            ma <= ar_ld ? au : ar;
+            ma <= d_addr_n;
         end else if (busy & d_done) begin
             busy <= 1'b0; d_req <= 1'b0;
         end

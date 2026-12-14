@@ -11,6 +11,9 @@ module cc_core #(
     parameter UOP2T = 1
 ) (
     input         clk,
+`ifdef CC_PHCLK
+    input         ph_clk,
+`endif
     input         rst,
     output        ce,
     // fetch port (cc_fetch.v)
@@ -19,6 +22,7 @@ module cc_core #(
     input  [1:0]  f_valid,
     // data port (cc_mem.v)
     output [31:0] d_addr,
+    output [31:0] d_addr_n,
     output [31:0] d_wdata,
     output        d_req,
     output        d_we,
@@ -30,8 +34,16 @@ module cc_core #(
     output [3:0]  cacr,
     output        sup
 );
+    // Phase 4: with CC_PHCLK the phase register has a clock pin of its own
+    // (the same clock, on a second pin of the standalone top), so that
+    // nextpnr reports the paths that start at it, phase -> every enable, as
+    // a domain crossing with its own longest delay. A measurement only.
     reg ph = 1'b0;
+`ifdef CC_PHCLK
+    always @(posedge ph_clk) ph <= ~ph;
+`else
     always @(posedge clk) ph <= ~ph;
+`endif
     assign ce = UOP2T ? ph : 1'b1;
 
     wire [71:0] mir;
@@ -78,10 +90,18 @@ module cc_core #(
     wire uses_mem = (mir[`U_ASEL] == 3'd3) | (mir[`U_BSEL] == 4'd5) | (mir[`U_AUO] == 4'd7) |
                     (misc == `M_VECD) | (mem != 3'd0);
     wire hold = (uses_mem & busy) | (qeff > qcnt) | disp_short;
-    wire run = ce & ~hold & ~rst;
-    wire redirect = run & (mir[`U_AUD] == 2'd2) & (~mir[`U_CRED] | cond_u);
+    // Phase 4: `go` is the micro-op's decision without the phase, `run` is
+    // go in the clocks with ce. Everything that ends in a register enabled
+    // by ce, or at a port (sampled only with ce), takes `go`: it comes from
+    // registers alone, so those paths have their two clocks. `run` goes
+    // only to enables that have no ce of their own (the register file's
+    // write, the shifter, the multiplier and divider, MOVEM's mask). That
+    // leaves phase -> enable as the only one-clock paths in the core.
+    wire go = ~hold & ~rst;
+    wire run = ce & go;
+    wire redirect = go & (mir[`U_AUD] == 2'd2) & (~mir[`U_CRED] | cond_u);
     // a brief-format displacement taken from a 68020 full-format word
-    wire ill = run & (mir[`U_AUO] == 4'd5) & ext[24];
+    wire ill = go & (mir[`U_AUO] == 4'd5) & ext[24];
 
     // ---- register numbers -------------------------------------------
     function [4:0] rsel(input [2:0] s);
@@ -141,7 +161,7 @@ module cc_core #(
         .diva(diva), .dq_lo(dq_lo), .dq_hi(dq_hi));
 
     cc_flags u_fl (
-        .clk(clk), .ce(ce), .rst(rst), .run(run), .cc(cc), .sz(fsz), .misc(misc),
+        .clk(clk), .ce(ce), .rst(rst), .run(go), .cc(cc), .sz(fsz), .misc(misc),
         .cond(mir[`U_COND]), .res(res), .a(a), .beff(beff), .cout(sum[32]),
         .sub(sub), .bit_z(bit_z), .bcd_c(bcd_c), .sh_c(sh_c), .sh_v(sh_v),
         .sh_xw(sh_xw), .ir(ir), .ext(ext), .xw(xw), .din(din[7:0]),
@@ -155,19 +175,19 @@ module cc_core #(
                   .bfmask(bfmask));
 
     cc_fetch u_fetch (
-        .clk(clk), .ce(ce), .rst(rst), .run(run), .redirect(redirect), .au(au),
+        .clk(clk), .ce(ce), .rst(rst), .run(go), .redirect(redirect), .au(au),
         .take(take), .f_data(f_data), .f_valid(f_valid), .f_addr(f_addr),
         .q0(q0), .q1(q1), .q2(q2), .qn0(qn0), .qcnt(qcnt), .pc(pc));
 
     cc_mem u_mem (
-        .clk(clk), .ce(ce), .rst(rst), .run(run), .mem(mem), .msz(msz),
+        .clk(clk), .ce(ce), .rst(rst), .run(go), .mem(mem), .msz(msz),
         .ar_ld(ar_ld), .au(au), .res(res), .d_rdata(d_rdata),
-        .d_done(d_done), .ar(ar), .din(din), .d_addr(d_addr),
+        .d_done(d_done), .ar(ar), .din(din), .d_addr(d_addr), .d_addr_n(d_addr_n),
         .d_wdata(d_wdata), .d_req(d_req), .d_we(d_we), .d_size(d_size),
         .busy(busy));
 
     cc_seq #(.UCODE(UCODE), .DECODE(DECODE)) u_seq (
-        .clk(clk), .ce(ce), .rst(rst), .run(run), .redirect(redirect), .ill(ill),
+        .clk(clk), .ce(ce), .rst(rst), .run(go), .redirect(redirect), .ill(ill),
         .q0(q0), .q1(q1), .q2(q2), .qn0(qn0), .qcnt(qcnt), .pc(pc),
         .cond_u(cond_u), .sup(sup), .irq_pend(irq_pend), .trace(trace),
         .b_lo(b[5:0]), .sh_n(sh_n), .mir(mir), .ir(ir), .ir_an(ir_an), .isz(isz),

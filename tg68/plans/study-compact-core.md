@@ -1,9 +1,11 @@
 # Study: a compact 68020 core (feasibility)
 
-Status: **phase 3 done** (14 December 2026: 4,709 ISA cases equal and none
-different, bench c runs at 4.2 to 4.4 clocks an instruction against
-TG68K's 7.03; see the log). Phase 4 (the report) is next. Phase 2's stop
-test failed on timing (the one-clock micro-op does not close at 85 MHz);
+Status: **all four phases done** (14 December 2026). The result, in one
+line: about half of TG68K's size and 0.62 of its clocks on bench c, with
+11 to 17 sessions of work left before it could ship. The report is at the
+end of this file ("Phase 4: the report"), the adapter design in
+`study/core/ADAPTER.md`. Phase 2's stop test failed on timing (the
+one-clock micro-op does not close at 85 MHz);
 **on 14 December 2026 the user decided to go on with the two-clock
 micro-op** (ARCH.md's model D), which closes. A study, not a step: it
 answers one question with numbers, and changes nothing in the build. Branch
@@ -469,3 +471,244 @@ study ends there with a report.
     far (ARCH.md 8.1 counted 473 for the whole set); and the adapter
     side, which is still an outline (ARCH.md section 10) and is the
     largest unknown.
+- **14 December 2026, phase 4 (the adapter and the report).**
+  `study/core/ADAPTER.md` has the adapter; the report is the next
+  section. What was measured for it:
+  - **bench c with the adapter's latencies** (`tb_cc.sv +amodel=1`: the
+    two caches, the SDRAM's open rows, posted writes, the bus): **31,972
+    clocks, 4.33 an instruction** (flat latency 2: 4.37; TG68K 7.03).
+    With a 4-clock data-cache hit 4.88, every hit in 4 clocks 5.32, the
+    SDRAM 2 clocks slower 4.35. Caches off: 7.13 to 8.83 against TG68K's
+    14.2 (its `NOCACHE` run: 104,832 clocks). The model's data cache
+    misses the same 52 reads in the timed pass as TG68K's does.
+  - **The cache hit inside the micro-op, routed** (`rtl/cc_wrapc.v`, the
+    core with 16 block RAMs of cache and the tag compares on its ports,
+    `scripts/pnr_cache.sh`): 21.08 to 22.12 ns against 23.5, all four
+    seeds; the longest path is cache RAM -> compare -> fetch unit -> next
+    fetch address -> cache RAM. 1.64 to 1.73 times the budget at 22x
+    (v2.2 ships at 1.638).
+  - **The clock-enable form, routed** (`-DCC_PHCLK`, `scripts/pnr_ce.sh`):
+    phase register -> every enable 6.57 to 7.96 ns against 11.75; the
+    two-clock paths 18.79 to 19.78 ns against 23.5; all four seeds. For
+    this `run` in `cc_core.v` was split into `go` (no phase in it, for
+    data paths) and `run` (enables only); the ISA cases and bench c's
+    clocks did not move.
+  - **Today's adapter alone** (`tg68_bus.v` with the kernel a black box,
+    outputs in `build/study_adapter/`): 1,805 LUT4, 960 FF; 1,308
+    without the three predictors; 1,150 without the later step extras.
+  - New core ports: `d_addr_n` (built), and on paper `f_need`,
+    `f_berr`, `d_berr`, `fc`.
+  - Not done: no adapter RTL, no Chip RAM bench for the soft core, the
+    bus error path.
+
+## Phase 4: the report (14 December 2026)
+
+### For Glen (the short version)
+
+- **What was built.** A second 68020 core, written from nothing as a
+  microcoded machine with its control in block RAM. It exists only in
+  simulation and in standalone place-and-route runs. Nothing in the
+  shipping build changed, and v2.2 stays the release.
+- **What it does today.** Most of the 68000 instruction set plus a few
+  68020 parts, about half of what TG68K executes. On those, 4,709 generated
+  test cases give the same results as TG68K, none differ. It runs bench
+  c to the right checksums. It has no interrupts, no user mode and one
+  exception, so it cannot boot an Amiga yet.
+- **Size.** 4,200 to 4,700 LUT4 now, against TG68K's 9,560. With the
+  whole instruction set: an estimated 5,000 to 5,600. The adapter also
+  shrinks, from 1,805 to an estimated 1,300 to 1,600, because the
+  predictors of steps 15, 27 and 31 are not needed. Together that
+  returns about 4,200 to 5,100 LUT4: the design would go from 63% full
+  to about 43% to 47%.
+- **Speed.** bench c takes 4.33 fabric clocks an instruction against
+  7.03: **1.6 times faster at the same clock**, with the caches and the
+  SDRAM modelled at their real latencies. Chip RAM and the 7 MHz bus
+  are the same for both cores. This is simulation of one benchmark, not
+  a SysInfo number.
+- **Timing.** The core closes at 12x in both forms it could be built
+  in, and so does the cache hit path. 16x and 20x should behave as v2.2
+  does. **22x is not shown**: the probe is at 1.64 to 1.73 times the
+  budget there, and the highest that has run on your board is 1.674.
+- **What it costs.** 11 to 17 more sessions, and 3 to 5 rounds on your
+  board at the end. The first 7 to 9 sessions need no hardware.
+- **What it is for.** Room. An FPU (3,000 to 5,000 LUT4 estimated) or
+  an x86 core for the AT-Once idea would fit beside it, and neither
+  fits beside TG68K. The speed is a bonus.
+- **The risk.** TG68K has run Amiga software for 15 years. A new core
+  will meet programs that depend on something no test of ours covers.
+  The plan below keeps TG68K as the build's default until the new core
+  has passed everything TG68K passes.
+- **Licence.** The new core has no TG68K code in it, so a build with it
+  would have no LGPL-3.0 part. Details and limits below.
+
+### Extrapolation to the whole 68020
+
+**Microcode.** 237 words are written. For the same routines
+`ARCH.md` 8.1 counted about 215 (my reading of its table), so its list
+runs about 10% low. The
+whole set was counted at 473 there, and the exception and interrupt
+part is the one I trust least: **520 to 600 words** written.
+- The address space is the tighter limit. The 237 words occupy 492 of
+  1,024 addresses, because the EA routines and the source-kind tables
+  sit at fixed addresses with empty slots between. The rest of the set
+  brings its own tables. Plan for **2,048 addresses** (one more
+  sequencer bit), or teach the assembler to put loose words into the
+  empty slots.
+- The words are full: 72 bits of microcode and 36 of decode, with no
+  spare field. Privilege, the trap causes, the bitfield and BCD controls
+  and the divider need bits. Plan for 81 or 90 bits and a 54-bit decode
+  word.
+- Block RAM: 2,048 x 90 is 10, the decode ROM 3: **up to 13**, against
+  6 now. 21 are free.
+
+**Size.** What is missing in the datapath, from `ARCH.md` 8.2's blocks
+times the 1.4 to 1.8 that phase 2 confirmed: the divider (120), the
+BFFFO encoder and the rest of the bitfield logic (about 80 more than is
+there), BCD correction (100), SR with two stack pointers, the interrupt
+compare and exception priority (80), the full-format address modes'
+second base and null bits (about 100), wider microcode decodes (50).
+About 530 on paper, 750 to 950 as built: **5,000 to 5,600 LUT4, 52% to
+59% of TG68K**. Not the 40% the first estimate hoped for. With the
+adapter: 6,300 to 7,200 against 11,365.
+
+**Clocks per instruction.** bench c's mix is inside the subset, so the
+whole set does not change its number: **4.3 to 4.4 clocks at 12x**,
+0.62 of TG68K's. What can move it:
+- down: fetching a Bcc's target when the Bcc is dispatched (phase 3's
+  estimate: 10% of bench c), so about 3.9;
+- up: the cache hit needing four clocks in the full design (4.9 for
+  data, 5.3 for both). Both are still under TG68K's 7.03.
+- Outside bench c the core is not always ahead. MULx.L is 12 clocks
+  against 8. The divider is not written: a radix-2 one is about 70
+  clocks for 32 bits, and TG68K's radix-8 one (step 38) is faster. The
+  shifts and MOVEM are level. Bitfields, CAS and the memory-indirect
+  modes are unknown. Interrupt entry and exceptions cost what the frame
+  needs in writes, as on TG68K.
+- The same speed multipliers are assumed. If the core could not run at
+  22x where TG68K does, 20x at 0.62 of the clocks is still 1.47 times
+  v2.2 at 22x on this benchmark.
+
+### What is missing
+
+| part | state | notes |
+| --- | --- | --- |
+| Exceptions: frames $0 and $2, the vector fetch through VBR, the causes (illegal, privilege, line A and F, TRAP, TRAPV, TRAPcc, CHK, divide by zero, trace, format error) | illegal instruction only, VBR taken as 0 | The frame builder is one shared routine. |
+| Bus error (TG68K's own frame, `ARCH.md` 2.2) | not started | Needs `f_berr` and `d_berr` from the adapter, and a decision: match TG68K's frame or the 68020's $B. The Amiga hardly uses it; DiagROM and memory sizing do. |
+| Interrupts: IPL compare, level 7, autovector, the acknowledge, STOP | `ipl` port unused | The sample point (between instructions) exists in the sequencer's dispatch. |
+| User and supervisor mode: USP and one supervisor stack as TG68K, the S bit choosing A7, privilege check, MOVE USP | one stack; the privilege bit is in the decode word, unused | A7's choice is in the register-number path, which is on the core's longest path: a timing risk. |
+| MOVEC | CACR only | VBR, SFC, DFC, USP, and what TG68K answers for MSP, ISP and CAAR. |
+| The SR instructions: ORI, ANDI, EORI to CCR and SR, MOVE to SR, RTE formats $0 and $2, RTR, RESET | MOVE to CCR, MOVE from SR, RTE format $0 | |
+| 68000 instructions not in the subset: BTST, BCHG, BCLR, BSET, NEG, NEGX, NOT, TAS, EXG, CMPM, ADDX and SUBX on memory, LINK, UNLK, RTR, CHK, MOVEP, MULx.W, DIVx.W, ABCD, SBCD, NBCD, TRAP, TRAPV, STOP | not written (some of the datapath is there: the bit test, the BCD carries, MULx.W's operands) | About 110 words by `ARCH.md`'s count. |
+| 68020 instructions: bitfields (8), CAS, CAS2, CHK2, CMP2, PACK, UNPK, DIVx.L (32 and 64 bit), MULx.L from memory, EXTB (done), LINK.L, RTD, TRAPcc, Bcc.L (done), BKPT | MULx.L from Dn and #imm, EXTB | About 150 words. The divider is the largest new block. |
+| 68020 addressing modes: the full-format extension word in all its forms, memory indirect pre- and post-indexed, on (An) and (PC) | `(bd.l,An,Xn)` and `(bd.l,Xn)` as a source | Each is an EA routine of 2 to 4 micro-ops and an extra read. |
+| Small things the log lists | | A7 stays even on a byte push or pop; V on the 32-bit MULx.L; MOVEM with its own address register in the list. |
+| The adapter | on paper (`ADAPTER.md`) | |
+| The reference | TG68K's results on `gen_isa.py`'s cases | TG68K is not the 68020 everywhere (its bus error frame, undefined flags, one supervisor stack). Where they differ the choice is TG68K's behaviour, because that is what has run on Amigas. |
+
+### The work left, in sessions
+
+A session is one model session of the size of this study's phases. Each
+stage ends with a test that passes or fails, and a stop point.
+
+**Stage A: the whole instruction set, in the study bench. No hardware,
+nothing in `rtl/` changes.**
+
+| # | session | ends with |
+| --- | --- | --- |
+| A1 | The microcode format for the whole set: 2,048 addresses, the wider words, the assembler's packing. Privilege, two stacks, the exception frame builder, every cause but bus error, RTE, the SR instructions, MOVEC, TRAP and TRAPcc. | The ISA suite's exception and supervisor forms equal to TG68K's. Timing and size re-measured (the A7 choice). |
+| A2 | Interrupts and STOP; the rest of the 68000 set (bits, NEG to TAS, LINK, MOVEP, BCD, MULx.W, the divider with DIVx.W). | Those forms equal. An interrupt test in `tb_cc.sv`. |
+| A3 | The 68020 modes: full-format words, memory indirect, PC forms. | Every form of the suite that failed only for its mode now equal. |
+| A4 | Bitfields, CAS, CAS2, CHK2, CMP2, PACK, UNPK, DIVx.L, MULx.L from memory. | The whole of `gen_isa.py` (the 1,800 cases of `isa_ref.hex` and more seeds): 0 differ, 0 outside the set. |
+| A5 | A second reference: a 68020 test set that does not come from TG68K (WinUAE's cputest is the usual one; ask the user before downloading). Fix or list what differs. Size, timing, bench c and bench op again. | **Stop point 1.** Go on only if the core is under 5,700 LUT4, closes at 12x on every seed, and bench c is still under 5 clocks an instruction. |
+
+**Stage B: the adapter and the system benches.**
+
+| # | session | ends with |
+| --- | --- | --- |
+| B1 | The adapter as RTL (`ADAPTER.md`), in `study/` first, on a copy of `tb_tg68_bus.sv` with the assertions carried over, bus error included. | `bus` passes with the soft core. Mutants for the new rules (repeat on write, the redirect during a miss, `f_need`). |
+| B2 | The top level with a build-time choice of core (TG68K stays the default). `top`, `fastmem`, `bench sd`, every bench. | **Stop point 2.** All three regression benches pass with either core. bench c, copy, read, scatter and chip measured against TG68K with the real SDRAM model, replacing section 5's model numbers. |
+
+**Stage C: a build for Glen.**
+
+| # | session | ends with |
+| --- | --- | --- |
+| C1 | `build.py` and `check_timing.py` for the new core (its 2T class and the 1T phase class, with the bench assertions that prove them). Timing closed at 12x by structure. Scored at 16x, 20x and 22x. | A test bitstream that passes `check_timing.py` at 12x, with the SDRAM pin rows. TG68K's v2.2 stays beside it. |
+| C2 to C4 | Hardware rounds. Each is one report from Glen and one session on what it shows. First DiagROM, then Kickstart 1.3 to 3.2, Workbench, SysInfo, AIBB, xSysInfo, the SD card, then hours of Frontier at each speed. | **Stop point 3.** Runs what v2.2 runs, at 12x to 20x at least. |
+| C5 | Release work: README, HISTORY, the licence text. | A release candidate. |
+
+**Total: 5 sessions for stage A, 2 to 4 for B (each may take two), 4 to
+8 for C: 11 to 17.** Stage A is the cheap part and the informative one:
+after it the size, the timing and the instruction set are facts. The
+weeks are in stage C, and they are Glen's time as much as a model's.
+
+### The licence
+
+Not legal advice, and the project's licensing is unresolved anyway
+(`CLAUDE.md`).
+
+- TG68K.C is LGPL-3.0, and the SD controller files are GPL-2.0-only.
+  Those two may not be compatible in one bitstream. A build without
+  TG68K has no LGPL-3.0 part, so that question goes away.
+- The new core's text is new: a microcoded machine with a different
+  structure, written from the Motorola manuals' definition of the
+  instruction set. It contains no TG68K code.
+- It was not written in a clean room. Phase 1 read TG68K's kernel and
+  ALU to list what the core must do, and the tests compare with
+  TG68K's results. Behaviour and test results are not the code, but if
+  the licence matters to someone, say this plainly. Session A5's second
+  reference would make the test side independent too.
+- The files that hold TG68K's results (`sim/isa_ref.hex`) and the
+  benches written around its ports stay in the repository as test
+  material. They are not in a bitstream.
+- The new core needs a licence of its own, chosen by Glen and the
+  user. If the SD controller stays, it has to be one that can be
+  combined with GPL-2.0-only code.
+- Still open as before: `base64_gateware` has no top-level licence
+  (jbilander), and Glen's own additions have none yet.
+
+### The AT-Once angle
+
+`study-atonce.md` says an x86 core would fit only beside a 68020 core
+of about 40% of TG68K's size. The whole core is estimated at 52% to 59%,
+so that sentence is not met as written. The room is close to what it
+assumed all the same, because the adapter shrinks too:
+
+| | logic cells |
+| --- | --- |
+| v2.2 today | 15,452 of 24,288 |
+| what routes in practice | about 18,000 |
+| after the swap (4,200 to 5,100 LUT4 back) | about 10,400 to 11,300 |
+| room under the practical limit | **about 6,700 to 7,600** |
+
+That is the budget for the x86 core, its bus controller (the XC2018's
+logic, small) and its share of the SDRAM port. Whether a 286-class core
+fits in it is the AT-Once study's phase C to measure; an FPU (3,000 to
+5,000) and an x86 core together would not. One more thing follows from
+this study for that one: an x86 core on this FPGA should be planned as
+a two-clock or microcoded design from the start. A 16-register,
+one-adder datapath did not make one clock at 85 MHz here.
+
+### Recommendation
+
+**Go on, in stages, with room as the goal and speed as the bonus. Start
+with stage A and decide again at stop point 1.**
+
+- The study's two questions have answers. Much smaller: yes, about half
+  with the adapter counted (not the 37% to 47% of phase 1). Slower:
+  no, 1.6 times faster on bench c at the same clock, and the adapter's
+  real latencies did not take that away.
+- The three things that could have ended it have been measured and
+  none did: the micro-op's timing (two clocks, 3 to 5 ns to spare), the
+  clock-enable form (4 to 5 ns to spare), the cache hit inside the
+  micro-op (1.4 to 2.4 ns to spare; the thinnest of the three).
+- What is not known: 22x; the size and timing of the second half of the
+  instruction set; Chip RAM-bound code; and real software. Stage A
+  answers the second for 5 sessions and no hardware time.
+- **If the only goal were speed, I would not do it.** v2.2 is released
+  and Glen calls the project essentially complete; 1.6 times on
+  register and cache-bound code is real, but it is bought with 11 to 17
+  sessions and a core nobody has run on an Amiga. The case is the room:
+  an FPU or the AT-Once's 286 cannot be built beside TG68K at all.
+- Keep v2.2 with TG68K as the release until stop point 3, and keep
+  TG68K buildable after it.
+
