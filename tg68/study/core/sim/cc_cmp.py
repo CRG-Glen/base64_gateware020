@@ -28,7 +28,8 @@ out, ref = load('cc_out.hex'), load('tg_out.hex')
 cases = [l.rstrip('\n') for l in open(os.path.join(B, 'isa_test_cases.txt'))]
 clk = [l.split() for l in open(os.path.join(B, 'cc_out.hex.clk'))]
 n = min(len(out), len(ref)) // W
-if len(out) != len(ref):
+short = len(out) != len(ref)     # the run stopped early (a hang, a write outside the memory): a failure
+if short:
     print('FAIL: %d cases, the reference has %d' % (len(out) // W, len(ref) // W))
 equal = differ = outside = refused = 0
 forms = {}
@@ -67,5 +68,5 @@ if bad:
     print('forms with differences: ' + ', '.join('%s %d/%d' % (k, v[1], v[0] + v[1]) for k, v in bad))
 print('%d cases: %d equal, %d differ; outside the subset %d (by the text %d, 68020 extension word refused %d)'
       % (n, equal, differ, outside + refused, outside, refused))
-print('PASS' if differ == 0 and n > 0 else 'FAIL')
-sys.exit(1 if differ else 0)
+print('PASS' if differ == 0 and n > 0 and not short else 'FAIL')
+sys.exit(1 if differ or short or n == 0 else 0)

@@ -191,10 +191,15 @@ PRIV = ['move.w #0x2700,%sr', 'move.w %d0,%sr', 'move.w (%a0),%sr', 'move.w %sr,
         '.word 0x4E7A,0x0FFF', '.word 0x4E7B,0x1234']
 
 
+npriv = -1
+
+
 @form('user privileged')
 def f(c):
     """a privileged instruction in user mode: the privilege violation, on the supervisor stack"""
-    return to_user(c) + ['move.l %sp,%d6', R.choice(PRIV), MARK]
+    global npriv
+    npriv += 1                        # each one in turn, so a short run has them all
+    return to_user(c) + ['move.l %sp,%d6', PRIV[npriv % len(PRIV)], MARK]
 
 
 @form('user allowed')

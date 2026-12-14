@@ -17,6 +17,13 @@
 //      (read), then entry + 4
 //   6  entry (one word), then the EA routine that jumps (JSR)
 //   7  the EA routine that writes the address to An (LEA)
+//   8  as 5, and #imm in the EA field is allowed: entry + 6 (ANDI, ORI,
+//      EORI to CCR and SR), the immediate taken at dispatch (stage A1)
+// Stage A1: a dispatch can also be an exception's. Fixed entry points:
+// ILL $010 (no row, or a mode the row refuses), PRIV $012 (a privileged
+// row in user mode), TRACE $014 (the instruction before was traced; this
+// dispatch takes no word). A micro-op can end its instruction the same
+// way (ill, with ab_priv for the privilege violation).
 // EA routines are at {001, kind, code, 0}: kind 0 LEA, 1 address, 2 read,
 // 3 jump; two words each. A one-word routine needs no sequencing of its
 // own: the three-deep plan n1..n3 (what the next micro-ops' addresses are)

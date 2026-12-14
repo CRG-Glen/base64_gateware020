@@ -1,6 +1,8 @@
 # Study: a compact 68020 core (feasibility)
 
-Status: **all four phases done** (14 December 2026). The result, in one
+Status: **all four phases done** (14 December 2026), and the user decided
+to go on stage by stage: **stage A1 is done** (the log's last entry), A2
+is next. The study's result, in one
 line: about half of TG68K's size and 0.62 of its clocks on bench c, with
 11 to 17 sessions of work left before it could ship. The report is at the
 end of this file ("Phase 4: the report"), the adapter design in
@@ -501,6 +503,189 @@ study ends there with a report.
   - Not done: no adapter RTL, no Chip RAM bench for the soft core, the
     bus error path.
 
+- **14 December 2026, stage A1 (the format, privilege, exceptions):
+  done; every check passed.** Design and the TG68K differences:
+  `study/core/ARCH.md` section 14. Reproduce, from `tg68/`:
+  `sh study/core/sim/run.sh isa <seed> 12`, `... sup <seed> 60`,
+  `python3 study/core/sim/mutants.py`, `AMODEL="+amodel=1" sh
+  study/core/sim/run.sh c`, then `sh study/core/scripts/synth.sh && sh
+  study/core/scripts/pnr.sh` (and `pnr_ce.sh`).
+  - **Built.** Microcode ROM 2,048 x 90 bits and decode ROM 1,024 x 54
+    (88 and 39 bits used; 11 block RAMs in the synthesized core, 6 in
+    phase 3); a
+    constant field and a write-port register field in the word; `.float`
+    routines that the assembler packs into gaps. User and supervisor mode
+    with USP and one supervisor stack; the privilege check at dispatch
+    and in a micro-op; one frame builder (formats $0 and $2, the vector
+    through VBR) for illegal, privilege, trace, zero divide, CHK, TRAPV,
+    TRAPcc, TRAP #n, line A and line F; RTE; MOVE to and from SR, MOVE
+    from CCR, ANDI / ORI / EORI to SR and to CCR, MOVE USP; MOVEC both
+    ways for SFC, DFC, CACR, USP, VBR, CAAR, MSP, ISP; CHK.W and CHK.L;
+    RTR and RTD (they came for six words). 493 microcode words (237 in
+    phase 3), 692 of 2,048 addresses, the last at $32C.
+  - **A7: the register file's A7 is the stack pointer of the current
+    mode, the other one is in bank 1, and the microcode moves them when S
+    changes** (two micro-ops in the exception entry from user mode, two
+    after a write of SR that clears S). Chosen over selecting the entry by
+    S in the register number path, because that path is the first stage
+    of the core's longest one and this way adds no logic to it. It costs
+    four micro-ops in a trip from user mode through an exception and
+    back.
+  - **Results equal to TG68K's.**
+
+    | test | seeds | cases | equal | differ | outside the subset |
+    | --- | --- | --- | --- | --- | --- |
+    | `run.sh isa` (gen_isa.py, `isa_forms.txt`), 12 variants | 1 to 8 | 12,288 | 10,116 | 0 | 2,172 |
+    | the same, seeds 1 to 4 (phase 3: 5,808 cases, 4,709 equal) | 1 to 4 | 6,144 | 5,052 | 0 | 1,092 |
+    | `run.sh sup` (the new `sim/gen_sup.py`), 60 variants | 1 to 8 | 6,240 | 6,240 | 0 | 0 |
+
+    Newly covered forms of gen_isa.py: `trap` (TRAP #n, TRAPV, TRAPcc,
+    ILLEGAL), `chk.w`, `chk.l`, `move ccr/sr`, `andi/ori/eori ccr`,
+    `rtr`, `rtd`: 84 cases a seed; and `bcc.s+trap`, which was in the
+    list but had its cases left out by their text (TRAP, CHK, a divide
+    by #0). All earlier forms are in the same runs and still equal. "Outside" is as before: a
+    multiply or divide (but a divide by #0), or a 68020 memory-indirect
+    or `(bd,An,Xn)` mode.
+    gen_isa.py stays in supervisor mode and its handler records two
+    words, so user mode, the frames' contents, trace, RTE's formats and
+    MOVEC needed a test of their own: `gen_sup.py` makes a program of the
+    same shape, run on TG68K by `tb_isa.sv` unchanged, whose handlers
+    copy every frame and USP into the compared memory. 13 kinds: SR
+    written (MOVE, ANDI, ORI, EORI) and read, CCR written, the 19
+    privileged instructions in user mode, user mode's own stack, every
+    cause from user and from supervisor mode, RTE from hand-built frames
+    of all 16 format numbers to either mode, trace (over straight code,
+    Bcc, BSR / RTS, JMP, DBcc, traps, writes of SR; T set by MOVE, ORI or
+    RTE; in both modes), MOVEC (every register, unknown numbers, VBR
+    moved to a second vector table and an exception taken through it),
+    RTR and RTD, CHK, the zero divide.
+  - **What the comparison found** (all fixed): ANDI / ORI / EORI to CCR
+    in user mode changed the stack pointers (the microcode took "S is 0
+    after the write" for "S was cleared"; now a flag for the 1 to 0
+    change); line F is not one vector on TG68K (below); CHK's flags
+    without the trap. One fault was the test's: an instruction after the
+    case that set N hid CHK's flags, on both cores.
+  - **Mutants** (`sim/mutants.py`: one change each, both tests): 21, all
+    caught. Frame builder 4 (no format in the format word; SR pushed
+    after S and T changed; no address in the format $2 frame; VBR not
+    added), the two stacks 2, the privilege check 3 (in the micro-op, at
+    dispatch, the register write not held back), RTE's format check 2
+    (never $2, always $2), trace 3, SR 2, MOVEC 2, CHK, TRAPV, the zero
+    divide's flags. The first run missed three, and both reasons were the
+    tests': `cc_cmp.py` passed a run that had stopped early (four of the
+    mutants stop the program before its end; a short result file is a
+    failure now), and 30 random picks among the privileged instructions
+    did not show a register written in user mode (they are taken in turn
+    now, and it shows).
+  - **Where the core follows TG68K and not the 68020** (table in ARCH.md
+    14.6): M and T0 are stored and do nothing, and an exception leaves
+    them as they are; one supervisor stack, with MOVEC MSP / ISP / CAAR
+    accepted, reading 0; **no format error: RTE takes every format but $2
+    as $0**; CHK sets N and Z from Dn and clears V and C whether it traps
+    or not; the zero divide sets Z and clears N, V and C; on line F,
+    cpSAVE and cpRESTORE with an addressing mode they allow are the
+    privilege violation in user mode, and cpRESTORE d16(An) of
+    coprocessors 1 and 2 is an illegal instruction in supervisor mode.
+  - **Size** (yosys 0.70 `synth_ecp5 -abc9`; phase 4's commit synthesized
+    again today beside it, because abc9 moves between runs):
+
+    | | LUT4 | CCU2C | FF | DPR16X4 | EBR | DSP |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | stage A1, flattened | **4,422** | 215 | 1,071 | 32 | 11 | 4 |
+    | stage A1, hierarchy kept | 5,117 | 214 | 1,086 | 32 | 11 | 4 |
+    | phase 4's commit today, flattened / hierarchy kept | 4,550 / 4,658 | 201 | 1,048 / 1,062 | 32 | 6 | 4 |
+    | stop point 1's limit | 5,700 | | | | | |
+
+    By block with the hierarchy kept (phase 4's in brackets): ALU 1,660
+    (1,296), shifter 1,194 (1,194), sequencer 553 (538), address unit 473
+    (473), flags and SR 227 (139), top-level glue 225 (231), fetch 221
+    (221), multiplier 203 (203), MOVEM and bitfield mask 162 (164), bus
+    side 129 (129), register file 70 (70). The two ways of counting
+    disagree about this stage: flattened it is 128 LUT4 smaller than
+    phase 4's, with the hierarchy kept 459 larger, and 364 of those are
+    in the ALU, which gained two inputs on its B mux (the vector offset,
+    and CCR or MOVEC's small registers), one bit on a third, and nothing
+    else. I did not find
+    out why the kept-hierarchy mapping takes that so badly. Both are
+    under the limit; the flattened number is the one the routed design
+    has (5,397 logic cells routed; phase 3: 5,303).
+  - **Timing at 12x, four seeds** (stock yowasp nextpnr, static placer,
+    router1):
+
+    | seed | divided-clock form, ns (budget 23.5) | clock-enable form: two-clock paths, ns (23.5) | phase -> enable, ns (11.75) |
+    | --- | --- | --- | --- |
+    | 1 | 19.73 | 20.91 | 7.91 |
+    | 2 | 20.90 | 19.49 | 7.13 |
+    | 3 | 19.85 | 18.62 | 8.18 |
+    | 4 | 20.96 | 19.65 | 7.85 |
+
+    **Closes on every seed in both forms, 2.5 to 4.9 ns to spare**
+    (phase 3: 18.64 to 20.27, phase 4's enable form 18.79 to 19.78 and
+    6.57 to 7.96). The longest path in the divided-clock form is, on all
+    four seeds, decode ROM -> dispatch (the words to take) -> the fetch
+    queue's next head -> decode ROM address, 13 levels with 8.85 ns of
+    logic (the block RAM's clock to output is most of that). The trace
+    dispatch added one term there (it takes no word). At 22x (12.82 ns)
+    the divided-clock form is 1.54 to 1.64 times the budget (phase 3:
+    1.45 to 1.58); v2.2 ships at 1.638, and two of the four seeds are now
+    level with that. 12x is not in question; 22x has no margin left to
+    give to stages A2 to A4.
+  - **bench c, timed pass: unchanged to the clock.** With the adapter
+    model (`+amodel=1`) 31,972 clocks, **4.330 an instruction** (phase
+    4: 31,972); flat latency 1: 31,292 (4.238); latency 2: 32,258
+    (4.369); 1.677 micro-ops an instruction; both checksums right. bench
+    op's list: 396.5 clocks against TG68K's 520.9 (0.76, as before).
+    Nothing in bench c writes SR or takes an exception in the timed
+    pass, so this shows only that the common paths did not move.
+    Counted from the microcode, not measured: an exception is 11 to 14
+    micro-ops and a refetch (three or four writes and a read among
+    them), RTE 14 to 16 and a refetch, MOVE to SR 5 and a refetch.
+  - **Stop point 1's limits, as of now:** under 5,700 LUT4: yes (4,422
+    flattened, 5,117 with the hierarchy kept); closes at 12x on every
+    seed: yes; bench c under 5 clocks an instruction: yes (4.33).
+  - **Not done, and left as it was:** interrupts and the spurious
+    interrupt (`irq_pend` is still unused: A2), bus and address error
+    (no ports yet), STOP and RESET (privileged already, otherwise still
+    illegal), the divider (a divisor that is not 0 is still an illegal
+    instruction), the byte adjustment on A7. `tg68/sim` and `tg68/rtl`
+    are untouched; nothing was pushed.
+  - **For A2:**
+    - An interrupt belongs beside trace in `cc_seq.v`: `exc` is "this
+      dispatch is an exception's", it takes no word, IPC gets the last
+      instruction's address (`opc1`) and PC is the next instruction.
+      `irq_pend`, `M_IPL` and `M_VECI` are in `cc_flags.v` from phase 2,
+      never run. Entry points are fixed addresses ($010 ILL, $012 PRIV,
+      $014 TRACE; $016 is free). Decide the priority of trace and
+      interrupt against TG68K (`setinterrupt` in its kernel takes
+      either at the same boundary), and test STOP with it.
+    - A dispatch that a redirect throws away must leave nothing behind:
+      trace needed `tr_run` for that. A pending interrupt simply stays
+      pending.
+    - Every instruction that writes SR must end through `SRFIN` (T0 =
+      the next PC), not with `end`: the next dispatch has to see the new
+      S and T. An exception entry sets T1 (the frame's PC), T3 (the
+      address, format $2), the vector with `misc=VECK k=` (+ $100 for
+      format $2) and jumps to `EXC`. `EXC` and `SRFIN` use T0 and T2.
+    - `IPC - 2` is the instruction's address only until a micro-op takes
+      words with `q=`: take T3 first (TRAPcc does). DIVx.L and CHK2 will
+      need that.
+    - The zero divide is in place for DIVx.W (`DIVW` in `ucode.u`): the
+      divider goes where `DIVW2` now jumps to `ILL`. Scc on memory goes
+      into `SCC`'s other slots and `TCC`'s slots 0 and 1 (Scc abs.w and
+      abs.l share TRAPcc's IR[5:3]).
+    - The two read ports share one bank 1 register field (`rt`), the
+      write port has its own (`rtw`).
+    - `cc_cmp.py` now fails a run that stops early, and `STRICT=1`
+      (set by `run.sh sup`) leaves nothing outside the comparison. Keep
+      a marker after a tested instruction free of flags (gen_sup.py's
+      `MARK`).
+    - Timing: the dispatch path is the longest now (20.96 ns of 23.5).
+      Anything added to the choice of how many words a dispatch takes
+      (`n_take`) lands on it.
+    - For the adapter (B1): `sup` rises inside `EXC` before the frame is
+      written, and falls after RTE's reads; CACR's bits 3 and 2 stay set
+      until the next MOVEC (TG68K clears them a step later).
+
 ## Phase 4: the report (14 December 2026)
 
 ### For Glen (the short version)
@@ -615,7 +800,7 @@ nothing in `rtl/` changes.**
 
 | # | session | ends with |
 | --- | --- | --- |
-| A1 | The microcode format for the whole set: 2,048 addresses, the wider words, the assembler's packing. Privilege, two stacks, the exception frame builder, every cause but bus error, RTE, the SR instructions, MOVEC, TRAP and TRAPcc. | The ISA suite's exception and supervisor forms equal to TG68K's. Timing and size re-measured (the A7 choice). |
+| A1 (**done**, 14 December 2026: the log) | The microcode format for the whole set: 2,048 addresses, the wider words, the assembler's packing. Privilege, two stacks, the exception frame builder, every cause but bus error, RTE, the SR instructions, MOVEC, TRAP and TRAPcc. | The ISA suite's exception and supervisor forms equal to TG68K's. Timing and size re-measured (the A7 choice). |
 | A2 | Interrupts and STOP; the rest of the 68000 set (bits, NEG to TAS, LINK, MOVEP, BCD, MULx.W, the divider with DIVx.W). | Those forms equal. An interrupt test in `tb_cc.sv`. |
 | A3 | The 68020 modes: full-format words, memory indirect, PC forms. | Every form of the suite that failed only for its mode now equal. |
 | A4 | Bitfields, CAS, CAS2, CHK2, CMP2, PACK, UNPK, DIVx.L, MULx.L from memory. | The whole of `gen_isa.py` (the 1,800 cases of `isa_ref.hex` and more seeds): 0 differ, 0 outside the set. |

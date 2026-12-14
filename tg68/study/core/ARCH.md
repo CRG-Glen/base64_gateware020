@@ -58,6 +58,12 @@ not be worth it for speed alone.
 > and closes at 12x on four seeds. Section 13 has what was built; the
 > plan's log has the numbers.
 
+> **Stage A1, 14 December 2026:** the microcode format for the whole
+> instruction set, privilege and the two stacks, the exception frames,
+> trace, RTE, the SR instructions and MOVEC are built. Section 14 has the
+> design and the list of places where the core follows TG68K and not the
+> 68020.
+
 ## 2. What the core has to do (from the TG68K sources)
 
 ### 2.1 How TG68K runs today
@@ -807,3 +813,185 @@ which also has the enable path measured (it closes) and the cache hit
 path routed with the real RAMs. Two changes to the RTL came with it:
 `run` is split into `go` and `run` (`cc_core.v`), and the data port has
 `d_addr_n`.
+
+## 14. Stage A1: the wider format, privilege and exceptions (14 December 2026)
+
+The RTL and the microcode are the reference; the plan's log has the
+numbers. This section says what was added to section 13 and why.
+
+### 14.1 The format
+
+| | phase 3 | stage A1 |
+| --- | --- | --- |
+| microcode ROM | 1,024 x 72 (4 block RAMs) | **2,048 x 90 (10)**, 88 bits used |
+| decode ROM | 1,024 x 36 (2) | **1,024 x 54 (3)**, 39 bits used |
+| microcode address | 10 bits | 11 |
+
+New or wider microcode fields (`rtl/cc_defs.vh`, the same table in
+`ucode/uasm.py`): `cond` 5 bits (23 conditions used), `next` 11, `misc`
+6 (29 codes used), `k` 9 (a constant of its own: the vector number and
+frame format, or a loop count; it was the `next` field, so a micro-op
+could not set a vector and jump), `rtw` 4 (the bank 1 register of the
+write port; the two read ports share `rt`, so `VBR + offset -> T0` is one
+micro-op). Decode word: `entry` 11 bits, `ea` 4 (code 8 is new, below),
+`modes` 5 (16 sets are used). Two bits of the microcode word and 15 of
+the decode word are free for stages A2 to A4.
+
+The assembler packs the fields and, new, the routines: a routine after
+`.float` has no address of its own and goes into the first gap that
+holds it, at or above $100 (below are the entry points and the EA
+routines' slots). The tables and EA routines keep their fixed addresses.
+Now 493 words are written (a routine that fills several table slots
+counted once a slot), 692 of 2,048 addresses are used with the unused
+table slots, and the last used address is $32C: more than half of the ROM
+is empty. Synthesis keeps 11 block RAMs of the 13: columns that are 0 in
+every word cost nothing.
+
+### 14.2 A7 and the two stacks: which implementation, and why
+
+**Chosen: A7's entry in the register file is always the stack pointer of
+the mode the core is in. The other one is in bank 1 (`USP`, `SSP`), and
+the microcode moves the two when S changes.** In supervisor mode `USP`
+holds the user stack pointer (MOVE USP and MOVEC USP read and write it
+there); in user mode `SSP` holds the supervisor one.
+
+- An exception out of user mode: `USP = A7`, `A7 = SSP` (two micro-ops in
+  `EXC`, skipped when S was already 1).
+- SR written with S going from 1 to 0 (RTE, MOVE to SR, ANDI and EORI to
+  SR): `SSP = A7`, `A7 = USP` (two micro-ops in `SRFIN`). A flag in
+  `cc_flags` (`sdrop`) remembers that the write cleared S.
+
+The other way is to choose the entry by S in the register number select
+(`rsel` in `cc_core.v`): no micro-ops, but a term from S in front of
+both read addresses and the write address of the LUT RAM. That select is
+the first stage of the core's longest path (section 12: 3.0 ns of 18).
+The move costs nothing in logic or timing and four micro-ops in a round
+trip through an exception, where a frame of three or four pushes and a
+refetch are paid anyway. So the move. M is kept as a bit of SR and does
+nothing, as on TG68K: there is one supervisor stack.
+
+### 14.3 Privilege
+
+Two checks, both from registers:
+
+- **At dispatch**, for the rows of the decode ROM that are privileged as a
+  whole (`priv`: MOVE to SR, MOVE from SR): the dispatch goes to `PRIV`
+  ($012) as it goes to `ILL` ($010) for a bad addressing mode. A bad mode
+  wins over privilege, as on TG68K.
+- **In a micro-op** (`misc=PRIV`, and `misc=SRI` at word size), where the
+  row is shared with instructions that are not privileged: MOVE USP,
+  RESET, STOP, RTE and MOVEC among $4E40-$4E7F, and the immediates to SR,
+  which share ANDI's, ORI's and EORI's rows. In user mode the micro-op
+  writes no register and the sequencer goes to `PRIV`, the same way it
+  goes to `ILL` for a micro-op that finds something illegal. Such a
+  micro-op is an instruction's first and takes no words, so `IPC - 2` is
+  still the instruction's address.
+
+`#imm` as the "destination" of ANDI, ORI and EORI (byte: CCR, word: SR)
+is decode EA code 8: as code 5, but mode 7.4 is allowed and goes to the
+table's fourth slot. One micro-op serves the six (`misc=SRI`: the result
+goes to CCR at byte size, to SR at word size).
+
+### 14.4 The frame builder, and the causes
+
+One routine, `EXC`. A cause sets the vector number and the format
+(`misc=VECK` with `k`, or `VECT` for TRAP #n), T1 = the PC for the frame
+and, for format $2, T3 = the instruction's address, and jumps there.
+`EXC`: T2 = SR; S = 1, T1 = 0; the stack pointers change places if S was
+0; push the address (format $2 only), the format word, the PC, T2; read
+the vector at VBR + 4 x number; refetch. 9 to 12 micro-ops and the
+refetch.
+
+| cause | vector | format | PC in the frame | how it is raised |
+| --- | --- | --- | --- | --- |
+| illegal instruction | 4 | $0 | the instruction | dispatch (no row, a mode the row refuses), or a micro-op (`ill`: a 68020 extension word not written yet, MOVEC with an unknown register) |
+| zero divide | 5 | $2 | the next | microcode: the divisor's Z (DIVU.W and DIVS.W only; the divider is stage A2) |
+| CHK | 6 | $2 | the next | microcode: condition `CHK` after the compare |
+| TRAPV, TRAPcc | 7 | $2 | the next (after TRAPcc's operand) | microcode: V, or the instruction's condition |
+| privilege violation | 8 | $0 | the instruction | section 14.3 |
+| trace | 9 | $2 | the next instruction | dispatch, below |
+| line A, line F | 10, 11 | $0 | the instruction | decode rows of their own |
+| TRAP #n | 32 + n | $0 | the next | microcode |
+
+Not built: bus error and address error (no `berr` ports yet), interrupts
+and the spurious interrupt (stage A2; `irq_pend` is still unused), format
+error (TG68K has none, below).
+
+**Trace.** `tpa` in `cc_seq.v` says the instruction dispatched last is to
+be traced: it takes T at that instruction's dispatch. The next dispatch
+is then the trace exception's (`TRACE`, $014): it takes no word, so PC is
+still the next instruction, and IPC is loaded with the traced
+instruction's (`opc1`), for the frame's address field. Three things make
+"T at the dispatch" the same as "T at the start of the instruction":
+
+- an instruction that writes SR does not end with an early dispatch but
+  with a refetch (`SRFIN`), so the next instruction is dispatched after
+  the write;
+- a one-micro-op instruction is dispatched past before it runs (section
+  13). If it then redirects (a taken Bcc), the trace dispatch behind it is
+  thrown away with everything else, and the redirect puts `tpa` back
+  from `tr_run`, the same flag kept beside IR;
+- illegal, privilege, line A and line F clear it (`misc=NOTRC`), TRAP,
+  TRAPV, TRAPcc, CHK and the zero divide do not: after those the trace
+  exception is taken at the first dispatch in the handler, with the
+  handler's address as its PC.
+
+The refetch after a write of SR costs three empty micro-ops. It is also
+what makes the privilege check at dispatch see the new S.
+
+### 14.5 RTE, the SR instructions, MOVEC
+
+- **RTE** reads SR, PC and the format word from the supervisor stack,
+  pops four more bytes if the format is $2, then writes SR and goes
+  through `SRFIN`.
+- **MOVE to SR, ANDI / ORI / EORI to SR and to CCR, MOVE from SR
+  (privileged), MOVE from CCR, MOVE to CCR, MOVE USP, RTR, RTD.**
+- **MOVEC**, both ways: SFC and DFC (3 bits each) and CACR are registers
+  in `cc_flags`, read through one B input (`b=CREG`) and written by
+  `misc=CREGW`, both by the register number in the extension word; USP
+  and VBR are in bank 1 of the register file, and the microcode branches
+  to them on two conditions, so the register number select has no new
+  input. VBR is cleared by the reset routine (the register file has no
+  reset).
+
+### 14.6 Where this follows TG68K and not the 68020
+
+The tests compare with TG68K (`sim/run.sh isa` and `sup`), so each of
+these is deliberate. A program written for a real 68020 could see them.
+
+| | TG68K, and this core | 68020 |
+| --- | --- | --- |
+| M (SR bit 12) | stored, read back, does nothing; one supervisor stack | chooses the master or interrupt stack |
+| T0 (SR bit 14) | stored, read back, does nothing | trace on change of flow |
+| T0 and M at an exception | unchanged (only T1 is cleared, S set) | T0 and T1 cleared; M cleared by an interrupt |
+| MOVEC MSP, ISP, CAAR | accepted; read 0, a write does nothing | registers |
+| MOVEC with another register number | illegal instruction; in user mode the privilege violation comes first | the same |
+| RTE, format not $0 or $2 | taken as $0 (8 bytes); **no format error exception** | formats $1, $9, $A, $B have their own lengths; anything else is a format error (vector 14) |
+| CHK's flags | N and Z from Dn, V = C = 0, with or without the trap | N by the manual, the others undefined |
+| zero divide's flags | N = 0, Z = 1, V = C = 0 | undefined |
+| line F: $Fx00-$Fx3F with bits 8-6 = 100 (cpSAVE) and an alterable control mode or -(An); 101 (cpRESTORE) and a control mode or (An)+ | the privilege violation in user mode; line F in supervisor mode, but cpRESTORE d16(An) of coprocessors 1 and 2, which is an illegal instruction (vector 4) | line F, or the coprocessor protocol |
+| MOVE from SR | privileged | privileged (the same; not so on a 68000) |
+| trace | on T1 as it was at the start of the instruction; not after an illegal, privileged or line A / F instruction; after TRAP and the like, at the handler's first instruction | the same in substance |
+| bus error frame | TG68K's own (not built here yet) | format $A or $B |
+
+RESET and STOP are not written (stage A2): in user mode they are the
+privilege violation already, in supervisor mode still an illegal
+instruction.
+
+### 14.7 What the tests are
+
+- `sim/run.sh isa`: `tg68/sim/gen_isa.py`'s forms in `sim/isa_forms.txt`,
+  now with `trap`, `bcc.s+trap`, `chk.w`, `chk.l`, `move ccr/sr`,
+  `andi/ori/eori ccr`, `rtr` and `rtd`. That generator stays in
+  supervisor mode and its handler records two words.
+- `sim/run.sh sup`: `sim/gen_sup.py`, written for this stage, the same
+  shape of program run on both cores. Its handlers copy each frame and
+  USP into the compared memory. 13 kinds of case: SR and CCR written and
+  read, privileged instructions in user mode, user mode's own stack,
+  every cause from both modes, RTE from hand-built frames of all 16
+  format numbers to either mode, trace over straight code, branches,
+  calls, traps and writes of SR, MOVEC of every register and of unknown
+  ones (also with VBR moved to a second vector table), CHK, the zero
+  divide.
+- `sim/mutants.py`: 21 single changes to the new logic, each run against
+  both tests.
