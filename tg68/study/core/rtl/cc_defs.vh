@@ -1,6 +1,6 @@
 // Compact core study: microcode and decode word fields.
 // Stage A1: the microcode ROM is 2,048 words of 90 bits (10 block RAMs),
-// the decode ROM 1,024 words of 54 (3). 84 and 39 bits are used; the rest
+// the decode ROM 1,024 words of 54 (3). 88 and 39 bits are used; the rest
 // is room for stages A2 to A4. The assembler (ucode/uasm.py) has the same
 // tables: change both together.
 `define UW 90
@@ -31,6 +31,7 @@
 `define U_COND  57:53
 `define U_NEXT  68:58
 `define U_MISC  74:69
+`define U_RTW   87:84   // as U_RT, for the write port
 `define U_K     83:75   // a constant: the vector number and frame format (VECK), a loop count (LC_K)
 
 // sequencer codes
@@ -62,7 +63,7 @@
 `define M_BF     6'd15
 `define M_BFO    6'd16
 `define M_BFW    6'd17
-`define M_CACR   6'd18
+`define M_CREGW  6'd18  // MOVEC to SFC, DFC or CACR, by the control register's number in ext
 `define M_VECK   6'd19
 `define M_VECT   6'd20
 `define M_VECI   6'd21
@@ -70,6 +71,10 @@
 `define M_SHS    6'd23  // shifter: one more bit (ROXL/ROXR), stop at loop counter 0
 `define M_DBW    6'd24  // DBcc: no register write if the condition is true
 `define M_ZST    6'd25  // logic flags with Z kept if it was clear (the high half of a 64-bit result)
+`define M_PRIV   6'd26  // privileged: in user mode this micro-op writes nothing and the privilege violation follows
+`define M_SRI    6'd27  // the result to CCR (byte size) or to SR (word size, privileged)
+`define M_NOTRC  6'd28  // this instruction is not traced (illegal, privilege, line A and F: as TG68K)
+`define M_MCCHK  6'd29  // MOVEC: illegal instruction if ext names no control register
 
 // decode word
 `define D_ENTRY  10:0

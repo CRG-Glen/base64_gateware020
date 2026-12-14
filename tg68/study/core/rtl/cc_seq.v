@@ -32,7 +32,8 @@ module cc_seq #(
     input         rst,
     input         run,
     input         redirect,
-    input         ill,        // this micro-op found a 68020 extension word: illegal
+    input         ill,        // this micro-op ends the instruction with an exception: illegal, or
+    input         ab_priv,    // a privilege violation
     input  [15:0] q0,
     input  [15:0] q1,
     input  [15:0] q2,
@@ -61,7 +62,7 @@ module cc_seq #(
     output [1:0]  take,
     output        lc_zero
 );
-    localparam [10:0] A_ILL = 11'h010, A_PRIV = 11'h010, A_IRQ = 11'h010;
+    localparam [10:0] A_ILL = 11'h010, A_PRIV = 11'h012, A_TRC = 11'h014;
     localparam [1:0] N_NONE = 2'd0, N_EA = 2'd1, N_X = 2'd2, N_DISP = 2'd3;
 
     (* ram_style = "block" *) reg [`UW-1:0] rom [0:2047];
@@ -127,46 +128,60 @@ module cc_seq #(
         memb[i] = mset[code];
     end
 
-    wire [2:0] dea = dq[`D_EA];
+    wire [3:0] dea = dq[`D_EA];
     wire [10:0] ent = dq[`D_ENTRY];
     wire [1:0] hsz = (dq[`D_SIZE] == 2'd3) ? q0[7:6] : dq[`D_SIZE];
     wire [1:0] elen = elen_f(code, hsz);
     wire       one = one_f(code);
-    wire is_var = (dea == 3'd1) | (dea == 3'd2);
-    wire is5    = dea == 3'd5;
+    wire is_var = (dea == 4'd1) | (dea == 4'd2);
+    wire is5    = (dea == 4'd5) | (dea == 4'd8);
+    // EA 8: as 5, and #imm as the "destination" is the CCR / SR form:
+    // entry + 6, one word, the immediate taken at dispatch
+    wire to_sr  = (dea == 4'd8) & (code == 4'd12);
     wire chk    = (dea != 3'd0) & (dea != 3'd4);
     // A 68020 full-format extension word (bit 8) is illegal here, but for
     // two forms as a source operand: (bd.l,An,Xn) and (bd.l,Xn), no memory
     // indirection. Their routines are in the unused slots 13 and 7.
-    wire lea_dn = (dea == 3'd7) & (code == 4'd0);     // EXTB.L shares LEA's rows
-    wire t_ea0  = (is_var & ~v_reg & ~v_imm) | (dea == 3'd3) | ((dea == 3'd7) & ~lea_dn);
-    wire full   = ((code == 4'd6) | (code == 4'd11)) & q1[8] & (t_ea0 | (dea == 3'd6));
-    wire fullok = (code == 4'd6) & ({q1[8], q1[6:0]} == 8'hB0) & (dea == 3'd2) & (dq[`D_LEN] == 2'd0);
-    wire bad    = (chk & ~memb[dq[`D_MODES]]) | (dq[`D_PRIV] & ~sup) | (full & ~fullok);
+    wire lea_dn = (dea == 4'd7) & (code == 4'd0);     // EXTB.L shares LEA's rows
+    wire t_ea0  = (is_var & ~v_reg & ~v_imm) | (dea == 4'd3) | ((dea == 4'd7) & ~lea_dn);
+    wire full   = ((code == 4'd6) | (code == 4'd11)) & q1[8] & (t_ea0 | (dea == 4'd6));
+    wire fullok = (code == 4'd6) & ({q1[8], q1[6:0]} == 8'hB0) & (dea == 4'd2) & (dq[`D_LEN] == 2'd0);
+    wire bad_i  = (chk & ~memb[dq[27:24]] & ~to_sr) | (full & ~fullok);
+    wire bad_p  = dq[`D_PRIV] & ~sup;
+    wire bad    = bad_i | bad_p;
     wire v_reg  = code[3:1] == 3'b000;
     wire v_imm  = code == 4'd12;
     wire t_ea   = t_ea0;
-    wire t_pre  = (is5 & (code != 4'd0)) | (dea == 3'd6);
-    wire d6     = (dea == 3'd4) & (dq[`D_LEN] == 2'd3);
+    wire t_pre  = (is5 & (code != 4'd0) & ~to_sr) | (dea == 4'd6);
+    wire d6     = (dea == 4'd4) & (dq[`D_LEN] == 2'd3);
     wire [1:0] blen = (q0[7:0] == 8'h00) ? 2'd1 : (q0[7:0] == 8'hFF) ? 2'd2 : 2'd0;
-    wire [1:0] len  = (dq[`D_LEN] != 2'd3) ? dq[`D_LEN] : (dea == 3'd0) ? blen : 2'd0;
-    wire [1:0] kind = (dea == 3'd7) ? 2'd0 : (dea == 3'd1) ? 2'd1 :
-                      (dea == 3'd3 || dea == 3'd6) ? 2'd3 : 2'd2;
+    wire [1:0] len  = (dq[`D_LEN] != 2'd3) ? dq[`D_LEN] : (dea == 4'd0) ? blen : 2'd0;
+    wire [1:0] kind = (dea == 4'd7) ? 2'd0 : (dea == 4'd1) ? 2'd1 :
+                      (dea == 4'd3 || dea == 4'd6) ? 2'd3 : 2'd2;
     wire [10:0] ea_addr = {4'b0001, kind, full ? (q1[7] ? 4'd7 : 4'd13) : code, 1'b0};
     wire [10:0] xent = ent + (is5 ? 11'd4 : 11'd6);
-    wire exc = irq_pend | trace;
-    wire [10:0] daddr = exc ? A_IRQ : bad ? A_ILL :
+    // Trace (stage A1). tpa: the instruction dispatched last is traced (T at
+    // its dispatch; the instructions that write SR refetch, so that is T at
+    // its start). The dispatch after it is the trace exception's, and takes
+    // no word. If that instruction redirects (a taken Bcc is dispatched
+    // past), the redirect puts tpa back from tr_run, the same flag kept
+    // beside IR. Interrupts are stage A2: irq_pend is not used yet.
+    reg tpa, tr_p, tr_run;
+    reg [30:0] opc1;          // the last real instruction's address + 2
+    wire exc = tpa;
+    wire [10:0] daddr = exc ? A_TRC : bad_i ? A_ILL : bad_p ? A_PRIV :
+                       to_sr ? ent + 11'd6 :
                        t_ea ? ea_addr :
                        (is_var & v_reg) ? ent + {9'b0, code[0], 1'b0} :
                        (is_var & v_imm) ? ent + 11'd4 :
                        (is5 & (code != 4'd0)) ? ent + 11'd2 :
-                       (dea == 3'd4) ? ent + (d6 ? {4'b0, q0[5:0], 1'b0} : {7'b0, q0[5:3], 1'b0}) :
+                       (dea == 4'd4) ? ent + (d6 ? {4'b0, q0[5:0], 1'b0} : {7'b0, q0[5:3], 1'b0}) :
                        ent;
-    wire [1:0] n_take = 2'd1 + ((t_ea | (dea == 3'd6) | (is_var & v_imm)) ? elen : len);
-    wire s_now = ((is_var & v_reg) | (is5 & (code == 4'd0)) | (dea == 3'd0) | lea_dn) ? dq[`D_SINGLE] :
+    wire [1:0] n_take = exc ? 2'd0 : 2'd1 + ((t_ea | (dea == 4'd6) | (is_var & v_imm)) ? elen : len);
+    wire s_now = ((is_var & v_reg) | (is5 & (code == 4'd0)) | (dea == 4'd0) | lea_dn) ? dq[`D_SINGLE] :
                  (is_var & v_imm) ? dq[`D_ISINGLE] :
-                 (dea == 3'd4) ? (dq[`D_SINGLE] & (q0[5:3] == 3'd0) & ~d6) :
-                 (dea == 3'd7) ? one : 1'b0;
+                 (dea == 4'd4) ? (dq[`D_SINGLE] & (q0[5:3] == 3'd0) & ~d6) :
+                 (dea == 4'd7) ? one : 1'b0;
     assign disp_short = disp_now & (qcnt < n_take);
 
     // the EA of the instruction that is running (SEQ_EA, q = 3)
@@ -188,7 +203,7 @@ module cc_seq #(
     reg [10:0] ua;
     always @* begin
         if (rst) ua = 11'd0;
-        else if (ill) ua = A_ILL;
+        else if (ill) ua = ab_priv ? A_PRIV : A_ILL;
         else if (disp_now) ua = daddr;
         else if (n1 == N_EA) ua = xaddr;
         else if (n1 == N_X) ua = rs0;
@@ -270,7 +285,9 @@ module cc_seq #(
     reg        an_p;
     always @(posedge clk) if (ce) begin
         if (disp) begin
-            ir_p <= q0; ext_p <= {q1, q2}; ipc_p <= pc + 31'd1;
+            ir_p <= q0; ext_p <= {q1, q2}; ipc_p <= exc ? opc1 : pc + 31'd1;
+            if (~exc) opc1 <= pc + 31'd1;
+            tr_p <= ~exc & ~bad & trace;
             fn_p <= dq[`D_FN]; cc_p <= dq[`D_CC]; mf_p <= dq[`D_MF]; sz_p <= hsz;
             an_p <= (|q0[5:3]) & ~dq[`D_FDN];
             xq_p <= t_ea & is_var & (len != 2'd0); xw_p <= ~one;
@@ -284,6 +301,12 @@ module cc_seq #(
         else if (run) begin
             if (xw_r) xw_r <= 1'b0; else xq_r <= 1'b0;
         end
+
+        if (rst) tpa <= 1'b0;
+        else if (redirect) tpa <= tr_run;
+        else if (disp) tpa <= ~exc & ~bad & trace;
+        if (rst | (run & (misc == `M_NOTRC))) tr_run <= 1'b0;
+        else if (seq_ce & disp_d) tr_run <= tr_p;
 
         if (seq_ce & disp_d) begin
             ir <= ir_p; ir_an <= an_p; isz <= sz_p;

@@ -3,6 +3,8 @@
 #   sh study/core/sim/run.sh build            assemble the microcode, build the bench (and -DUOP1T's)
 #   sh study/core/sim/run.sh smoke            a few instructions (sim/smoke.s)
 #   sh study/core/sim/run.sh isa [seed] [n]   the ISA test for the subset, against TG68K's results
+#   sh study/core/sim/run.sh sup [seed] [n]   stage A1: the supervisor and exception test (gen_sup.py), the same way;
+#                                             every case must be equal (GENF="--only trace" and the like pass through)
 #   sh study/core/sim/run.sh op               bench op's instructions that are in the subset
 #   sh study/core/sim/run.sh c                bench c
 # DLAT / FLAT: the memory model's latencies in clocks (default 1 1).
@@ -36,10 +38,14 @@ asm() { (cd "$B" && $AS $3 -o $2.o "$1" && $LD -o $2.elf $2.o 2>/dev/null && $OC
 case "${1:-isa}" in
 build) build ;;
 smoke) build; asm "$HERE/smoke.s" smoke; run smoke $TRACE ;;
-isa)
+isa|sup)
   build
   SEED=${2:-1}; N=${3:-10}
-  python3 -I "$TG/sim/gen_isa.py" --seed $SEED --n $N --only "$(cat "$HERE/isa_forms.txt")" --out "$B/isa_test.s"
+  if [ "$1" = sup ]; then
+    python3 -I "$HERE/gen_sup.py" --seed $SEED --n $N $GENF --out "$B/isa_test.s"; export STRICT=1
+  else
+    python3 -I "$TG/sim/gen_isa.py" --seed $SEED --n $N --only "$(cat "$HERE/isa_forms.txt")" --out "$B/isa_test.s"
+  fi
   asm "$B/isa_test.s" isa
   # TG68K's results for the same program: tb_isa.sv with the built core
   if [ ! -x "$B/obj_tg/tb_isa" ]; then

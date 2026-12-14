@@ -19,6 +19,9 @@ module cc_alu (
     input  [15:0] ir,
     input  [31:0] bfmask,
     input  [7:0]  vec,
+    input         vfmt,      // frame format $2
+    input  [3:0]  creg,      // MOVEC's small registers
+    input         bsp,       // B input 15: 0 CCR, 1 creg
     input         x,
     input         cond_i,    // the instruction's condition (Scc)
     input         p_hc,      // BCD: half carry material, carry, subtract
@@ -59,12 +62,14 @@ module cc_alu (
         4'd5: b = din;
         4'd6: b = {29'b0, ksz == 2'd2, ksz == 2'd1, ksz == 2'd0}; // 1, 2, 4
         4'd7: b = bfmask;
-        4'd8: b = {22'b0, vec, 2'b0};
+        4'd8: b = {18'b0, vfmt, 3'b0, vec, 2'b0};               // a frame's format and vector offset
         4'd9: b = 32'b0;
         4'd10: b = {24'b0, ext[23:16]};
         4'd11: b = 32'hFFFFFFFF;
         4'd12: b = (isz == 2'd2) ? ext : {{16{ext[31]}}, ext[31:16]};   // immediate
         4'd13: b = (isz == 2'd1) ? {{16{qb[15]}}, qb[15:0]} : qb;       // ADDA.W and the like
+        4'd14: b = {22'b0, vec, 2'b0};                          // the vector offset
+        4'd15: b = bsp ? {28'b0, creg} : {27'b0, sr[4:0]};
         default: b = 32'b0;
     endcase
 

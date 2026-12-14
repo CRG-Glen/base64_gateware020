@@ -1,5 +1,7 @@
-; Microcode of the compact core study, phase 3: the 68000 integer subset
-; (and what the test programs need besides). Assembled by uasm.py, which
+; Microcode of the compact core study. Phase 3: the 68000 integer subset
+; (and what the test programs need besides). Stage A1: privilege and the
+; two stacks, the exception frames, RTE, the SR instructions, MOVEC, TRAP,
+; TRAPV, TRAPcc, CHK. Assembled by uasm.py, which
 ; has the syntax. The decode ROM's rows are in decode.py.
 ;
 ; Rules of this machine that the routines below follow:
@@ -14,23 +16,124 @@
 ;    XR = the index register of the extension word, SP = A7, MM = MOVEM's
 ;    current register, T0..T3 temporaries. XDL, XDH = MULx.L's registers,
 ;    XWX the index register, all three from the instruction's second word.
+;  - A7 is the stack pointer of the mode the core is in. USP and SSP hold
+;    the other one: USP is right in supervisor mode, SSP in user mode. The
+;    microcode moves them when S changes (EXC, SRFIN).
+;  - An instruction that writes SR ends with a refetch (SRFIN): the next
+;    one is then dispatched with the new S and T.
+;  - The first micro-op of an exception entry is two micro-ops after the
+;    dispatch, and IPC - 2 is the instruction's address until a q= takes
+;    words. PC is the next word not yet taken.
 
 ; ---------------------------------------------------------------- reset
 .org 0
-RESET:  au=ZERO+0 >ar rd.L
+RESET:  au=ZERO+0 >ar rd.L  a=ZERO fn=A w=VBR.l
         a=DIN fn=A w=SP.l  au=AR+SZ >ar rd.L
         au=ZERO+DIN >pc
 
-; ------------------------------------- illegal instruction (vector 4)
-; A format $0 frame. VBR is taken as 0 (MOVEC to VBR is not in the subset).
+; ------------------------------------------------------- exceptions
+; Entry points the sequencer knows (cc_seq.v): ILL, PRIV, TRACE. Each sets
+; T1 = the PC for the frame and the vector (k: the number, + 0x100 for a
+; format $2 frame, which also has T3 = the instruction's address), and
+; goes to EXC. Illegal, privilege, line A and F stack the instruction's
+; own address and are not traced (TG68K: make_trace is cleared).
 .org 0x010
-ILL:    au=IPC+-SZ ksz=W wau=T1.l  misc=VECK k=4      ; T1 = the instruction's address
-        au=SP+-SZ >ar wau=SP.l  b=VEC fn=B  wr.W       ; format and vector offset
-        au=SP+-SZ >ar wau=SP.l  b=T1 fn=B   wr.L       ; PC
-        au=SP+-SZ >ar wau=SP.l  a=SR fn=A   wr.W  misc=SUPER
-        a=ZERO b=VEC fn=ADD w=T0.l
+ILL:    au=IPC+-SZ ksz=W wau=T1.l  misc=VECK k=4  jump:EXC
+        misc=NOTRC
+.org 0x012
+PRIV:   au=IPC+-SZ ksz=W wau=T1.l  misc=VECK k=8  jump:EXC
+        misc=NOTRC
+.org 0x014
+TRACE:  au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x109  jump:EXC    ; IPC: the traced instruction's
+        a=PC fn=A w=T1.l                                           ; the instruction not yet run
+.float
+LINEA:  au=IPC+-SZ ksz=W wau=T1.l  misc=VECK k=10  jump:EXC
+        misc=NOTRC
+.float
+LINEF:  au=IPC+-SZ ksz=W wau=T1.l  misc=VECK k=11  jump:EXC
+        misc=NOTRC
+; Line F is not all vector 11 on TG68K: cpSAVE ($F100 + <ea>, any
+; coprocessor number) and cpRESTORE ($F140 + <ea>) with an addressing mode
+; they allow are privileged, and cpRESTORE d16(An) of coprocessors 1 and 2
+; is an illegal instruction in supervisor mode. By IR[5:3], then IR[2:0].
+.table CPSAVE 8
+.slot 0 1 3
+        jump:LINEF
+        nop
+.slot 2 4 5 6
+        misc=PRIV jump:LINEF
+        nop
+.slot 7
+        dsp3:CPSAVE7
+        nop
+.endtable
+.table CPSAVE7 8
+.slot 0 1
+        misc=PRIV jump:LINEF
+        nop
+.slot 2 3 4 5 6 7
+        jump:LINEF
+        nop
+.endtable
+.table CPREST 8
+.slot 0 1 4
+        jump:LINEF
+        nop
+.slot 2 3 5 6
+        misc=PRIV jump:LINEF
+        nop
+.slot 7
+        dsp3:CPREST7
+        nop
+.endtable
+.table CPREST12 8                       ; coprocessors 1 and 2
+.slot 0 1 4
+        jump:LINEF
+        nop
+.slot 2 3 6
+        misc=PRIV jump:LINEF
+        nop
+.slot 5
+        misc=PRIV jump:ILL
+        nop
+.slot 7
+        dsp3:CPREST7
+        nop
+.endtable
+.table CPREST7 8
+.slot 0 1 2 3
+        misc=PRIV jump:LINEF
+        nop
+.slot 4 5 6 7
+        jump:LINEF
+        nop
+.endtable
+; The frame builder. T2 = SR as it was; S = 1, T = 0; from user mode the
+; stack pointers change places; then the frame on the supervisor stack:
+; (format $2: the instruction's address,) format and vector offset, PC, SR.
+; Last the vector, from VBR. T0 and M of SR stay as they are (TG68K).
+.float
+EXC:    a=SR fn=A w=T2.w  jcc:S:EXC_S
+        misc=SUPER
+        a=SP fn=A w=USP.l
+        a=SSP fn=A w=SP.l
+EXC_S:  jcc:FMT0:EXC_0
+        a=VBR b=VECO fn=ADD w=T0.l
+        au=SP+-SZ >ar wau=SP.l  b=T3 fn=B   wr.L
+EXC_0:  au=SP+-SZ >ar wau=SP.l  b=VEC fn=B  wr.W
+        au=SP+-SZ >ar wau=SP.l  b=T1 fn=B   wr.L
+        au=SP+-SZ >ar wau=SP.l  b=T2 fn=B   wr.W
         au=T0+0 >ar rd.L
         au=ZERO+DIN >pc
+; After SR (or CCR, by the same micro-op) is written, T0 = where to go
+; on: if S went from 1 to 0 the stack pointers change places; then the
+; refetch.
+.float
+SRFIN:  jcc:SKEEP:SRF_S
+        nop
+        a=SP fn=A w=SSP.l
+        a=USP fn=A w=SP.l
+SRF_S:  au=T0+0 >pc
 
 ; ------------------------------------------------- effective addresses
 ; kind READ: the address to AR and the operand read
@@ -270,13 +373,16 @@ MV_ALI: b=T0 fn=B wr.I cc=LOGIC
 ; immediate to <ea>: slot 0 Dn, slot 1 the word in front of the EA routine
 ; (it keeps the immediate and takes the EA's extension words), slot 2 the
 ; execute micro-op
-.table ALUI 3
+.table ALUI 4
 .slot 0
         a=EA b=IMM fn=INST cc=INST w=EA.i
 .slot 1
         b=IMM fn=B w=T0.l q=EA
 .slot 2
         a=DIN b=T0 fn=INST cc=INST wr.I
+.slot 3                                 ; ORI, ANDI, EORI to CCR (byte) and to SR (word, privileged)
+        a=SR b=IMM fn=INST misc=SRI jump:SRFIN
+        a=PC fn=A w=T0.l
 .endtable
 .table CMPI 3
 .slot 0
@@ -316,11 +422,28 @@ MV_ALI: b=T0 fn=B wr.I cc=LOGIC
 .slot 3
         a=AR fn=A  au=SP+-SZ >ar wau=SP.l wr.L
 .endtable
-.table MOVE_SR 4                        ; MOVE SR,<ea>
+.table MOVE_SR 4                        ; MOVE SR,<ea> (privileged, as on the 68010 and later)
 .slot 0
         a=SR fn=A w=EA.w
 .slot 3
         a=SR fn=A wr.W
+.endtable
+.table MOVE_FCCR 4                      ; MOVE CCR,<ea>
+.slot 0
+        b=CCR fn=B w=EA.w
+.slot 3
+        b=CCR fn=B wr.W
+.endtable
+.table MOVE_TSR 4                       ; MOVE <ea>,SR (privileged)
+.slot 0
+        a=EA fn=A misc=SR jump:SRFIN
+        a=PC fn=A w=T0.l
+.slot 2
+        b=IMM fn=B misc=SR jump:SRFIN
+        a=PC fn=A w=T0.l
+.slot 3
+        a=DIN fn=A misc=SR jump:SRFIN
+        a=PC fn=A w=T0.l
 .endtable
 .table MOVE_CCR 4                       ; MOVE <ea>,CCR
 .slot 0
@@ -339,35 +462,124 @@ BSR:    a=PC fn=A  au=SP+-SZ >ar wau=SP.l wr.L
         au=IPC+BD >pc
 JSR:    a=PC fn=A  au=SP+-SZ >ar wau=SP.l wr.L             ; then the EA routine of kind JUMP
         nop
-.table SCC 8                            ; by IR[5:3]: 0 Scc Dn, 1 DBcc
+.table SCC 8                            ; by IR[5:3]: 0 Scc Dn, 1 DBcc, 7 TRAPcc (and Scc abs: stage A2)
 .slot 0
         fn=MISC mf=SCC w=EA.b
 .slot 1
         q=1 a=EA fn=A fsz=W jump:DBCC2                      ; the counter's word: zero?
         a=EA b=ONES fn=ADD w=EA.w misc=DBW  au=IPC+X16 >pc?DBGO
+.slot 7
+        dsp3:TCC
+        nop
 .endtable
+; TRAPcc by IR[2:0]: 2 with a word, 3 with a long, 4 alone. Vector 7, a
+; format $2 frame.
+.table TCC 8
+.slot 2
+        au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x107  q=1 jump:TCC2
+        nop
+.slot 3
+        au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x107  q=2 jump:TCC2
+        nop
+.slot 4
+        au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x107  jump:TCC2
+        nop
+.endtable
+TCC2:   a=PC fn=A w=T1.l  jcc:CC:EXC
+        nop
+        end
+        nop
 DBCC2:  end                                                 ; not taken
         nop
 
 ; ---------------------------------------------- $4E40-$4E7F by IR[5:0]
 .table T4E 64
+.slot 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15            ; TRAP #n: a format $0 frame, the next PC
+        a=PC fn=A w=T1.l  misc=VECT  jump:EXC
+        nop
+.slot 0x20 0x21 0x22 0x23 0x24 0x25 0x26 0x27           ; MOVE An,USP
+        misc=PRIV a=EA fn=A w=USP.l end
+        nop
+.slot 0x28 0x29 0x2A 0x2B 0x2C 0x2D 0x2E 0x2F           ; MOVE USP,An
+        misc=PRIV a=USP fn=A w=EA.l end
+        nop
+.slot 0x30 0x32                         ; RESET, STOP: privileged; not written yet (stage A2)
+        misc=PRIV jump:ILL
+        nop
 .slot 0x31                              ; NOP
         end
         nop
-.slot 0x33                              ; RTE (format $0 frames)
-        au=SP+0 >ar rd.W  a=SP b=SZ fn=ADD w=SP.l  jump:RTE2
-        a=DIN fn=A misc=SR  au=SP+0 >ar rd.L
+.slot 0x33                              ; RTE
+        misc=PRIV jump:RTE1
+        nop
+.slot 0x34                              ; RTD
+        q=1 au=SP+0 >ar rd.L jump:RTD2
+        a=SP b=SZ fn=ADD w=SP.l ksz=L
 .slot 0x35                              ; RTS
         au=SP+0 >ar rd.L  a=SP b=SZ fn=ADD w=SP.l
         au=ZERO+DIN >pc
-.slot 0x3B                              ; MOVEC Rn,Rc: CACR whatever Rc is
-        q=1 jump:MOVEC2
-        a=XR fn=A misc=CACR
+.slot 0x36                              ; TRAPV: vector 7, a format $2 frame
+        au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x107  jump:TRAPV2
+        a=PC fn=A w=T1.l
+.slot 0x37                              ; RTR
+        au=SP+0 >ar rd.W  a=SP b=SZ fn=ADD w=SP.l  jump:RTR2
+        a=DIN fn=A misc=CCR  au=SP+0 >ar rd.L
+.slot 0x3A                              ; MOVEC Rc,Rn
+        misc=PRIV jump:MOVECR
+        q=1
+.slot 0x3B                              ; MOVEC Rn,Rc
+        misc=PRIV jump:MOVECW
+        q=1
 .endtable
-RTE2:   a=SP b=SZ fn=ADD w=SP.l ksz=L
-        a=SP b=SZ fn=ADD w=SP.l ksz=W  au=ZERO+DIN >pc
-MOVEC2: end
+TRAPV2: jcc:V:EXC
         nop
+        end
+        nop
+RTD2:   a=SP b=X16 fn=ADD w=SP.l
+        au=ZERO+DIN >pc
+RTR2:   a=SP b=SZ fn=ADD w=SP.l ksz=L
+        au=ZERO+DIN >pc
+; RTE: SR, PC, the format word; four more bytes if the format is $2. Any
+; other format is taken as $0: TG68K has no format error. SR is written
+; when everything is read, from the supervisor stack.
+.float
+RTE1:   au=SP+0 >ar rd.W  a=SP b=SZ fn=ADD w=SP.l
+        a=DIN fn=A w=T2.w  au=SP+0 >ar rd.L
+        a=SP b=SZ fn=ADD w=SP.l ksz=L
+        a=DIN fn=A w=T0.l  au=SP+0 >ar rd.W
+        a=SP b=SZ fn=ADD w=SP.l ksz=W
+        a=DIN fn=A fsz=W  jcc:DFMT2:RTE_F2
+        a=T2 fn=A misc=SR
+        jump:SRFIN
+        nop
+RTE_F2: a=SP b=SZ fn=ADD w=SP.l ksz=L  jump:SRFIN
+        nop
+; MOVEC. The control register's number is in ext. SFC, DFC and CACR are
+; registers in cc_flags (b=CREG reads them, misc=CREGW writes), USP and VBR
+; are in the register file; CAAR, MSP and ISP read 0 and are not written
+; (TG68K). Any other number: illegal instruction (MCCHK).
+.float
+MOVECR: misc=MCCHK jcc:MCUSP:MVCR_U
+        b=CREG fn=B w=XR.l
+        jcc:MCVBR:MVCR_V
+        nop
+        end
+        nop
+MVCR_U: end
+        a=USP fn=A w=XR.l
+MVCR_V: end
+        a=VBR fn=A w=XR.l
+.float
+MOVECW: misc=MCCHK jcc:MCUSP:MVCW_U
+        a=XR fn=A misc=CREGW
+        jcc:MCVBR:MVCW_V
+        nop
+        end
+        nop
+MVCW_U: end
+        a=XR fn=A w=USP.l
+MVCW_V: end
+        a=XR fn=A w=VBR.l
 
 ; ------------------------------------------------------------- shifts
 ; register forms by IR[5:3] = {count in a register, kind}. The barrel

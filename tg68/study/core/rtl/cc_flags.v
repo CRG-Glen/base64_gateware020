@@ -11,7 +11,7 @@ module cc_flags (
     input  [2:0]  cc,        // effective flag rule of this micro-op
     input  [1:0]  sz,
     input  [5:0]  misc,
-    input  [3:0]  cond,
+    input  [4:0]  cond,
     input  [31:0] res,
     input  [31:0] a,
     input  [31:0] beff,
@@ -25,8 +25,8 @@ module cc_flags (
     input  [15:0] ir,
     input  [31:0] ext,
     input  [15:0] xw,        // the instruction's second word
-    input  [7:0]  din,
-    input  [7:0]  kvec,      // the microcode word's constant
+    input  [15:0] din,
+    input  [8:0]  kvec,      // the microcode word's constant: {frame format $2, vector number}
     input  [2:0]  ipl,
     input         lc_zero,
     input         mm_last,
@@ -42,9 +42,21 @@ module cc_flags (
     output reg    irq_pend,
     output        trace,
     output reg [7:0] vec,
+    output reg    vfmt,      // the frame is format $2 (with the instruction's address)
+    output [3:0]  creg,      // MOVEC from SFC, DFC, CACR (by ext), 0 for the others
+    output        mc_ok,     // ext names a control register TG68K has
     output reg [3:0] cacr
 );
-    reg       t, s;
+    // SR as TG68K keeps it in 68020 mode: T1, T0 and M are stored (T0 and M
+    // do nothing), bit 11 is 0.
+    reg       t, s, t0, m;
+    reg       sdrop;         // the last write of SR or CCR took S from 1 to 0
+    reg [2:0] sfc, dfc;
+    wire [11:0] mcn = ext[27:16];
+    assign mc_ok = (mcn == 12'h000) | (mcn == 12'h001) | (mcn == 12'h002) |
+                   (mcn[11:3] == 9'h100 && mcn[2:0] <= 3'd4);
+    assign creg = (mcn == 12'h000) ? {1'b0, sfc} : (mcn == 12'h001) ? {1'b0, dfc} :
+                  (mcn == 12'h002) ? {2'b00, cacr[1:0]} : 4'b0;
     reg [2:0] im, ipl_r;
     reg [4:0] ccr;           // X N Z V C
 
@@ -77,7 +89,7 @@ module cc_flags (
         default: ccr_now = ccr;
     endcase
     assign x = ccr_now[4];
-    assign sr = {t, 1'b0, s, 2'b00, im, 3'b000, ccr_now};
+    assign sr = {t, t0, s, m, 1'b0, im, 3'b000, ccr_now};
     assign sup = s;
     assign trace = t;
 
@@ -101,22 +113,29 @@ module cc_flags (
     assign cond_i = cc_eval(ir[11:8], ccr_now);
 
     always @* case (cond)
-        4'd0: cond_u = 1'b1;
-        4'd1: cond_u = cond_i;
-        4'd2: cond_u = z;
-        4'd3: cond_u = n;
-        4'd4: cond_u = lc_zero;
-        4'd5: cond_u = mm_last;
-        4'd6: cond_u = s;
-        4'd7: cond_u = ~mm_last;
-        4'd8: cond_u = ~cond_i & ~z;          // DBcc: go round again
-        4'd9: cond_u = ~xw[10];               // MULx.L: a 32-bit result
-        4'd10: cond_u = ext[23];
-        4'd11: cond_u = ext[22];
-        4'd12: cond_u = ext[21];
-        4'd13: cond_u = ext[20];
-        4'd14: cond_u = ext[18];
-        default: cond_u = |ext[17:16];
+        5'd0: cond_u = 1'b1;
+        5'd1: cond_u = cond_i;
+        5'd2: cond_u = z;
+        5'd3: cond_u = n;
+        5'd4: cond_u = lc_zero;
+        5'd5: cond_u = mm_last;
+        5'd6: cond_u = s;
+        5'd7: cond_u = ~mm_last;
+        5'd8: cond_u = ~cond_i & ~z;          // DBcc: go round again
+        5'd9: cond_u = ~xw[10];               // MULx.L: a 32-bit result
+        5'd10: cond_u = ext[23];
+        5'd11: cond_u = ext[22];
+        5'd12: cond_u = ext[21];
+        5'd13: cond_u = ext[20];
+        5'd14: cond_u = ext[18];
+        5'd15: cond_u = |ext[17:16];
+        5'd16: cond_u = ccr_now[1];           // V (TRAPV)
+        5'd17: cond_u = ~vfmt;                // the frame is format $0
+        5'd18: cond_u = din[15:12] == 4'h2;   // RTE: the frame read is format $2
+        5'd19: cond_u = mcn == 12'h800;       // MOVEC: USP
+        5'd20: cond_u = mcn == 12'h801;       // MOVEC: VBR
+        5'd21: cond_u = ~sdrop;               // SRFIN: the stack pointers stay
+        default: cond_u = 1'b0;
     endcase
 
     always @(posedge clk) if (ce) begin
@@ -124,7 +143,7 @@ module cc_flags (
         irq_pend <= (ipl_r > im) | (ipl_r == 3'd7);
         if (rst) begin
             t <= 1'b0; s <= 1'b1; im <= 3'd7; ccr <= 5'b0; p_cc <= 3'd0;
-            cacr <= 4'b0;
+            t0 <= 1'b0; m <= 1'b0; cacr <= 4'b0; sfc <= 3'b0; dfc <= 3'b0; vfmt <= 1'b0;
         end else if (run) begin
             r     <= res;
             p_cc  <= cc;
@@ -143,15 +162,21 @@ module cc_flags (
             p_zst <= misc == `M_ZST;
             ccr   <= ccr_now;
             case (misc)
-                `M_SR:    begin t <= res[15]; s <= res[13]; im <= res[10:8]; ccr <= res[4:0]; end
-                `M_CCR:   ccr <= res[4:0];
+                `M_SR:    begin t <= res[15]; t0 <= res[14]; s <= res[13]; m <= res[12]; im <= res[10:8]; ccr <= res[4:0];
+                                sdrop <= s & ~res[13]; end
+                `M_CCR:   begin ccr <= res[4:0]; sdrop <= 1'b0; end
                 `M_SUPER: begin s <= 1'b1; t <= 1'b0; end
                 `M_IPL:   im <= ipl_r;
-                `M_CACR:  cacr <= res[3:0];
-                `M_VECK:  vec <= kvec;
-                `M_VECT:  vec <= {4'b0010, ir[3:0]};
+                `M_CREGW: case (mcn)
+                    12'h000: sfc <= res[2:0];
+                    12'h001: dfc <= res[2:0];
+                    12'h002: cacr <= res[3:0];
+                    default: ;
+                endcase
+                `M_VECK:  begin vec <= kvec[7:0]; vfmt <= kvec[8]; end
+                `M_VECT:  begin vec <= {4'b0010, ir[3:0]}; vfmt <= 1'b0; end
                 `M_VECI:  vec <= {5'b00011, ipl_r};
-                `M_VECD:  vec <= din;
+                `M_VECD:  vec <= din[7:0];
                 default: ;
             endcase
         end

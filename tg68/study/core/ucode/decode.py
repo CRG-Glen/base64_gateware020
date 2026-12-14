@@ -26,14 +26,17 @@ for ss, sz in (('01', 'B'), ('11', 'W'), ('10', 'L')):
 for ooo, fn, cc in (('000', 'OR', 'LOGIC'), ('001', 'AND', 'LOGIC'), ('010', 'SUB', 'ARITH'),
                     ('011', 'ADD', 'ARITH'), ('101', 'EOR', 'LOGIC')):
     for ss, sz in SIZES:
-        row('0000' + ooo + '0' + ss, 'ALUI', ea='IMM', fn=fn, cc=cc, size=sz, modes='DALT',
-            length=2 if sz == 'L' else 1, single=1, xsingle=1)
+        # ORI, ANDI, EORI: a byte to CCR, a word to SR (ea IMMS: #imm as the destination)
+        row('0000' + ooo + '0' + ss, 'ALUI', ea='IMMS' if cc == 'LOGIC' and sz != 'L' else 'IMM', fn=fn, cc=cc,
+            size=sz, modes='DALT', length=2 if sz == 'L' else 1, single=1, xsingle=1)
 for ss, sz in SIZES:
     row('00001100' + ss, 'CMPI', ea='IMM', size=sz, modes='DATA_NI', length=2 if sz == 'L' else 1,
         single=1, xsingle=1)
 
 # ---- line 4
-row('0100000011', 'MOVE_SR', ea='ADDR', size='W', modes='DALT', single=1, xsingle=1)
+row('0100000011', 'MOVE_SR', ea='ADDR', size='W', modes='DALT', single=1, xsingle=1, priv=1)
+row('0100001011', 'MOVE_FCCR', ea='ADDR', size='W', modes='DALT', single=1, xsingle=1)
+row('0100011011', 'MOVE_TSR', ea='READ', size='W', modes='DATA', priv=1)
 row('0100010011', 'MOVE_CCR', ea='READ', size='W', modes='DATA', **ALL3)
 for ss, sz in SIZES:
     row('01000010' + ss, 'CLR', ea='ADDR', size=sz, modes='DALT', single=1, xsingle=1)
@@ -83,3 +86,11 @@ row('1011xxx111', 'CMPA', ea='READ', size='L', modes='ALL', **ALL3)
 for ss, sz in SIZES:
     row('1110xxxx' + ss, 'SHIFT', ea='DISP', size=sz, fdn=1)
 row('11100xxx11', 'SHIFTM', ea='READ', size='W', modes='MALT')
+
+# ---- lines A and F: their own vectors
+row('1010xxxxxx', 'LINEA')
+row('1111xxxxxx', 'LINEF')
+row('1111xxx100', 'CPSAVE', ea='DISP')
+row('1111xxx101', 'CPREST', ea='DISP')
+row('1111001101', 'CPREST12', ea='DISP')
+row('1111010101', 'CPREST12', ea='DISP')

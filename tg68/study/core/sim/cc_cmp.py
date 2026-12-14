@@ -14,8 +14,9 @@ scratch memory."""
 import re, sys, os
 B = sys.argv[1]
 W = 100
+STRICT = os.environ.get('STRICT') == '1'      # run.sh sup: nothing is outside the subset
 NAMES = ['d%d' % i for i in range(8)] + ['a%d' % i for i in range(8)]
-OUTSIDE = re.compile(r'\b(trap|trapv|chk|mulu|muls|divu|divs)\b|\[|,%a6,')
+OUTSIDE = re.compile(r'\b(chk|mulu|muls|divu|divs)\b|\[|,%a6,')
 
 
 def load(p):
@@ -36,9 +37,11 @@ for i in range(n):
     text = cases[i].split('|', 1)[1] if i < len(cases) else ''
     form = cases[i].split('|')[0].split(' ', 1)[1].strip() if i < len(cases) else '?'
     f = forms.setdefault(form, [0, 0, 0])
-    if OUTSIDE.search(text):
+    if STRICT:
+        pass
+    elif OUTSIDE.search(text):
         outside += 1; f[2] += 1; continue
-    if o[33] == 0x0010 and r[33] != 0x0010:
+    elif o[33] == 0x0010 and r[33] != 0x0010:
         refused += 1; f[2] += 1; continue
     if o == r:
         equal += 1; f[0] += 1; continue

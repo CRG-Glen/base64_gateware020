@@ -9,10 +9,13 @@ rows) and writes mem/ucode.mem (2,048 x 90 bits), mem/decode.mem (1,024 x
 
 A micro-op is one line of tokens; everything not named is 0 (do nothing).
 
-  a=X      ALU input A: a register (EA DN AN XR XDH XDL SP MM T0..T3) or
+  a=X      ALU input A: a register (EA DN AN XR XDH XDL SP MM T0..T3, and
+           USP SSP VBR: the stack pointer that is not A7, the vector base) or
            PC AR DIN SR ZERO DIVA R
-  b=X      ALU input B: a register, or X16 X32 QK MQ DIN SZ VEC ZERO ONES
-           IMM (the immediate, by the instruction's size)
+  b=X      ALU input B: a register, or X16 X32 QK MQ DIN SZ ZERO ONES
+           IMM (the immediate, by the instruction's size), VEC (a frame's
+           format and vector offset), VECO (the vector offset), CCR, CREG
+           (MOVEC's SFC, DFC or CACR, by the number in ext)
   bx=R     ALU input B: register R, sign-extended if the size is word
   fn=X     ADD SUB ADDX SUBX AND OR EOR B SH MUL MULH DQL DQH MISC A INST
   mf=X     SWAP EXTW EXTL EXTB SCC BIT BCD FFO   (with fn=MISC)
@@ -27,12 +30,13 @@ A micro-op is one line of tokens; everything not named is 0 (do nothing).
   rd.s wr.s  start a read / a write (at AR, or at the sum with >ar)
   ksz=s    the size constant SZ when there is no rd/wr
   q=N      take N extension words into ext (q=EA: the EA's own)
-  misc=X   SR CCR SUPER SHR SHM SHS MML MMS CACR VECK DBW MUL ...
+  misc=X   SR CCR SUPER SHR SHM SHS MML MMS VECK VECT DBW MUL PRIV SRI NOTRC
+           MCCHK CREGW ... (cc_defs.vh says what each does)
   k=N      the constant for misc=VECK / LC_K (a field of its own, 9 bits)
   end      dispatch the next instruction (in the last micro-op but one)
   ret      return to the execute routine (two-word EA routines)
   jump:L   jcc:C:L   rep:C   ea:KIND:L   dsp3:L
-Conditions: T CC Z N LCZ MML S MMM DBGO X32.
+Conditions: T CC Z N LCZ MML S MMM DBGO X32 V FMT0 DFMT2 MCUSP MCVBR SKEEP.
 
 Directives: .org N, label:, .ea KIND MODE (the fixed EA routine slots),
 .table NAME N (N two-word slots, unused ones jump to ILL), .slot K [K ...],
@@ -46,11 +50,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 F = dict(ra=(0, 3), rb=(3, 3), rw=(6, 3), rt=(9, 4), we=(13, 1), rws=(14, 1), wsz=(15, 2),
          asel=(17, 3), bsel=(20, 4), fn=(24, 4), mf=(28, 3), cc=(31, 3), aub=(34, 2), auo=(36, 4),
          aud=(40, 2), cred=(42, 1), mem=(43, 3), msz=(46, 2), q=(48, 2), seq=(50, 3), cond=(53, 5),
-         next=(58, 11), misc=(69, 6), k=(75, 9))
+         next=(58, 11), misc=(69, 6), k=(75, 9), rtw=(84, 4))
 UW, DW, ROMN = 90, 54, 2048
-REG = dict(EA=0, DN=1, AN=2, XR=3, XDH=(4, 0), XDL=(4, 1), XWX=(4, 2), SP=5, MM=7, T0=(6, 8), T1=(6, 9), T2=(6, 10), T3=(6, 11))
+REG = dict(EA=0, DN=1, AN=2, XR=3, XDH=(4, 0), XDL=(4, 1), XWX=(4, 2), SP=5, MM=7, T0=(6, 8), T1=(6, 9), T2=(6, 10), T3=(6, 11),
+           USP=(6, 0), SSP=(6, 1), VBR=(6, 2))
 ASEL = dict(PC=1, AR=2, DIN=3, SR=4, ZERO=5, DIVA=6, R=7)
-BSEL = dict(X16=1, X32=2, QK=3, MQ=4, DIN=5, SZ=6, BFM=7, VEC=8, ZERO=9, X8=10, ONES=11, IMM=12)
+BSEL = dict(X16=1, X32=2, QK=3, MQ=4, DIN=5, SZ=6, BFM=7, VEC=8, ZERO=9, X8=10, ONES=11, IMM=12, VECO=14)
 FN = dict(ADD=0, SUB=1, ADDX=2, SUBX=3, AND=4, OR=5, EOR=6, B=7, SH=8, MUL=9, MULH=10, DQL=11, DQH=12,
           MISC=13, A=14, INST=15)
 MF = dict(SWAP=0, EXTW=1, EXTL=2, EXTB=3, SCC=4, BIT=5, BCD=6, FFO=7)
@@ -59,13 +64,13 @@ AUB = dict(IPC=1, AR=2, ZERO=3)
 AUO = {'0': 0, 'SZ': 1, '-SZ': 2, 'X16': 3, 'X32': 4, 'D8': 5, 'XN': 6, 'DIN': 7, 'IR8': 8, '2': 9, 'BD': 10, 'XNW': 11}
 SZ = dict(b=0, w=1, l=2, i=3, B=0, W=1, L=2, I=3)
 SEQ = dict(NEXT=0, JUMP=1, DSP3=2, RET=3, END=4, EA=5, JCC=6, REP=7)
-COND = dict(T=0, CC=1, Z=2, N=3, LCZ=4, MML=5, S=6, MMM=7, DBGO=8, X32=9)
+COND = dict(T=0, CC=1, Z=2, N=3, LCZ=4, MML=5, S=6, MMM=7, DBGO=8, X32=9, V=16, FMT0=17, DFMT2=18, MCUSP=19, MCVBR=20, SKEEP=21)
 MISC = dict(SR=1, CCR=2, SUPER=3, IPL=4, LC_B=5, LC_K=6, SHR=7, SHM=8, MUL=9, DQH=10, DQL=11, DIV=12,
-            MML=13, MMS=14, BF=15, BFO=16, BFW=17, CACR=18, VECK=19, VECT=20, VECI=21, VECD=22, SHS=23,
-            DBW=24, ZST=25)
+            MML=13, MMS=14, BF=15, BFO=16, BFW=17, CREGW=18, VECK=19, VECT=20, VECI=21, VECD=22, SHS=23,
+            DBW=24, ZST=25, PRIV=26, SRI=27, NOTRC=28, MCCHK=29)
 EAKIND = dict(LEA=0, ADDR=1, READ=2, JUMP=3)
 EAMODE = dict(DN=0, AN=1, IND=2, POSTINC=3, PREDEC=4, D16=5, IDX=6, FULL=7, ABSW=8, ABSL=9, PC16=10, PCIDX=11, IMM=12, FULLB=13)
-DEA = dict(NONE=0, ADDR=1, READ=2, JUMP=3, DISP=4, IMM=5, PRE=6, LEA=7)
+DEA = dict(NONE=0, ADDR=1, READ=2, JUMP=3, DISP=4, IMM=5, PRE=6, LEA=7, IMMS=8)
 MODES = dict(ALL=0, DATA=1, MEM=2, CTL=3, ALT=4, DALT=5, MALT=6, CALT=7, CALT_PD=8, CTL_PI=9, DN_CTL=10,
              DN_CALT=11, DN=12, DATA_NI=13, MEM_NI=14, DN_IMM=15)
 
@@ -87,8 +92,8 @@ class Uop:
 
     def reg(self, port, name):
         r = REG[name]
-        if isinstance(r, tuple):
-            self.set('rt', r[1]); r = r[0]
+        if isinstance(r, tuple):       # the two read ports share rt; the write port has rtw
+            self.set('rtw' if port == 'rw' else 'rt', r[1]); r = r[0]
         self.set(port, r)
 
     def word(self, labels):
@@ -131,6 +136,7 @@ def parse(tok, u):
             else: u.set('asel', ASEL[v])
         elif k == 'b':
             if v in REG: u.set('bsel', 0); u.reg('rb', v)
+            elif v in ('CCR', 'CREG'): u.set('bsel', 15); u.set('mf', v == 'CREG')
             else: u.set('bsel', BSEL[v])
         elif k == 'bx': u.set('bsel', 13); u.reg('rb', v)
         elif k == 'fn': u.set('fn', FN[v])

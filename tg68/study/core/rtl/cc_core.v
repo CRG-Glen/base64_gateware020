@@ -65,6 +65,8 @@ module cc_core #(
     wire [15:0] sr;
     wire        irq_pend, trace;
     wire [7:0]  vec;
+    wire        vfmt, mc_ok;
+    wire [3:0]  creg;
     wire [31:0] sh_y, mul_lo, mul_hi, mul_w, diva, dq_lo, dq_hi, bfmask;
     wire        sh_c, sh_v, sh_xw;
     wire [3:0]  mm_rn;
@@ -101,26 +103,32 @@ module cc_core #(
     wire run = ce & go;
     wire redirect = go & (mir[`U_AUD] == 2'd2) & (~mir[`U_CRED] | cond_u);
     // a brief-format displacement taken from a 68020 full-format word
-    wire ill = go & (mir[`U_AUO] == 4'd5) & ext[24];
+    // or MOVEC with a control register number TG68K has not got
+    wire ill = go & (((mir[`U_AUO] == 4'd5) & ext[24]) | ((misc == `M_MCCHK) & ~mc_ok));
+    // Stage A1: a privileged micro-op in user mode. It writes no register,
+    // and the sequencer goes to the privilege violation as it goes to the
+    // illegal instruction for `ill`. Both come from registers.
+    wire privv = go & ~sup & ((misc == `M_PRIV) | ((misc == `M_SRI) & (isz == 2'd1)));
+    wire [5:0] misc_f = (misc != `M_SRI) ? misc : (isz == 2'd0) ? `M_CCR : sup ? `M_SR : `M_NONE;
 
     // ---- register numbers -------------------------------------------
-    function [4:0] rsel(input [2:0] s);
+    function [4:0] rsel(input [2:0] s, input [3:0] rt);
         case (s)
             3'd0: rsel = {1'b0, ir_an, ir[2:0]};
             3'd1: rsel = {2'b00, ir[11:9]};
             3'd2: rsel = {2'b01, ir[11:9]};
             3'd3: rsel = {1'b0, ext[31:28]};
-            3'd4: rsel = mir[10] ? {1'b0, xw[15:12]} :                    // the second word's registers:
-                         {2'b00, mir[9] ? xw[14:12] : xw[2:0]};     // index, Dl, Dh
+            3'd4: rsel = rt[1] ? {1'b0, xw[15:12]} :                      // the second word's registers:
+                         {2'b00, rt[0] ? xw[14:12] : xw[2:0]};      // index, Dl, Dh
             3'd5: rsel = 5'b01111;
-            3'd6: rsel = {1'b1, mir[`U_RT]};
+            3'd6: rsel = {1'b1, rt};
             default: rsel = {1'b0, mm_rn};
         endcase
     endfunction
-    wire [4:0] aa = rsel(mir[`U_RA]);
-    wire [4:0] ab = rsel(mir[`U_RB]);
-    wire [4:0] wa = rsel(mir[`U_RW]);
-    wire       we = run & mir[`U_WE] & ~((misc == `M_DBW) & cond_i);
+    wire [4:0] aa = rsel(mir[`U_RA], mir[`U_RT]);
+    wire [4:0] ab = rsel(mir[`U_RB], mir[`U_RT]);
+    wire [4:0] wa = rsel(mir[`U_RW], mir[`U_RTW]);        // stage A1: the write port's own field
+    wire       we = run & mir[`U_WE] & ~((misc == `M_DBW) & cond_i) & ~privv;
     wire [2:0] wel = {3{we}} & {wsz == 2'd2, wsz != 2'd0, 1'b1};
     wire [31:0] wd = mir[`U_RWS] ? au : res;
 
@@ -131,7 +139,8 @@ module cc_core #(
         .asel(mir[`U_ASEL]), .bsel(mir[`U_BSEL]), .fn(fn), .mf(mf),
         .ksz(msz), .isz(isz),
         .qa(qa), .qb(qb), .pc(pc), .ar(ar), .din(din), .sr(sr), .diva(diva),
-        .r(r), .ext(ext), .ir(ir), .bfmask(bfmask), .vec(vec), .x(x),
+        .r(r), .ext(ext), .ir(ir), .bfmask(bfmask), .vec(vec), .vfmt(vfmt),
+        .creg(creg), .bsp(mir[28]), .x(x),
         .cond_i(cond_i), .p_hc(p_hc), .p_c(p_c), .p_sub(p_sub),
         .sh_y(sh_y), .mul_lo(mul_lo), .mul_hi(mul_hi), .mul_w(mul_w),
         .dq_lo(dq_lo), .dq_hi(dq_hi),
@@ -161,14 +170,14 @@ module cc_core #(
         .diva(diva), .dq_lo(dq_lo), .dq_hi(dq_hi));
 
     cc_flags u_fl (
-        .clk(clk), .ce(ce), .rst(rst), .run(go), .cc(cc), .sz(fsz), .misc(misc),
+        .clk(clk), .ce(ce), .rst(rst), .run(go), .cc(cc), .sz(fsz), .misc(misc_f),
         .cond(mir[`U_COND]), .res(res), .a(a), .beff(beff), .cout(sum[32]),
         .sub(sub), .bit_z(bit_z), .bcd_c(bcd_c), .sh_c(sh_c), .sh_v(sh_v),
-        .sh_xw(sh_xw), .ir(ir), .ext(ext), .xw(xw), .din(din[7:0]),
+        .sh_xw(sh_xw), .ir(ir), .ext(ext), .xw(xw), .din(din[15:0]),
         .kvec(mir[`U_K]), .ipl(ipl), .lc_zero(lc_zero), .mm_last(mm_last),
         .r(r), .sr(sr), .x(x), .cond_i(cond_i), .cond_u(cond_u), .p_hc(p_hc),
         .p_c(p_c), .p_sub(p_sub), .sup(sup), .irq_pend(irq_pend),
-        .trace(trace), .vec(vec), .cacr(cacr));
+        .trace(trace), .vec(vec), .vfmt(vfmt), .creg(creg), .mc_ok(mc_ok), .cacr(cacr));
 
     cc_aux u_aux (.clk(clk), .run(run), .misc(misc), .ext(ext), .b(b),
                   .rev(ir[5:3] == 3'b100), .mm_rn(mm_rn), .mm_last(mm_last),
@@ -187,8 +196,8 @@ module cc_core #(
         .busy(busy));
 
     cc_seq #(.UCODE(UCODE), .DECODE(DECODE)) u_seq (
-        .clk(clk), .ce(ce), .rst(rst), .run(go), .redirect(redirect), .ill(ill),
-        .q0(q0), .q1(q1), .q2(q2), .qn0(qn0), .qcnt(qcnt), .pc(pc),
+        .clk(clk), .ce(ce), .rst(rst), .run(go), .redirect(redirect), .ill(ill | privv),
+        .ab_priv(privv), .q0(q0), .q1(q1), .q2(q2), .qn0(qn0), .qcnt(qcnt), .pc(pc),
         .cond_u(cond_u), .sup(sup), .irq_pend(irq_pend), .trace(trace),
         .b_lo(b[5:0]), .sh_n(sh_n), .mir(mir), .ir(ir), .ir_an(ir_an), .isz(isz),
         .dr_fn(dr_fn), .dr_cc(dr_cc), .dr_mf(dr_mf), .ext(ext), .xw(xw), .ipc(ipc),
