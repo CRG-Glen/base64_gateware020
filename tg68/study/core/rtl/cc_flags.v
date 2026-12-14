@@ -135,6 +135,9 @@ module cc_flags (
         5'd19: cond_u = mcn == 12'h800;       // MOVEC: USP
         5'd20: cond_u = mcn == 12'h801;       // MOVEC: VBR
         5'd21: cond_u = ~sdrop;               // SRFIN: the stack pointers stay
+        // CHK, in the micro-op after the compare Dn - bound, which came after
+        // a micro-op that set N from Dn: Dn < 0 (N as registered) or Dn > bound
+        5'd22: cond_u = ccr[3] | cc_eval(4'b1110, ccr_now);
         default: cond_u = 1'b0;
     endcase
 

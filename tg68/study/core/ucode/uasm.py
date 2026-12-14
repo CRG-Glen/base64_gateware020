@@ -36,7 +36,7 @@ A micro-op is one line of tokens; everything not named is 0 (do nothing).
   end      dispatch the next instruction (in the last micro-op but one)
   ret      return to the execute routine (two-word EA routines)
   jump:L   jcc:C:L   rep:C   ea:KIND:L   dsp3:L
-Conditions: T CC Z N LCZ MML S MMM DBGO X32 V FMT0 DFMT2 MCUSP MCVBR SKEEP.
+Conditions: T CC Z N LCZ MML S MMM DBGO X32 V FMT0 DFMT2 MCUSP MCVBR SKEEP CHK.
 
 Directives: .org N, label:, .ea KIND MODE (the fixed EA routine slots),
 .table NAME N (N two-word slots, unused ones jump to ILL), .slot K [K ...],
@@ -64,7 +64,7 @@ AUB = dict(IPC=1, AR=2, ZERO=3)
 AUO = {'0': 0, 'SZ': 1, '-SZ': 2, 'X16': 3, 'X32': 4, 'D8': 5, 'XN': 6, 'DIN': 7, 'IR8': 8, '2': 9, 'BD': 10, 'XNW': 11}
 SZ = dict(b=0, w=1, l=2, i=3, B=0, W=1, L=2, I=3)
 SEQ = dict(NEXT=0, JUMP=1, DSP3=2, RET=3, END=4, EA=5, JCC=6, REP=7)
-COND = dict(T=0, CC=1, Z=2, N=3, LCZ=4, MML=5, S=6, MMM=7, DBGO=8, X32=9, V=16, FMT0=17, DFMT2=18, MCUSP=19, MCVBR=20, SKEEP=21)
+COND = dict(T=0, CC=1, Z=2, N=3, LCZ=4, MML=5, S=6, MMM=7, DBGO=8, X32=9, V=16, FMT0=17, DFMT2=18, MCUSP=19, MCVBR=20, SKEEP=21, CHK=22)
 MISC = dict(SR=1, CCR=2, SUPER=3, IPL=4, LC_B=5, LC_K=6, SHR=7, SHM=8, MUL=9, DQH=10, DQL=11, DIV=12,
             MML=13, MMS=14, BF=15, BFO=16, BFW=17, CREGW=18, VECK=19, VECT=20, VECI=21, VECD=22, SHS=23,
             DBW=24, ZST=25, PRIV=26, SRI=27, NOTRC=28, MCCHK=29)

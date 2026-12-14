@@ -34,6 +34,8 @@ for ss, sz in SIZES:
         single=1, xsingle=1)
 
 # ---- line 4
+row('0100xxx110', 'CHK', ea='READ', size='W', modes='DATA')
+row('0100xxx100', 'CHK', ea='READ', size='L', modes='DATA')
 row('0100000011', 'MOVE_SR', ea='ADDR', size='W', modes='DALT', single=1, xsingle=1, priv=1)
 row('0100001011', 'MOVE_FCCR', ea='ADDR', size='W', modes='DALT', single=1, xsingle=1)
 row('0100011011', 'MOVE_TSR', ea='READ', size='W', modes='DATA', priv=1)
@@ -94,3 +96,6 @@ row('1111xxx100', 'CPSAVE', ea='DISP')
 row('1111xxx101', 'CPREST', ea='DISP')
 row('1111001101', 'CPREST12', ea='DISP')
 row('1111010101', 'CPREST12', ea='DISP')
+
+# ---- DIVU.W, DIVS.W: the zero divisor's exception only (the divider is stage A2)
+row('1000xxxx11', 'DIVW', ea='READ', size='W', modes='DATA')

@@ -107,12 +107,13 @@ def chk(c):
     m = 0xFFFF if sz == 'w' else 0xFFFFFFFF
     v = R.choice([0, 1, 5, 100, 0x7FFF, 0x8000, 0xFFFF, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, R.getrandbits(32)])
     b = R.choice([v, (v + 1) & m, (v - 1) & m, 0, 0x7FFF, 0x8000, m, R.getrandbits(32) & m])
+    b &= m
     c.d[r] = (c.d[r] & ~m) | (v & m) if R.random() < 0.8 else v
     k = R.randrange(3)
     if k == 0:
         return 'chk.%s #0x%x,%%d%d' % (sz, b, r)
     if k == 1:
-        s = (r + 1 + R.randrange(7)) % 8
+        s = R.choice([x for x in range(6) if x != r])     # not D6: the cases put A7 there
         c.d[s] = b | (R.getrandbits(16) << 16 if sz == 'w' else 0)
         return 'chk.%s %%d%d,%%d%d' % (sz, s, r)
     off = 2 * R.randrange(8)
@@ -126,7 +127,7 @@ def div0(c):
     if k == 0:
         return '%s.w #0,%s' % (op, dreg())
     if k == 1:
-        s, r = R.sample(range(8), 2)
+        s, r = R.sample(range(6), 2)
         c.d[s] = R.getrandbits(16) << 16
         return '%s.w %%d%d,%%d%d' % (op, s, r)
     off = 2 * R.randrange(8)
@@ -134,6 +135,7 @@ def div0(c):
     return '%s.w (0x%x).w,%s' % (op, SCR + off, dreg())
 
 
+MARK = 'addq.l #1,%a6'     # runs only if the instruction before it did not trap; no flags
 FORMS = collections.OrderedDict()
 
 
@@ -192,7 +194,7 @@ PRIV = ['move.w #0x2700,%sr', 'move.w %d0,%sr', 'move.w (%a0),%sr', 'move.w %sr,
 @form('user privileged')
 def f(c):
     """a privileged instruction in user mode: the privilege violation, on the supervisor stack"""
-    return to_user(c) + ['move.l %sp,%d6', R.choice(PRIV), 'moveq #-1,%d7']
+    return to_user(c) + ['move.l %sp,%d6', R.choice(PRIV), MARK]
 
 
 @form('user allowed')
@@ -209,7 +211,7 @@ def f(c):
 def f(c):
     """an exception out of user mode: the frame is on the supervisor stack, A7 changes"""
     push = ['move.l %d1,-(%sp)'] if R.random() < 0.3 else []
-    return to_user(c) + push + ['move.l %sp,%d6'] + an_exception(c) + ['moveq #-1,%d7', 'trap #14']
+    return to_user(c) + push + ['move.l %sp,%d6'] + an_exception(c) + [MARK, 'trap #14']
 
 
 @form('supervisor exception')
@@ -217,7 +219,7 @@ def f(c):
     """the same in supervisor mode: the frame's contents"""
     pre = ['move.w #0x%04x,%%sr' % (0x2000 | (R.getrandbits(16) & 0x5700) | R.randrange(32))] if R.random() < 0.5 else []
     push = ['move.l %d1,-(%sp)'] if R.random() < 0.3 else []
-    return pre + push + an_exception(c) + ['moveq #-1,%d7']
+    return pre + push + an_exception(c) + [MARK]
 
 
 @form('rte')
@@ -228,7 +230,7 @@ def f(c):
     user = R.random() < 0.5
     sr = (0 if user else 0x2000) | (R.getrandbits(16) & 0x5700) | R.randrange(32)
     l = ['move.l #0x%08x,-(%%sp)' % R.getrandbits(32), 'move.l #0x%08x,-(%%sp)' % R.getrandbits(32)]
-    l += ['move.w #0x%04x,-(%%sp)' % word, 'pea 7f', 'move.w #0x%04x,-(%%sp)' % sr, 'rte', 'moveq #-1,%d7', '7: move.l %sp,%d6']
+    l += ['move.w #0x%04x,-(%%sp)' % word, 'pea 7f', 'move.w #0x%04x,-(%%sp)' % sr, 'rte', MARK, '7: move.l %sp,%d6']
     if user:
         l += ['trap #13']
     return l
@@ -305,14 +307,14 @@ def f(c):
         l = ['movec %s,%%%s' % (rn(), cr), 'movec %%%s,%s' % (cr, rn())]
         if cr == 'vbr':
             l[0] = 'movec %s,%%vbr' % rn()
-            l = ['lea 0x5000,%a5', 'movec %a5,%vbr', 'movec %%vbr,%s' % rn()] + an_exception(c) + ['moveq #-1,%d7']
+            l = ['lea 0x5000,%a5', 'movec %a5,%vbr', 'movec %%vbr,%s' % rn()] + an_exception(c) + [MARK]
         if cr == 'usp':
             l += ['move.l %%usp,%%a%d' % R.randrange(7)]
         return l
     if k == 4:                        # read only
         return ['movec %%%s,%s' % (R.choice(CREGS), rn())]
     if k == 5:                        # a number TG68K has not got: illegal instruction
-        return ['.word 0x%04x,0x%04x' % (R.choice([0x4E7A, 0x4E7B]), (R.randrange(16) << 12) | R.choice([3, 4, 5, 8, 0x805, 0x806, 0x807, 0x808, 0x400, 0xFFF, 0x802 | 0x100])), 'moveq #-1,%d7']
+        return ['.word 0x%04x,0x%04x' % (R.choice([0x4E7A, 0x4E7B]), (R.randrange(16) << 12) | R.choice([3, 4, 5, 8, 0x805, 0x806, 0x807, 0x808, 0x400, 0xFFF, 0x802 | 0x100])), MARK]
     if k == 6:
         return ['movec %sp,%caar', 'movec %usp,%sp', 'move.l %sp,%d6', 'lea 0x7F00,%sp']
     return ['move.l %s,%%usp' % areg(), 'move.l %%usp,%%a%d' % R.randrange(7), 'movec %%usp,%s' % dreg()]
@@ -321,8 +323,8 @@ def f(c):
 @form('rtr rtd')
 def f(c):
     if R.random() < 0.5:
-        return ['pea 3f', 'move.w #0x%x,-(%%sp)' % R.getrandbits(16), 'rtr', 'moveq #-1,%d7', '3:']
-    return ['move.l #0x11223344,-(%sp)', 'pea 3f', 'rtd #%d' % R.choice([4, 8, -4, 0, 100]), 'moveq #-1,%d7', '3:']
+        return ['pea 3f', 'move.w #0x%x,-(%%sp)' % R.getrandbits(16), 'rtr', MARK, '3:']
+    return ['move.l #0x11223344,-(%sp)', 'pea 3f', 'rtd #%d' % R.choice([4, 8, -4, 0, 100]), MARK, '3:']
 
 
 EXTRA = not args.no_chk     # CHK and the divide by zero, also in an_exception
@@ -331,12 +333,12 @@ if EXTRA:
     @form('chk')
     def f(c):
         pre = to_user(c) if R.random() < 0.2 else []
-        return pre + [chk(c), 'moveq #-1,%d7'] + (['trap #11'] if pre else [])
+        return pre + [chk(c), MARK] + (['trap #11'] if pre else [])
 
     @form('div0')
     def f(c):
         pre = to_user(c) if R.random() < 0.2 else []
-        return pre + [div0(c), 'moveq #-1,%d7'] + (['trap #11'] if pre else [])
+        return pre + [div0(c), MARK] + (['trap #11'] if pre else [])
 
 # ---- the program -----------------------------------------------------------------
 cases = []

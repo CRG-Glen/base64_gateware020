@@ -1,91 +1,91 @@
 000 02000000000890c0e0b2180  RESET        au=ZERO+0 >ar rd.L a=ZERO fn=A w=VBR.l
 001 0000000000089180e072140               a=DIN fn=A w=SP.l au=AR+SZ >ar rd.L
 002 00000000000027c00000000               au=ZERO+DIN >pc
-010 090226b8804402400016180  ILL          au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=4 jump:EXC
+010 090226bf404402400016180  ILL          au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=4 jump:EXC
 011 00003800000000000000000               misc=NOTRC
-012 090426b8804402400016180  PRIV         au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=8 jump:EXC
+012 090426bf404402400016180  PRIV         au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=8 jump:EXC
 013 00003800000000000000000               misc=NOTRC
-014 0b84a6b8804402400016180  TRACE        au=IPC+-SZ ksz=W wau=T3.l misc=VECK k=0x109 jump:EXC
+014 0b84a6bf404402400016180  TRACE        au=IPC+-SZ ksz=W wau=T3.l misc=VECK k=0x109 jump:EXC
 015 0900000000000000e032180               a=PC fn=A w=T1.l
-016 000000b8004000000000000  CPSAVE       jump:LINEF
+016 000000bec04000000000000  CPSAVE       jump:LINEF
 017 00000000000000000000000               nop
-018 000000b8004000000000000               jump:LINEF
+018 000000bec04000000000000               jump:LINEF
 019 00000000000000000000000               nop
-01a 000034b8004000000000000               misc=PRIV jump:LINEF
+01a 000034bec04000000000000               misc=PRIV jump:LINEF
 01b 00000000000000000000000               nop
-01c 000000b8004000000000000               jump:LINEF
+01c 000000bec04000000000000               jump:LINEF
 01d 00000000000000000000000               nop
-01e 000034b8004000000000000               misc=PRIV jump:LINEF
+01e 000034bec04000000000000               misc=PRIV jump:LINEF
 01f 00000000000000000000000               nop
-020 000034b8004000000000000               misc=PRIV jump:LINEF
+020 000034bec04000000000000               misc=PRIV jump:LINEF
 021 00000000000000000000000               nop
-022 000034b8004000000000000               misc=PRIV jump:LINEF
+022 000034bec04000000000000               misc=PRIV jump:LINEF
 023 00000000000000000000000               nop
 024 00000009808000000000000               dsp3:CPSAVE7
 025 00000000000000000000000               nop
-026 000034b8004000000000000  CPSAVE7      misc=PRIV jump:LINEF
+026 000034bec04000000000000  CPSAVE7      misc=PRIV jump:LINEF
 027 00000000000000000000000               nop
-028 000034b8004000000000000               misc=PRIV jump:LINEF
+028 000034bec04000000000000               misc=PRIV jump:LINEF
 029 00000000000000000000000               nop
-02a 000000b8004000000000000               jump:LINEF
+02a 000000bec04000000000000               jump:LINEF
 02b 00000000000000000000000               nop
-02c 000000b8004000000000000               jump:LINEF
+02c 000000bec04000000000000               jump:LINEF
 02d 00000000000000000000000               nop
-02e 000000b8004000000000000               jump:LINEF
+02e 000000bec04000000000000               jump:LINEF
 02f 00000000000000000000000               nop
-030 000000b8004000000000000               jump:LINEF
+030 000000bec04000000000000               jump:LINEF
 031 00000000000000000000000               nop
-032 000000b8004000000000000               jump:LINEF
+032 000000bec04000000000000               jump:LINEF
 033 00000000000000000000000               nop
-034 000000b8004000000000000               jump:LINEF
+034 000000bec04000000000000               jump:LINEF
 035 00000000000000000000000               nop
-036 000000b8004000000000000  CPREST       jump:LINEF
+036 000000bec04000000000000  CPREST       jump:LINEF
 037 00000000000000000000000               nop
-038 000000b8004000000000000               jump:LINEF
+038 000000bec04000000000000               jump:LINEF
 039 00000000000000000000000               nop
-03a 000034b8004000000000000               misc=PRIV jump:LINEF
+03a 000034bec04000000000000               misc=PRIV jump:LINEF
 03b 00000000000000000000000               nop
-03c 000034b8004000000000000               misc=PRIV jump:LINEF
+03c 000034bec04000000000000               misc=PRIV jump:LINEF
 03d 00000000000000000000000               nop
-03e 000000b8004000000000000               jump:LINEF
+03e 000000bec04000000000000               jump:LINEF
 03f 00000000000000000000000               nop
-040 000034b8004000000000000               misc=PRIV jump:LINEF
+040 000034bec04000000000000               misc=PRIV jump:LINEF
 041 00000000000000000000000               nop
-042 000034b8004000000000000               misc=PRIV jump:LINEF
+042 000034bec04000000000000               misc=PRIV jump:LINEF
 043 00000000000000000000000               nop
 044 00000015808000000000000               dsp3:CPREST7
 045 00000000000000000000000               nop
-046 000000b8004000000000000  CPREST12     jump:LINEF
+046 000000bec04000000000000  CPREST12     jump:LINEF
 047 00000000000000000000000               nop
-048 000000b8004000000000000               jump:LINEF
+048 000000bec04000000000000               jump:LINEF
 049 00000000000000000000000               nop
-04a 000034b8004000000000000               misc=PRIV jump:LINEF
+04a 000034bec04000000000000               misc=PRIV jump:LINEF
 04b 00000000000000000000000               nop
-04c 000034b8004000000000000               misc=PRIV jump:LINEF
+04c 000034bec04000000000000               misc=PRIV jump:LINEF
 04d 00000000000000000000000               nop
-04e 000000b8004000000000000               jump:LINEF
+04e 000000bec04000000000000               jump:LINEF
 04f 00000000000000000000000               nop
 050 00003404004000000000000               misc=PRIV jump:ILL
 051 00000000000000000000000               nop
-052 000034b8004000000000000               misc=PRIV jump:LINEF
+052 000034bec04000000000000               misc=PRIV jump:LINEF
 053 00000000000000000000000               nop
 054 00000015808000000000000               dsp3:CPREST7
 055 00000000000000000000000               nop
-056 000034b8004000000000000  CPREST7      misc=PRIV jump:LINEF
+056 000034bec04000000000000  CPREST7      misc=PRIV jump:LINEF
 057 00000000000000000000000               nop
-058 000034b8004000000000000               misc=PRIV jump:LINEF
+058 000034bec04000000000000               misc=PRIV jump:LINEF
 059 00000000000000000000000               nop
-05a 000034b8004000000000000               misc=PRIV jump:LINEF
+05a 000034bec04000000000000               misc=PRIV jump:LINEF
 05b 00000000000000000000000               nop
-05c 000034b8004000000000000               misc=PRIV jump:LINEF
+05c 000034bec04000000000000               misc=PRIV jump:LINEF
 05d 00000000000000000000000               nop
-05e 000000b8004000000000000               jump:LINEF
+05e 000000bec04000000000000               jump:LINEF
 05f 00000000000000000000000               nop
-060 000000b8004000000000000               jump:LINEF
+060 000000bec04000000000000               jump:LINEF
 061 00000000000000000000000               nop
-062 000000b8004000000000000               jump:LINEF
+062 000000bec04000000000000               jump:LINEF
 063 00000000000000000000000               nop
-064 000000b8004000000000000               jump:LINEF
+064 000000bec04000000000000               jump:LINEF
 065 00000000000000000000000               nop
 084 00000000000000000016080               au=EA+0 wau=AN.l
 08a 00000000000003000016080               au=EA+X16 wau=AN.l
@@ -279,7 +279,7 @@
 18f 00000000000000000000000               (unused slot) nop
 190 00000000000d0028f061030               a=DIN b=T0 fn=INST cc=INST wr.I
 191 00000000000000000000000               (unused slot) nop
-192 000036bb80400000fc80000               a=SR b=IMM fn=INST misc=SRI jump:SRFIN
+192 000036c240400000fc80000               a=SR b=IMM fn=INST misc=SRI jump:SRFIN
 193 0800000000000000e032180               a=PC fn=A w=T0.l
 194 00000000000000381c18000  CMPI         a=EA b=IMM fn=SUB cc=CMP fsz=I
 195 00000000000000000000000               (unused slot) nop
@@ -335,13 +335,13 @@
 1c7 00000000000000000000000               (unused slot) nop
 1c8 00000000000500007f00000               b=CCR fn=B wr.W
 1c9 00000000000000000000000               (unused slot) nop
-1ca 000002bb80400000e000000  MOVE_TSR     a=EA fn=A misc=SR jump:SRFIN
+1ca 000002c240400000e000000  MOVE_TSR     a=EA fn=A misc=SR jump:SRFIN
 1cb 0800000000000000e032180               a=PC fn=A w=T0.l
 1cc 00000004004000000000000               (unused slot) jump:ILL
 1cd 00000000000000000000000               (unused slot) nop
-1ce 000002bb804000007c00000               b=IMM fn=B misc=SR jump:SRFIN
+1ce 000002c2404000007c00000               b=IMM fn=B misc=SR jump:SRFIN
 1cf 0800000000000000e032180               a=PC fn=A w=T0.l
-1d0 000002bb80400000e060000               a=DIN fn=A misc=SR jump:SRFIN
+1d0 000002c240400000e060000               a=DIN fn=A misc=SR jump:SRFIN
 1d1 0800000000000000e032180               a=PC fn=A w=T0.l
 1d2 0000040000000000e000000  MOVE_CCR     a=EA fn=A misc=CCR
 1d3 00000000000000000000000               (unused slot) nop
@@ -390,276 +390,303 @@
 1fe 00000000000000000000000               (unused slot) nop
 1ff 00000004004000000000000               (unused slot) jump:ILL
 200 00000000000000000000000               (unused slot) nop
-201 090000b883800000e032180  TCC2         a=PC fn=A w=T1.l jcc:CC:EXC
+201 090000bf43800000e032180  TCC2         a=PC fn=A w=T1.l jcc:CC:EXC
 202 00000000000000000000000               nop
 203 00000000010000000000000               end
 204 00000000000000000000000               nop
 205 00000000010000000000000  DBCC2        end
 206 00000000000000000000000               nop
-207 090028b880400000e032180  T4E          a=PC fn=A w=T1.l misc=VECT jump:EXC
-208 00000000000000000000000               nop
-209 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-20a 00000000000000000000000               nop
-20b 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-20c 00000000000000000000000               nop
-20d 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-20e 00000000000000000000000               nop
-20f 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-210 00000000000000000000000               nop
-211 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+207 00000083c0400008e018001  CHK          a=DN fn=A cc=LOGIC fsz=I jump:CHK2
+208 00000000000000381018001               a=DN b=EA fn=SUB cc=CMP fsz=I
+209 00000004004000000000000               (unused slot) jump:ILL
+20a 00000000000000000000000               (unused slot) nop
+20b 00000083c0400008e018001               a=DN fn=A cc=LOGIC fsz=I jump:CHK2
+20c 00000000000000381c18001               a=DN b=IMM fn=SUB cc=CMP fsz=I
+20d 00000083c0400008e018001               a=DN fn=A cc=LOGIC fsz=I jump:CHK2
+20e 00000000000000381518001               a=DN b=DIN fn=SUB cc=CMP fsz=I
+20f 0b832684ed8402400016180  CHK2         jcc:CHK:CHK_T au=IPC+-SZ ksz=W wau=T3.l misc=VECK k=0x106
+210 0000000000000008e018001               a=DN fn=A cc=LOGIC fsz=I
+211 00000000010000000000000               end
 212 00000000000000000000000               nop
-213 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+213 090000bf40400000e032180  CHK_T        a=PC fn=A w=T1.l jump:EXC
 214 00000000000000000000000               nop
-215 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-216 00000000000000000000000               nop
-217 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-218 00000000000000000000000               nop
-219 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-21a 00000000000000000000000               nop
-21b 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-21c 00000000000000000000000               nop
-21d 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-21e 00000000000000000000000               nop
-21f 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-220 00000000000000000000000               nop
-221 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-222 00000000000000000000000               nop
-223 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-224 00000000000000000000000               nop
-225 090028b880400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
-226 00000000000000000000000               nop
-227 00000004004000000000000               (unused slot) jump:ILL
-228 00000000000000000000000               (unused slot) nop
-229 00000004004000000000000               (unused slot) jump:ILL
-22a 00000000000000000000000               (unused slot) nop
-22b 00000004004000000000000               (unused slot) jump:ILL
-22c 00000000000000000000000               (unused slot) nop
-22d 00000004004000000000000               (unused slot) jump:ILL
-22e 00000000000000000000000               (unused slot) nop
-22f 00000004004000000000000               (unused slot) jump:ILL
-230 00000000000000000000000               (unused slot) nop
-231 00000004004000000000000               (unused slot) jump:ILL
-232 00000000000000000000000               (unused slot) nop
-233 00000004004000000000000               (unused slot) jump:ILL
-234 00000000000000000000000               (unused slot) nop
-235 00000004004000000000000               (unused slot) jump:ILL
-236 00000000000000000000000               (unused slot) nop
-237 00000004004000000000000               (unused slot) jump:ILL
-238 00000000000000000000000               (unused slot) nop
-239 00000004004000000000000               (unused slot) jump:ILL
-23a 00000000000000000000000               (unused slot) nop
-23b 00000004004000000000000               (unused slot) jump:ILL
-23c 00000000000000000000000               (unused slot) nop
-23d 00000004004000000000000               (unused slot) jump:ILL
-23e 00000000000000000000000               (unused slot) nop
-23f 00000004004000000000000               (unused slot) jump:ILL
-240 00000000000000000000000               (unused slot) nop
-241 00000004004000000000000               (unused slot) jump:ILL
-242 00000000000000000000000               (unused slot) nop
-243 00000004004000000000000               (unused slot) jump:ILL
-244 00000000000000000000000               (unused slot) nop
-245 00000004004000000000000               (unused slot) jump:ILL
-246 00000000000000000000000               (unused slot) nop
-247 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-248 00000000000000000000000               nop
-249 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-24a 00000000000000000000000               nop
-24b 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-24c 00000000000000000000000               nop
-24d 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-24e 00000000000000000000000               nop
-24f 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-250 00000000000000000000000               nop
-251 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-252 00000000000000000000000               nop
-253 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-254 00000000000000000000000               nop
-255 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
-256 00000000000000000000000               nop
-257 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-258 00000000000000000000000               nop
-259 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-25a 00000000000000000000000               nop
-25b 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-25c 00000000000000000000000               nop
-25d 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-25e 00000000000000000000000               nop
-25f 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-260 00000000000000000000000               nop
-261 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-262 00000000000000000000000               nop
-263 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-264 00000000000000000000000               nop
-265 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
-266 00000000000000000000000               nop
-267 00003404004000000000000               misc=PRIV jump:ILL
-268 00000000000000000000000               nop
-269 00000000010000000000000               end
-26a 00000000000000000000000               nop
-26b 00003404004000000000000               misc=PRIV jump:ILL
-26c 00000000000000000000000               nop
-26d 000034bcc04000000000000               misc=PRIV jump:RTE1
-26e 00000000000000000000000               nop
-26f 000000a2c05890000000005               q=1 au=SP+0 >ar rd.L jump:RTD2
-270 00000000000800000612145               a=SP b=SZ fn=ADD w=SP.l ksz=L
-271 00000000000890000612145               au=SP+0 >ar rd.L a=SP b=SZ fn=ADD w=SP.l
-272 00000000000027c00000000               au=ZERO+DIN >pc
-273 0b83a6a1c04402400016180               au=IPC+-SZ ksz=W wau=T3.l misc=VECK k=0x107 jump:TRAPV2
-274 0900000000000000e032180               a=PC fn=A w=T1.l
-275 000000a3404490000612145               au=SP+0 >ar rd.W a=SP b=SZ fn=ADD w=SP.l jump:RTR2
-276 0000040000089000e060005               a=DIN fn=A misc=CCR au=SP+0 >ar rd.L
-277 00000004004000000000000               (unused slot) jump:ILL
-278 00000000000000000000000               (unused slot) nop
-279 00000004004000000000000               (unused slot) jump:ILL
-27a 00000000000000000000000               (unused slot) nop
-27b 000034bf804000000000000               misc=PRIV jump:MOVECR
-27c 00000000001000000000000               q=1
-27d 000034c2004000000000000               misc=PRIV jump:MOVECW
-27e 00000000001000000000000               q=1
-27f 00000004004000000000000               (unused slot) jump:ILL
-280 00000000000000000000000               (unused slot) nop
-281 00000004004000000000000               (unused slot) jump:ILL
-282 00000000000000000000000               (unused slot) nop
-283 00000004004000000000000               (unused slot) jump:ILL
-284 00000000000000000000000               (unused slot) nop
-285 00000004004000000000000               (unused slot) jump:ILL
-286 00000000000000000000000               (unused slot) nop
-287 000000b8a18000000000000  TRAPV2       jcc:V:EXC
-288 00000000000000000000000               nop
-289 00000000010000000000000               end
-28a 00000000000000000000000               nop
-28b 00000000000000000112145  RTD2         a=SP b=X16 fn=ADD w=SP.l
-28c 00000000000027c00000000               au=ZERO+DIN >pc
-28d 00000000000800000612145  RTR2         a=SP b=SZ fn=ADD w=SP.l ksz=L
-28e 00000000000027c00000000               au=ZERO+DIN >pc
-28f 00000e00010000000018008  SHIFT        a=EA b=DN misc=SHR fsz=I end
-290 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
-291 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
-292 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
-293 00000ea7c04000000018008               a=EA b=DN misc=SHR fsz=I jump:ROX2
-294 00002e0009c000308018000               fn=SH fsz=I cc=SHIFT misc=SHS rep:LCZ
-295 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
-296 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
-297 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
-298 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
-299 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
-29a 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
-29b 00000ea7c04000000018008               a=EA b=DN misc=SHR fsz=I jump:ROX2
-29c 00002e0009c000308018000               fn=SH fsz=I cc=SHIFT misc=SHS rep:LCZ
-29d 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
-29e 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
-29f 0000000001000030801a000  ROX2         fn=SH w=EA.i cc=SHIFT end
-2a0 00000000000000000000000               nop
-2a1 00000004004000000000000  SHIFTM       (unused slot) jump:ILL
-2a2 00000000000000000000000               (unused slot) nop
-2a3 00000004004000000000000               (unused slot) jump:ILL
-2a4 00000000000000000000000               (unused slot) nop
-2a5 00000004004000000000000               (unused slot) jump:ILL
-2a6 00000000000000000000000               (unused slot) nop
-2a7 00001000010000000068000               a=DIN misc=SHM fsz=W end
-2a8 00000000000500308000000               fn=SH wr.W cc=SHIFT
-2a9 000012ab404000000000204  MULL         a=XDL b=EA misc=MUL jump:MULL_X
-2aa 00000000000000000000000               nop
-2ab 00000000003000000000000               q=EA
-2ac 00000000000000000000000               (unused slot) nop
-2ad 000000ac538000000000000  MULL_X       jcc:X32:MULL_32
-2ae 00000000000000000000000               nop
-2af 01000000010000089012100               fn=MUL w=XDL.l cc=LOGIC end
-2b0 0000320000000008a012100               fn=MULH w=XDH.l cc=LOGIC misc=ZST
-2b1 00000000010000000000000  MULL_32      end
-2b2 01000000000000089012100               fn=MUL w=XDL.l cc=LOGIC
-2b3 0000000000000008f01a000  MVMS         a=EA fn=INST cc=LOGIC w=EA.i
-2b4 00000000000000000000000               (unused slot) nop
-2b5 00000004004000000000000               (unused slot) jump:ILL
-2b6 00000000000000000000000               (unused slot) nop
-2b7 000000b0c35000000000000               q=1 ea:ADDR:MVMS_C
-2b8 00001a00003000000000000               misc=MML q=EA
-2b9 00000004004000000000000               (unused slot) jump:ILL
-2ba 00000000000000000000000               (unused slot) nop
-2bb 000000b1405000000000000               q=1 jump:MVMS_P
-2bc 00001a00010010000000000               misc=MML au=EA+0 >ar end
-2bd 000000b0c35000000000000               q=1 ea:ADDR:MVMS_C
-2be 00001a00003000000000000               misc=MML q=EA
-2bf 000000b0c35000000000000               q=1 ea:ADDR:MVMS_C
-2c0 00001a00003000000000000               misc=MML q=EA
-2c1 000000b0c35000000000000               q=1 ea:ADDR:MVMS_C
-2c2 00001a00003000000000000               misc=MML q=EA
-2c3 00000000010c12800000000  MVMS_C       au=AR+-SZ >ar ksz=I end
-2c4 00001c000bcd1180e000007               a=MM fn=A au=AR+SZ >ar wr.I misc=MMS rep:MML
-2c5 00001c000bcd1280e016007  MVMS_P       a=MM fn=A au=AR+-SZ >ar wau=EA.l wr.I misc=MMS rep:MML
-2c6 00000004004000000000000  MVML         (unused slot) jump:ILL
+215 0000008740400000e008000  DIVW         a=EA fn=A fsz=W jump:DIVW2
+216 00000088058000000000000               jcc:Z:DIV_Z
+217 00000004004000000000000               (unused slot) jump:ILL
+218 00000000000000000000000               (unused slot) nop
+219 00000087404000007c08000               b=IMM fn=B fsz=W jump:DIVW2
+21a 00000088058000000000000               jcc:Z:DIV_Z
+21b 0000008740400000e068000               a=DIN fn=A fsz=W jump:DIVW2
+21c 00000088058000000000000               jcc:Z:DIV_Z
+21d 0b82a600000402400016180  DIVW2        au=IPC+-SZ ksz=W wau=T3.l misc=VECK k=0x105
+21e 00000004004000000000000               jump:ILL
+21f 00000000000000000000000               nop
+220 000000bf40400008e0a8000  DIV_Z        a=ZERO fn=A cc=LOGIC fsz=W jump:EXC
+221 0900000000000000e032180               a=PC fn=A w=T1.l
+222 090028bf40400000e032180  T4E          a=PC fn=A w=T1.l misc=VECT jump:EXC
+223 00000000000000000000000               nop
+224 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+225 00000000000000000000000               nop
+226 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+227 00000000000000000000000               nop
+228 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+229 00000000000000000000000               nop
+22a 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+22b 00000000000000000000000               nop
+22c 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+22d 00000000000000000000000               nop
+22e 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+22f 00000000000000000000000               nop
+230 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+231 00000000000000000000000               nop
+232 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+233 00000000000000000000000               nop
+234 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+235 00000000000000000000000               nop
+236 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+237 00000000000000000000000               nop
+238 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+239 00000000000000000000000               nop
+23a 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+23b 00000000000000000000000               nop
+23c 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+23d 00000000000000000000000               nop
+23e 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+23f 00000000000000000000000               nop
+240 090028bf40400000e032180               a=PC fn=A w=T1.l misc=VECT jump:EXC
+241 00000000000000000000000               nop
+242 00000004004000000000000               (unused slot) jump:ILL
+243 00000000000000000000000               (unused slot) nop
+244 00000004004000000000000               (unused slot) jump:ILL
+245 00000000000000000000000               (unused slot) nop
+246 00000004004000000000000               (unused slot) jump:ILL
+247 00000000000000000000000               (unused slot) nop
+248 00000004004000000000000               (unused slot) jump:ILL
+249 00000000000000000000000               (unused slot) nop
+24a 00000004004000000000000               (unused slot) jump:ILL
+24b 00000000000000000000000               (unused slot) nop
+24c 00000004004000000000000               (unused slot) jump:ILL
+24d 00000000000000000000000               (unused slot) nop
+24e 00000004004000000000000               (unused slot) jump:ILL
+24f 00000000000000000000000               (unused slot) nop
+250 00000004004000000000000               (unused slot) jump:ILL
+251 00000000000000000000000               (unused slot) nop
+252 00000004004000000000000               (unused slot) jump:ILL
+253 00000000000000000000000               (unused slot) nop
+254 00000004004000000000000               (unused slot) jump:ILL
+255 00000000000000000000000               (unused slot) nop
+256 00000004004000000000000               (unused slot) jump:ILL
+257 00000000000000000000000               (unused slot) nop
+258 00000004004000000000000               (unused slot) jump:ILL
+259 00000000000000000000000               (unused slot) nop
+25a 00000004004000000000000               (unused slot) jump:ILL
+25b 00000000000000000000000               (unused slot) nop
+25c 00000004004000000000000               (unused slot) jump:ILL
+25d 00000000000000000000000               (unused slot) nop
+25e 00000004004000000000000               (unused slot) jump:ILL
+25f 00000000000000000000000               (unused slot) nop
+260 00000004004000000000000               (unused slot) jump:ILL
+261 00000000000000000000000               (unused slot) nop
+262 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+263 00000000000000000000000               nop
+264 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+265 00000000000000000000000               nop
+266 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+267 00000000000000000000000               nop
+268 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+269 00000000000000000000000               nop
+26a 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+26b 00000000000000000000000               nop
+26c 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+26d 00000000000000000000000               nop
+26e 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+26f 00000000000000000000000               nop
+270 0000340001000000e012180               misc=PRIV a=EA fn=A w=USP.l end
+271 00000000000000000000000               nop
+272 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+273 00000000000000000000000               nop
+274 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+275 00000000000000000000000               nop
+276 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+277 00000000000000000000000               nop
+278 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+279 00000000000000000000000               nop
+27a 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+27b 00000000000000000000000               nop
+27c 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+27d 00000000000000000000000               nop
+27e 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+27f 00000000000000000000000               nop
+280 0000340001000000e012006               misc=PRIV a=USP fn=A w=EA.l end
+281 00000000000000000000000               nop
+282 00003404004000000000000               misc=PRIV jump:ILL
+283 00000000000000000000000               nop
+284 00000000010000000000000               end
+285 00000000000000000000000               nop
+286 00003404004000000000000               misc=PRIV jump:ILL
+287 00000000000000000000000               nop
+288 000034c3804000000000000               misc=PRIV jump:RTE1
+289 00000000000000000000000               nop
+28a 000000a9805890000000005               q=1 au=SP+0 >ar rd.L jump:RTD2
+28b 00000000000800000612145               a=SP b=SZ fn=ADD w=SP.l ksz=L
+28c 00000000000890000612145               au=SP+0 >ar rd.L a=SP b=SZ fn=ADD w=SP.l
+28d 00000000000027c00000000               au=ZERO+DIN >pc
+28e 0b83a6a8804402400016180               au=IPC+-SZ ksz=W wau=T3.l misc=VECK k=0x107 jump:TRAPV2
+28f 0900000000000000e032180               a=PC fn=A w=T1.l
+290 000000aa004490000612145               au=SP+0 >ar rd.W a=SP b=SZ fn=ADD w=SP.l jump:RTR2
+291 0000040000089000e060005               a=DIN fn=A misc=CCR au=SP+0 >ar rd.L
+292 00000004004000000000000               (unused slot) jump:ILL
+293 00000000000000000000000               (unused slot) nop
+294 00000004004000000000000               (unused slot) jump:ILL
+295 00000000000000000000000               (unused slot) nop
+296 000034c6404000000000000               misc=PRIV jump:MOVECR
+297 00000000001000000000000               q=1
+298 000034c8c04000000000000               misc=PRIV jump:MOVECW
+299 00000000001000000000000               q=1
+29a 00000004004000000000000               (unused slot) jump:ILL
+29b 00000000000000000000000               (unused slot) nop
+29c 00000004004000000000000               (unused slot) jump:ILL
+29d 00000000000000000000000               (unused slot) nop
+29e 00000004004000000000000               (unused slot) jump:ILL
+29f 00000000000000000000000               (unused slot) nop
+2a0 00000004004000000000000               (unused slot) jump:ILL
+2a1 00000000000000000000000               (unused slot) nop
+2a2 000000bf618000000000000  TRAPV2       jcc:V:EXC
+2a3 00000000000000000000000               nop
+2a4 00000000010000000000000               end
+2a5 00000000000000000000000               nop
+2a6 00000000000000000112145  RTD2         a=SP b=X16 fn=ADD w=SP.l
+2a7 00000000000027c00000000               au=ZERO+DIN >pc
+2a8 00000000000800000612145  RTR2         a=SP b=SZ fn=ADD w=SP.l ksz=L
+2a9 00000000000027c00000000               au=ZERO+DIN >pc
+2aa 00000e00010000000018008  SHIFT        a=EA b=DN misc=SHR fsz=I end
+2ab 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
+2ac 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
+2ad 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
+2ae 00000eae804000000018008               a=EA b=DN misc=SHR fsz=I jump:ROX2
+2af 00002e0009c000308018000               fn=SH fsz=I cc=SHIFT misc=SHS rep:LCZ
+2b0 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
+2b1 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
+2b2 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
+2b3 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
+2b4 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
+2b5 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
+2b6 00000eae804000000018008               a=EA b=DN misc=SHR fsz=I jump:ROX2
+2b7 00002e0009c000308018000               fn=SH fsz=I cc=SHIFT misc=SHS rep:LCZ
+2b8 00000e00010000000018008               a=EA b=DN misc=SHR fsz=I end
+2b9 0000000000000030801a000               fn=SH w=EA.i cc=SHIFT
+2ba 0000000001000030801a000  ROX2         fn=SH w=EA.i cc=SHIFT end
+2bb 00000000000000000000000               nop
+2bc 00000004004000000000000  SHIFTM       (unused slot) jump:ILL
+2bd 00000000000000000000000               (unused slot) nop
+2be 00000004004000000000000               (unused slot) jump:ILL
+2bf 00000000000000000000000               (unused slot) nop
+2c0 00000004004000000000000               (unused slot) jump:ILL
+2c1 00000000000000000000000               (unused slot) nop
+2c2 00001000010000000068000               a=DIN misc=SHM fsz=W end
+2c3 00000000000500308000000               fn=SH wr.W cc=SHIFT
+2c4 000012b2004000000000204  MULL         a=XDL b=EA misc=MUL jump:MULL_X
+2c5 00000000000000000000000               nop
+2c6 00000000003000000000000               q=EA
 2c7 00000000000000000000000               (unused slot) nop
-2c8 00000004004000000000000               (unused slot) jump:ILL
-2c9 00000000000000000000000               (unused slot) nop
-2ca 000000b5835000000000000               q=1 ea:ADDR:MVML_C
-2cb 00001a00003000000000000               misc=MML q=EA
-2cc 000000b6805000000000000               q=1 jump:MVML_P
-2cd 00001a00000010000000000               misc=MML au=EA+0 >ar
-2ce 00000004004000000000000               (unused slot) jump:ILL
+2c8 000000b3138000000000000  MULL_X       jcc:X32:MULL_32
+2c9 00000000000000000000000               nop
+2ca 01000000010000089012100               fn=MUL w=XDL.l cc=LOGIC end
+2cb 0000320000000008a012100               fn=MULH w=XDH.l cc=LOGIC misc=ZST
+2cc 00000000010000000000000  MULL_32      end
+2cd 01000000000000089012100               fn=MUL w=XDL.l cc=LOGIC
+2ce 0000000000000008f01a000  MVMS         a=EA fn=INST cc=LOGIC w=EA.i
 2cf 00000000000000000000000               (unused slot) nop
-2d0 000000b5835000000000000               q=1 ea:ADDR:MVML_C
-2d1 00001a00003000000000000               misc=MML q=EA
-2d2 000000b5835000000000000               q=1 ea:ADDR:MVML_C
+2d0 00000004004000000000000               (unused slot) jump:ILL
+2d1 00000000000000000000000               (unused slot) nop
+2d2 000000b7835000000000000               q=1 ea:ADDR:MVMS_C
 2d3 00001a00003000000000000               misc=MML q=EA
-2d4 000000b5835000000000000               q=1 ea:ADDR:MVML_C
-2d5 00001a00003000000000000               misc=MML q=EA
-2d6 000000b58f8c80000000000  MVML_C       rd.I jcc:MMM:MVML_C
-2d7 00001c00000c1180e0721c0               a=DIN fn=A w=MM.l au=AR+SZ >ar ksz=I misc=MMS
-2d8 00000000010000000000000               end
-2d9 00000000000000000000000               nop
-2da 000000b68f8c80000000000  MVML_P       rd.I jcc:MMM:MVML_P
-2db 00001c00000c1180e0721c0               a=DIN fn=A w=MM.l au=AR+SZ >ar ksz=I misc=MMS
-2dc 00000000010000800016000               au=AR+0 wau=EA.l end
-2dd 00000000000000000000000               nop
-2de 090526b8804402400016180  LINEA        au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=10 jump:EXC
-2df 00003800000000000000000               misc=NOTRC
-2e0 0905a6b8804402400016180  LINEF        au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=11 jump:EXC
-2e1 00003800000000000000000               misc=NOTRC
-2e2 0a0000b98d800000e08a180  EXC          a=SR fn=A w=T2.w jcc:S:EXC_S
-2e3 00000600000000000000000               misc=SUPER
-2e4 0000000000000000e012185               a=SP fn=A w=USP.l
-2e5 0000000000000000e012346               a=SSP fn=A w=SP.l
-2e6 000000ba638000000000000  EXC_S        jcc:FMT0:EXC_0
-2e7 08000000000000000e12586               a=VBR b=VECO fn=ADD w=T0.l
-2e8 00000000000912007017775               au=SP+-SZ >ar wau=SP.l b=T3 fn=B wr.L
-2e9 00000000000512007816145  EXC_0        au=SP+-SZ >ar wau=SP.l b=VEC fn=B wr.W
-2ea 00000000000912007017375               au=SP+-SZ >ar wau=SP.l b=T1 fn=B wr.L
-2eb 00000000000512007017575               au=SP+-SZ >ar wau=SP.l b=T2 fn=B wr.W
-2ec 00000000000890000001006               au=T0+0 >ar rd.L
-2ed 00000000000027c00000000               au=ZERO+DIN >pc
-2ee 000000bcab8000000000000  SRFIN        jcc:SKEEP:SRF_S
-2ef 00000000000000000000000               nop
-2f0 0100000000000000e012185               a=SP fn=A w=SSP.l
-2f1 0000000000000000e012146               a=USP fn=A w=SP.l
-2f2 00000000000020000001006  SRF_S        au=T0+0 >pc
-2f3 00000000000490000612145  RTE1         au=SP+0 >ar rd.W a=SP b=SZ fn=ADD w=SP.l
-2f4 0a00000000089000e06a185               a=DIN fn=A w=T2.w au=SP+0 >ar rd.L
-2f5 00000000000800000612145               a=SP b=SZ fn=ADD w=SP.l ksz=L
-2f6 0800000000049000e072185               a=DIN fn=A w=T0.l au=SP+0 >ar rd.W
-2f7 00000000000400000612145               a=SP b=SZ fn=ADD w=SP.l ksz=W
-2f8 000000bf25800000e068000               a=DIN fn=A fsz=W jcc:DFMT2:RTE_F2
-2f9 0000020000000000e001406               a=T2 fn=A misc=SR
-2fa 000000bb804000000000000               jump:SRFIN
-2fb 00000000000000000000000               nop
-2fc 000000bb804800000612145  RTE_F2       a=SP b=SZ fn=ADD w=SP.l ksz=L jump:SRFIN
-2fd 00000000000000000000000               nop
-2fe 00003ac1278000000000000  MOVECR       misc=MCCHK jcc:MCUSP:MVCR_U
-2ff 00000000000000017f120c0               b=CREG fn=B w=XR.l
-300 000000c1a98000000000000               jcc:MCVBR:MVCR_V
-301 00000000000000000000000               nop
-302 00000000010000000000000               end
-303 00000000000000000000000               nop
-304 00000000010000000000000  MVCR_U       end
-305 0000000000000000e0120c6               a=USP fn=A w=XR.l
-306 00000000010000000000000  MVCR_V       end
-307 0000000000000000e0124c6               a=VBR fn=A w=XR.l
-308 00003ac3a78000000000000  MOVECW       misc=MCCHK jcc:MCUSP:MVCW_U
-309 0000240000000000e000003               a=XR fn=A misc=CREGW
-30a 000000c4298000000000000               jcc:MCVBR:MVCW_V
-30b 00000000000000000000000               nop
-30c 00000000010000000000000               end
-30d 00000000000000000000000               nop
-30e 00000000010000000000000  MVCW_U       end
-30f 0000000000000000e012183               a=XR fn=A w=USP.l
-310 00000000010000000000000  MVCW_V       end
-311 0200000000000000e012183               a=XR fn=A w=VBR.l
+2d4 00000004004000000000000               (unused slot) jump:ILL
+2d5 00000000000000000000000               (unused slot) nop
+2d6 000000b8005000000000000               q=1 jump:MVMS_P
+2d7 00001a00010010000000000               misc=MML au=EA+0 >ar end
+2d8 000000b7835000000000000               q=1 ea:ADDR:MVMS_C
+2d9 00001a00003000000000000               misc=MML q=EA
+2da 000000b7835000000000000               q=1 ea:ADDR:MVMS_C
+2db 00001a00003000000000000               misc=MML q=EA
+2dc 000000b7835000000000000               q=1 ea:ADDR:MVMS_C
+2dd 00001a00003000000000000               misc=MML q=EA
+2de 00000000010c12800000000  MVMS_C       au=AR+-SZ >ar ksz=I end
+2df 00001c000bcd1180e000007               a=MM fn=A au=AR+SZ >ar wr.I misc=MMS rep:MML
+2e0 00001c000bcd1280e016007  MVMS_P       a=MM fn=A au=AR+-SZ >ar wau=EA.l wr.I misc=MMS rep:MML
+2e1 00000004004000000000000  MVML         (unused slot) jump:ILL
+2e2 00000000000000000000000               (unused slot) nop
+2e3 00000004004000000000000               (unused slot) jump:ILL
+2e4 00000000000000000000000               (unused slot) nop
+2e5 000000bc435000000000000               q=1 ea:ADDR:MVML_C
+2e6 00001a00003000000000000               misc=MML q=EA
+2e7 000000bd405000000000000               q=1 jump:MVML_P
+2e8 00001a00000010000000000               misc=MML au=EA+0 >ar
+2e9 00000004004000000000000               (unused slot) jump:ILL
+2ea 00000000000000000000000               (unused slot) nop
+2eb 000000bc435000000000000               q=1 ea:ADDR:MVML_C
+2ec 00001a00003000000000000               misc=MML q=EA
+2ed 000000bc435000000000000               q=1 ea:ADDR:MVML_C
+2ee 00001a00003000000000000               misc=MML q=EA
+2ef 000000bc435000000000000               q=1 ea:ADDR:MVML_C
+2f0 00001a00003000000000000               misc=MML q=EA
+2f1 000000bc4f8c80000000000  MVML_C       rd.I jcc:MMM:MVML_C
+2f2 00001c00000c1180e0721c0               a=DIN fn=A w=MM.l au=AR+SZ >ar ksz=I misc=MMS
+2f3 00000000010000000000000               end
+2f4 00000000000000000000000               nop
+2f5 000000bd4f8c80000000000  MVML_P       rd.I jcc:MMM:MVML_P
+2f6 00001c00000c1180e0721c0               a=DIN fn=A w=MM.l au=AR+SZ >ar ksz=I misc=MMS
+2f7 00000000010000800016000               au=AR+0 wau=EA.l end
+2f8 00000000000000000000000               nop
+2f9 090526bf404402400016180  LINEA        au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=10 jump:EXC
+2fa 00003800000000000000000               misc=NOTRC
+2fb 0905a6bf404402400016180  LINEF        au=IPC+-SZ ksz=W wau=T1.l misc=VECK k=11 jump:EXC
+2fc 00003800000000000000000               misc=NOTRC
+2fd 0a0000c04d800000e08a180  EXC          a=SR fn=A w=T2.w jcc:S:EXC_S
+2fe 00000600000000000000000               misc=SUPER
+2ff 0000000000000000e012185               a=SP fn=A w=USP.l
+300 0000000000000000e012346               a=SSP fn=A w=SP.l
+301 000000c1238000000000000  EXC_S        jcc:FMT0:EXC_0
+302 08000000000000000e12586               a=VBR b=VECO fn=ADD w=T0.l
+303 00000000000912007017775               au=SP+-SZ >ar wau=SP.l b=T3 fn=B wr.L
+304 00000000000512007816145  EXC_0        au=SP+-SZ >ar wau=SP.l b=VEC fn=B wr.W
+305 00000000000912007017375               au=SP+-SZ >ar wau=SP.l b=T1 fn=B wr.L
+306 00000000000512007017575               au=SP+-SZ >ar wau=SP.l b=T2 fn=B wr.W
+307 00000000000890000001006               au=T0+0 >ar rd.L
+308 00000000000027c00000000               au=ZERO+DIN >pc
+309 000000c36b8000000000000  SRFIN        jcc:SKEEP:SRF_S
+30a 00000000000000000000000               nop
+30b 0100000000000000e012185               a=SP fn=A w=SSP.l
+30c 0000000000000000e012146               a=USP fn=A w=SP.l
+30d 00000000000020000001006  SRF_S        au=T0+0 >pc
+30e 00000000000490000612145  RTE1         au=SP+0 >ar rd.W a=SP b=SZ fn=ADD w=SP.l
+30f 0a00000000089000e06a185               a=DIN fn=A w=T2.w au=SP+0 >ar rd.L
+310 00000000000800000612145               a=SP b=SZ fn=ADD w=SP.l ksz=L
+311 0800000000049000e072185               a=DIN fn=A w=T0.l au=SP+0 >ar rd.W
+312 00000000000400000612145               a=SP b=SZ fn=ADD w=SP.l ksz=W
+313 000000c5e5800000e068000               a=DIN fn=A fsz=W jcc:DFMT2:RTE_F2
+314 0000020000000000e001406               a=T2 fn=A misc=SR
+315 000000c2404000000000000               jump:SRFIN
+316 00000000000000000000000               nop
+317 000000c2404800000612145  RTE_F2       a=SP b=SZ fn=ADD w=SP.l ksz=L jump:SRFIN
+318 00000000000000000000000               nop
+319 00003ac7e78000000000000  MOVECR       misc=MCCHK jcc:MCUSP:MVCR_U
+31a 00000000000000017f120c0               b=CREG fn=B w=XR.l
+31b 000000c8698000000000000               jcc:MCVBR:MVCR_V
+31c 00000000000000000000000               nop
+31d 00000000010000000000000               end
+31e 00000000000000000000000               nop
+31f 00000000010000000000000  MVCR_U       end
+320 0000000000000000e0120c6               a=USP fn=A w=XR.l
+321 00000000010000000000000  MVCR_V       end
+322 0000000000000000e0124c6               a=VBR fn=A w=XR.l
+323 00003aca678000000000000  MOVECW       misc=MCCHK jcc:MCUSP:MVCW_U
+324 0000240000000000e000003               a=XR fn=A misc=CREGW
+325 000000cae98000000000000               jcc:MCVBR:MVCW_V
+326 00000000000000000000000               nop
+327 00000000010000000000000               end
+328 00000000000000000000000               nop
+329 00000000010000000000000  MVCW_U       end
+32a 0000000000000000e012183               a=XR fn=A w=USP.l
+32b 00000000010000000000000  MVCW_V       end
+32c 0200000000000000e012183               a=XR fn=A w=VBR.l

@@ -492,6 +492,48 @@ TCC2:   a=PC fn=A w=T1.l  jcc:CC:EXC
 DBCC2:  end                                                 ; not taken
         nop
 
+; ------------------------------------------------------------------ CHK
+; CHK <ea>,Dn (word and long): vector 6 with a format $2 frame if Dn < 0
+; or Dn > the bound. The flags, with or without the trap, are TG68K's: N
+; and Z from Dn, V = C = 0.
+.table CHK 4
+.slot 0
+        a=DN fn=A cc=LOGIC fsz=I jump:CHK2
+        a=DN b=EA fn=SUB cc=CMP fsz=I
+.slot 2
+        a=DN fn=A cc=LOGIC fsz=I jump:CHK2
+        a=DN b=IMM fn=SUB cc=CMP fsz=I
+.slot 3
+        a=DN fn=A cc=LOGIC fsz=I jump:CHK2
+        a=DN b=DIN fn=SUB cc=CMP fsz=I
+.endtable
+CHK2:   jcc:CHK:CHK_T  au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x106
+        a=DN fn=A cc=LOGIC fsz=I                            ; the flags again, after the compare
+        end
+        nop
+CHK_T:  a=PC fn=A w=T1.l  jump:EXC
+        nop
+; ------------------------------------------------ DIVU.W, DIVS.W by zero
+; Only the zero divisor so far: vector 5, a format $2 frame, the flags
+; N = 0, Z = 1, V = C = 0 (TG68K), Dn as it was. Any other divisor is an
+; illegal instruction until the divider is written (stage A2).
+.table DIVW 4
+.slot 0
+        a=EA fn=A fsz=W jump:DIVW2
+        jcc:Z:DIV_Z
+.slot 2
+        b=IMM fn=B fsz=W jump:DIVW2
+        jcc:Z:DIV_Z
+.slot 3
+        a=DIN fn=A fsz=W jump:DIVW2
+        jcc:Z:DIV_Z
+.endtable
+DIVW2:  au=IPC+-SZ ksz=W wau=T3.l  misc=VECK k=0x105
+        jump:ILL
+        nop
+DIV_Z:  a=ZERO fn=A cc=LOGIC fsz=W jump:EXC
+        a=PC fn=A w=T1.l
+
 ; ---------------------------------------------- $4E40-$4E7F by IR[5:0]
 .table T4E 64
 .slot 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15            ; TRAP #n: a format $0 frame, the next PC

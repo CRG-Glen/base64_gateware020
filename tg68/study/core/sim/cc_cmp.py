@@ -3,9 +3,9 @@
 (tg_out.hex) for the same program, case by case. Run by run.sh isa.
 
 A case is left out of the comparison ("outside the subset") when
- - its text has an instruction the subset does not have (TRAP, CHK, the
-   multiplies and divides), or a 68020 memory-indirect or base-displacement
-   addressing mode, or
+ - its text has an instruction the subset does not have (the multiplies
+   and divides, but a divide by #0), or a 68020 memory-indirect or
+   base-displacement addressing mode, or
  - the soft core took the illegal instruction vector where TG68K did not:
    that is the core refusing a 68020 full-format extension word (a d8 that
    the assembler had to widen).
@@ -16,7 +16,8 @@ B = sys.argv[1]
 W = 100
 STRICT = os.environ.get('STRICT') == '1'      # run.sh sup: nothing is outside the subset
 NAMES = ['d%d' % i for i in range(8)] + ['a%d' % i for i in range(8)]
-OUTSIDE = re.compile(r'\b(chk|mulu|muls|divu|divs)\b|\[|,%a6,')
+OUTSIDE = re.compile(r'\b(mulu|muls|divu|divs)\b|\[|,%a6,')
+DIV0 = re.compile(r'\bdiv[us]\.w #0,')          # the zero divisor's exception is in the subset
 
 
 def load(p):
@@ -39,7 +40,7 @@ for i in range(n):
     f = forms.setdefault(form, [0, 0, 0])
     if STRICT:
         pass
-    elif OUTSIDE.search(text):
+    elif OUTSIDE.search(DIV0.sub('', text)):
         outside += 1; f[2] += 1; continue
     elif o[33] == 0x0010 and r[33] != 0x0010:
         refused += 1; f[2] += 1; continue
