@@ -1,6 +1,6 @@
 # Study: a compact 68020 core (feasibility)
 
-Status: **in progress** (from 14 December 2026). A study, not a step: it
+Status: **in progress** (from 14 December 2026; phase 1 done, phase 2 next). A study, not a step: it
 answers one question with numbers, and changes nothing in the build. Branch
 `study-compact-core`, from `main` (v2.2). Work happens in a new folder,
 `tg68/study/core/`, and nothing in `rtl/` is touched.
@@ -179,3 +179,38 @@ study ends there with a report.
 ## Log
 
 - **14 December 2026, phase 0 (baseline):** the core table above.
+- **14 December 2026, phase 1 (architecture on paper): stop test
+  passed.** `study/core/ARCH.md`, with the clock model in
+  `study/core/uop_model.py`. Everything below is an estimate.
+  - Measured first on `main`: bench c is 7,382 instructions, 12,531 steps
+    (1.70 each, not 1.80: that was before step 38), 51,888 clocks (7.03
+    each), which is 4.14 clocks a step. bench op as in ARCH.md 7.2.
+  - Architecture: a 32 x 32 LUT-RAM register file with two read ports, an
+    ALU adder and a separate address adder, a LUT barrel shifter (the DSP
+    one is the fallback for size), 4 DSPs, a radix-2 divider on the ALU
+    adder, a fetch unit with a three-word queue. Microcode 1,024 x 72 in
+    4 EBR with the output register as the microinstruction register (so
+    jumps have a delay slot); a decode ROM on `opcode[15:6]`, 1,024 x 36
+    in 2 EBR, which also gives the ALU function, so one routine serves a
+    whole group; the EA mode picks the first microcode address directly.
+    About 470 microcode words counted, 550 with unfilled delay slots.
+    **6 EBR** (21 free).
+  - Clocks on bench c's mix: 1.33 micro-ops an instruction; **2.06
+    clocks** as designed (model A), **2.60** cautious (B: one more clock
+    on every read, store and refill), **3.60** pessimistic (C: also one
+    lost clock on every instruction), 5.20 if the micro-op needs two
+    clocks (D). TG68K: 7.03. The stop-test limit is 9.14.
+  - Size: the blocks add up to about 2,500 LUT4 (1,000 counted, 1,500
+    guessed); planned with a factor of 1.4 to 1.8: **3,500 to 4,500 LUT4,
+    37% to 47% of 9,560**, 32 DPR16X4, 4 DSP. Phase 2's limit is 5,700.
+  - Emulation traps: not worth it. The rare instructions (CAS, CAS2,
+    CHK2, MOVEP, PACK, UNPK, 64-bit multiply and divide, bitfields) are
+    125 microcode words in block RAM and about 180 LUT4.
+  - The open risk, and phase 2's job: the one-clock micro-op counts to
+    10.4 ns against 11.75 ns at 12x. Every clock number above assumes it
+    closes.
+  - References used: MC68020UM section 8 (the 68020's cache-case clocks
+    beside each estimate), table 6-5 (TG68K's frames are formats $0 and
+    $2 as there; its bus error frame is its own), 4.3.1; M68000PRM for
+    the flags and the opcode map. The Amiga Bootcamp pages were not
+    read.
