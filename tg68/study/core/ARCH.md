@@ -44,6 +44,13 @@ core is still faster than TG68K on paper (5.2 clocks an instruction in
 model B, against 7.03), but the margin is small enough that the work may
 not be worth it for speed alone.
 
+> **Correction, 14 December 2026 (phase 2, measured):** the one-clock
+> micro-op of section 3.7 does **not** close at 12x. Built and routed, it
+> is 17.6 to 18.7 ns against 11.75 ns. The size estimate holds (about
+> 3,600 to 4,250 LUT4). Section 12 has the measurements and what changes:
+> the micro-op needs two clocks, so of section 7's models only **D** (5.2
+> clocks an instruction) stands; A, B and C do not.
+
 ## 2. What the core has to do (from the TG68K sources)
 
 ### 2.1 How TG68K runs today
@@ -632,3 +639,67 @@ ns path. A single-clock core has nowhere to hide one.
 5. **The work.** About 550 microcode words, a microcode assembler, a new
    adapter contract and the full regression on a core nobody has run on
    an Amiga. TG68K has 15 years of Minimig and MiST users behind it.
+
+## 12. Phase 2 corrections (14 December 2026, measured)
+
+Built in `study/core/rtl/` with placeholder ROM contents; numbers and the
+method are in the plan's log. What was wrong or different here:
+
+**Timing (section 3.7): wrong by a factor of 1.7.** The estimate counted
+about 10 LUT levels at 1 ns. The routed path has 14 to 16 levels at 1.2 ns
+(routing is 80% of it; several hops are 2 ns):
+
+| stage | estimated ns | measured ns (seed 4) |
+| --- | --- | --- |
+| microcode word out, to the register number mux | 0.8 | 1.7 |
+| register number select (8 sources) | 1.1 | 3.0 |
+| LUT RAM read, bank select, A/B mux | 3.2 | 5.9 |
+| carry chain | 2.8 | 1.0 to 2.8 |
+| result mux, write data mux, write | 2.5 | 6.5 |
+| **total** | **10.4** | **18.0** |
+
+The muxes are the error: an 8 to 12 input mux in LUT4s is two or three
+levels with their routing, not one. And it is not one path. With the
+register file's ports registered (timing probes `OPREG`, `DECREG`,
+`SH_OUTREG`), these are each 15 to 18 ns on their own: the shifter to the
+register file; the decode ROM's output to the microcode ROM's address
+(the EBR's clock-to-output alone is over 5 ns); operand registers through
+the B mux, adder and result mux to a register; the result register
+through the zero detect and the condition to the microinstruction
+register. So a three-stage pipeline with forwarding would not give one
+dependent micro-op a clock at 85 MHz either.
+
+**What ARCH.md needs: the two-clock micro-op** (the last fallback of
+3.7, model D). The whole core is then a 2T multicycle block, enabled
+every second clock: 18.7 ns worst against 23.5 ns at 12x, on every seed.
+At 22x that is 1.46 times the budget, inside what today's build runs at
+(1.64). bench c on paper: 5.2 clocks an instruction against TG68K's 7.03.
+
+**Size (section 8.2):** the total is inside the planned range, but the
+blocks are not where the table put them. ALU with its muxes 1,468 LUT4
+(estimated about 490), barrel shifter 840 to 1,050 (400), address unit
+414 (240); the sequencer, fetch unit, flags and memory interface came out
+at or under their guesses.
+
+**Built differently (the RTL is the reference now):**
+
+- The microcode word uses all 72 bits (63 here): `rt` 4, `bsel` 4, `auo`
+  4, a 3-bit `mf` for the miscellaneous group, `misc` 5, and `cred`
+  (redirect only if the condition holds, which makes Bcc one micro-op).
+  The decode word has `mf` too (33 of 36 bits).
+- A mux 8 inputs (adds the divider's remainder and the result register),
+  B mux 12, result mux 9, AU offset 10.
+- Extension words: the two words after the opcode are copied into an
+  `ext` register at dispatch (or by `q`), and the muxes read `ext`, not
+  the queue's head. IR, the decode fields and `ext` go through a
+  two-stage pipeline so the delay-slot micro-op still sees the old ones.
+- A dispatch waits for a full queue (three words). The decode ROM reads
+  the queue's next head on every edge. `f_addr` is combinational (the
+  address unit on a redirect). A redirect costs 4 dead micro-op slots,
+  which is model B's refill, not A's 3.
+- The microinstruction register is 72 fabric flip-flops after the EBR
+  (yosys does not use the EBR's output register).
+- BCD correction is a micro-op of its own on the registered sum.
+  ROXL/ROXR go one bit a micro-op. MULx.W is 3 micro-ops (load, product,
+  write), not 2. The byte `(A7)+` adjustment is not built.
+

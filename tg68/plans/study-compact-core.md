@@ -1,6 +1,7 @@
 # Study: a compact 68020 core (feasibility)
 
-Status: **in progress** (from 14 December 2026; phase 1 done, phase 2 next). A study, not a step: it
+Status: **stopped at phase 2's stop test** (14 December 2026: the size passes, the one-clock micro-op
+does not close at 85 MHz; see the log). Whether to go on with a two-clock micro-op is the planner's call. A study, not a step: it
 answers one question with numbers, and changes nothing in the build. Branch
 `study-compact-core`, from `main` (v2.2). Work happens in a new folder,
 `tg68/study/core/`, and nothing in `rtl/` is touched.
@@ -214,3 +215,83 @@ study ends there with a report.
     $2 as there; its bus error frame is its own), 4.3.1; M68000PRM for
     the flags and the opcode map. The Amiga Bootcamp pages were not
     read.
+- **14 December 2026, phase 2 (RTL, synthesized and routed): stop test
+  FAILED on timing, passed on size.** RTL in `study/core/rtl/` (11
+  modules, `cc_core` on top, `cc_wrap` for place and route). The microcode
+  and decode ROMs hold **placeholders** (pseudo-random, fixed seed,
+  `scripts/gen_mem.py`): this core does not execute anything yet.
+  Reproduce: `sh study/core/scripts/synth.sh && sh study/core/scripts/pnr.sh`
+  (outputs in `build/study_core/`). yowasp-yosys 0.70 `synth_ecp5 -abc9`,
+  yowasp-nextpnr-ecp5 0.11.1 `--25k --package CABGA256 --speed 6 --placer
+  static --router router1`.
+  - **Size.** The same RTL synthesized three ways:
+
+    | | LUT4 | CCU2C | FF | DPR16X4 | EBR | DSP |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | core, hierarchy kept (how the 9,560 was measured) | 4,243 | 180 | 983 | 32 | 6 | 4 |
+    | core, flattened | 3,893 | 180 | 975 | 32 | 6 | 4 |
+    | in the wrapper, flattened (the routed netlist; the wrapper is about 40 LUT4, 181 FF) | 3,757 | 180 | 1,156 | 32 | 6 | 4 |
+    | TG68K v2.2 | 9,560 | 536 | 1,004 | 24 | 0 | 10 |
+
+    abc9 moves the LUT count by several percent between runs of the same
+    logic (earlier builds of this RTL: 3,634 to 4,025 flattened), so the
+    result is **3,600 to 4,250 LUT4, 38% to 44% of TG68K**, against the
+    limit of 5,700. The wrapper netlist is within 4% of the core alone.
+    Routed: 4,403 logic cells of 24,288. Also 1,030 to 1,310 PFUMX and
+    400 to 540 L6MUX21 (free: they are in the slices).
+  - Per block (hierarchy kept), LUT4 / CCU2C / FF: ALU with A, B and
+    result muxes 1,468 / 17 / 0; shifter 1,046 / 3 / 43; address unit 414
+    / 18 / 0; sequencer and ROMs 294 / 24 / 294 (6 EBR); fetch 223 / 32 /
+    113; top-level glue (register numbers, field decodes) 183; bus-side
+    160 / 16 / 105; MOVEM and bitfield mask 158 / 29 / 30; flags and SR
+    127 / 0 / 78; multiplier and divider 100 / 41 / 320 (4 DSP); register
+    file 70 (32 DPR16X4).
+  - **Timing.** Worst register-to-register path, all inside the core
+    (none through the wrapper). `--freq 85.13` and `--freq 156.07` gave
+    identical routed designs, as elsewhere in this project:
+
+    | seed | Fmax MHz | path ns | logic | routing | path |
+    | --- | --- | --- | --- | --- | --- |
+    | 1 | 55.42 | 18.04 | 3.58 | 14.46 | IR -> register number -> LUT RAM -> A/B mux -> adder -> result mux -> LUT RAM write |
+    | 2 | 54.16 | 18.46 | 4.08 | 14.38 | microinstruction register -> the same |
+    | 3 | 53.44 | 18.71 | 3.68 | 15.04 | the same |
+    | 4 | 56.69 | 17.64 | 3.58 | 14.06 | the same |
+
+    Budget at 12x: 11.75 ns. **The one-clock micro-op misses by 5.9 to
+    7.0 ns on every seed (1.50 to 1.59 times the budget).** At 22x (6.41
+    ns) it is 2.75 to 2.92 times.
+  - Where: ARCH.md 3.7 counted 10 levels; there are 14 to 16, and the
+    routing is 80% of the delay. By stage (seed 4 of the first build):
+    register number select 3.0 ns (estimate 1.1), read and operand mux
+    5.9 (3.2), result and write mux 6.5 (2.5). Table in ARCH.md 12.
+  - It is not one path. Three timing probes (parameters, not working
+    pipelines; 4 seeds each): register file read ports registered
+    (`OPREG=1`): 16.4 to 18.1 ns, now the shifter -> result mux ->
+    register file and the decode ROM -> microcode ROM address; write port
+    registered too (`OPREG=2`): 16.8 to 18.0, decode ROM -> microcode ROM
+    address (logic 8.4 ns: the EBR's clock-to-output); decode ROM and
+    shifter output registered as well: **15.1 to 15.8 ns**, operand
+    register -> B mux -> adder -> result mux -> register, and result
+    register -> zero detect -> condition -> microinstruction register.
+    So no amount of pipelining of this datapath gives a 1T micro-op at 85
+    MHz: the execute stage alone is 1.3 times the budget.
+  - **The restructuring ARCH.md needs: the two-clock micro-op** (model
+    D), the whole core a 2T block enabled every second clock. As built
+    it closes: 18.71 ns worst against 23.5 ns, all 4 seeds, 4.8 ns to
+    spare; 1.46 times the budget at 22x (v2.2 ships at 1.64). On paper
+    that is 5.2 clocks an instruction on bench c against TG68K's 7.03
+    (1.35 times faster, not 2.7), with about 5,300 to 5,900 LUT4 freed.
+    ARCH.md has a dated correction and section 12.
+  - Differences from ARCH.md (listed there): the microcode word is 72
+    bits; wider A, B and result muxes; an `ext` register for extension
+    words; a redirect costs 4 slots (model B's); MULx.W 3 micro-ops; ROX
+    one bit a micro-op; BCD correction a micro-op of its own.
+  - Not done: the DSP shifter cross-check (size is not the problem), and
+    no simulation (Verilator lint only: the placeholders run nothing).
+  - For phase 3, if the planner goes on with 2T: the clocks-per-
+    instruction number is now the whole case (5.2 against 7.03 leaves
+    little room: at model C's overheads times two it is 7.2, level with
+    TG68K), so measure it early; the real microcode decides whether the
+    wide muxes can shrink; the adapter side (cache answer inside a 2T
+    step) is still unmeasured.
+
